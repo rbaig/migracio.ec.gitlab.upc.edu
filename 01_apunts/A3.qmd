@@ -456,17 +456,12 @@ A **EC**, les mides que són potències de 2 s'expressen amb els prefixos binari
 
 :::: {#nte-format-b .callout-note}
 ## RV32I ISA — Format Tipus-B
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_instruccio_tipus_B__registre_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_instruccio_tipus_B__registre_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_instruccio_tipus_B__registre_light.svg)
-:::
+```{.default}
+     31          25 24   20 19   15 14  12 11          7 6      0
+B   | imm[12|10:5] |  rs2  |  rs1  |funct3| imm[4:1|11] | opcode |
+         7 bits      5 bits  5 bits 3 bits     5 bits     7 bits
+```
+
 
 Els bits de l'immediat estan repartits en dos camps no contigus (`imm[12|10:5]` a [31:25] i `imm[4:1|11]` a [11:7]) per mantenir `rs1` i `rs2` en les mateixes posicions que en els formats R i S, cosa que simplifica la descodificació al maquinari.
 ::::
@@ -556,17 +551,12 @@ La instrucció `jal` és de format **Tipus-J** (@nte-format-j), variant del form
 
 :::: {#nte-format-j .callout-note}
 ## RV32I ISA — Format Tipus-J
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_instruccio_tipus_J__registre_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_instruccio_tipus_J__registre_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_instruccio_tipus_J__registre_light.svg)
-:::
+```{.default}
+     31                                12 11      7 6      0
+J   |       imm[20|10:1|11|19:12]        |    rd   | opcode |
+                   20 bits                  5 bits   7 bits
+```
+
 
 Com en el format B, els bits de l'immediat estan reordenats (`imm[20|10:1|11|19:12]` a [31:12]) perquè cada bit coincideixi tant com sigui possible amb la posició que ocupa als altres formats —el de signe, sempre al bit 31—, cosa que simplifica el maquinari que reconstrueix l'immediat. `rd` queda a la mateixa posició que en els formats R, I i U perquè l'immediat ocupa, com al format U, els bits [31:12].
 ::::
@@ -1326,18 +1316,19 @@ Amb aquesta relaxació, `sp` només garanteix l'alineació a 4 bytes (el fons de
 void funcB() { sentB; }
 ```
 ::: {#fig-func-uninivell-pila}
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_pila_uninivell__mapa_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_pila_uninivell__mapa_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_pila_uninivell__mapa_light.svg)
-:::
-Evolució del registre `sp` durant la crida i el retorn de la subrutina `funcB`: decreix en reservar el bloc d'activació de la subrutina i recupera el valor anterior en alliberar-lo.
+```{.default}
+          abans de        mentre          després de
+          cridar a        s'executa       retornar de
+          funcB           sentB           funcB
+
+baixes    (lliure)        (lliure)        (lliure)
+                          BA funcB
+altes     ocupada         ocupada         ocupada
+
+sp a      ocupada         BA funcB        ocupada
+```
+
+Evolució del registre `sp` durant la crida i el retorn de la subrutina `funcB`: decreix en reservar el bloc d'activació de la subrutina i recupera el seu valor en alliberar-lo. La zona «ocupada» és la pila que hi havia abans de la crida.
 :::
 ::::
 
@@ -1369,17 +1360,17 @@ char func(int i) {          // i en a0
 El bloc d'activació conté `v` (10 bytes) i `w` (40 bytes), en ordre textual, amb `k` en el registre `t0`. Com que `w` és un vector d'enters, ha de començar en una adreça múltiple de 4, de manera que cal deixar 2 bytes sense usar després de `v`. La mida total és de 52 bytes.
 
 ::: {#fig-ba-func}
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_ba_func__BA_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_ba_func__BA_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_ba_func__BA_light.svg)
-:::
+```{.default}
+adreça    contingut
+sp + 0    v[0]             char (10 bytes)
+  ...     ...
+sp + 9    v[9]
+sp + 10   --               (alineació, 2 bytes)
+sp + 12   w[0]             int (40 bytes)
+  ...     ...
+sp + 48   w[9]
+```
+
 Bloc d'activació de la subrutina `func`: el vector `v` ocupa els bytes 0–9, l'alineació ocupa els bytes 10–11, i el vector `w` ocupa els bytes 12–51. El registre `sp` apunta al byte 0.
 :::
 
@@ -1413,18 +1404,20 @@ void funcB() { sentB; }
 ```
 
 ::: {#fig-pila-crides-multinivell}
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_pila_multinivell__mapa_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_pila_multinivell__mapa_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_pila_multinivell__mapa_light.svg)
-:::
-Evolució del registre `sp` durant la crida i el retorn de la subrutina multinivell `funcA` i de la subrutina fulla `funcB`: decreix en reservar el bloc d'activació de cada subrutina i recupera el valor anterior en alliberar-lo.
+```{.default}
+        abans de     mentre       mentre       mentre       després de
+        cridar a     s'executa    s'executa    s'executa    retornar de
+        funcA        sentA1       sentB        sentA2       funcA
+
+baixes  (lliure)     (lliure)     (lliure)     (lliure)     (lliure)
+                                  BA funcB
+                     BA funcA     BA funcA     BA funcA
+altes   ocupada      ocupada      ocupada      ocupada      ocupada
+
+sp a    ocupada      BA funcA     BA funcB     BA funcA     ocupada
+```
+
+Evolució del registre `sp` durant la crida i el retorn de la subrutina multinivell `funcA` i de la subrutina fulla `funcB`: decreix en reservar el bloc d'activació de cada subrutina i recupera el seu valor en alliberar-lo. La zona «ocupada» és la pila que hi havia abans de la crida.
 :::
 :::
 
@@ -1499,17 +1492,15 @@ Per determinar l'estructura i la mida total del bloc d'activació, se suma l'esp
 : {tbl-colwidths="[40,60]"}
 
 ::: {#fig-ba-general}
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_ba_general__BA_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_ba_general__BA_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_ba_general__BA_light.svg)
-:::
+```{.default}
+adreça            contingut
+sp + 0            variables locals: tipus estructurats, i escalars
+                    sense registre disponible o amb &
+  ...             --  (alineació a múltiple de 4)
+  ...             registres segurs desats: s0-s11, els que es modifiquen
+sp + BA_MIDA - 4  ra desat, si la subrutina és multinivell
+```
+
 Estructura general del bloc d'activació: variables locals al cim de la pila i registres desats a continuació. El registre `sp` apunta al primer byte del bloc durant l'execució de la subrutina.
 :::
 
@@ -1594,17 +1585,13 @@ Dependències de dades de la subrutina `multi`, en dues representacions. Les dad
 **Pas 2. Bloc d'activació.** No hi ha variables locals a la pila, perquè totes són escalars. Cal desar `s0`, `s1` i `ra`: 3 paraules, és a dir, 12 bytes.
 
 ::: {#fig-ba-multi}
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_ba_multi__BA_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_ba_multi__BA_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_ba_multi__BA_light.svg)
-:::
+```{.default}
+adreça    contingut
+sp + 0    s0
+sp + 4    s1
+sp + 8    ra
+```
+
 Bloc d'activació de la subrutina `multi`: 12 bytes amb `s0`, `s1` i `ra` desats als desplaçaments `+0`, `+4` i `+8`, respectivament.
 :::
 
@@ -1725,17 +1712,22 @@ char exemple(int a, int b, int c) { // a → a0, b → a1, c → s0
 **Pas 2. Bloc d'activació.** Començant per l'adreça més baixa, on apunta `sp`, es col·loquen les variables locals en ordre textual: `q` (4 bytes), `v` (18 bytes) i `w` (20 bytes), 42 bytes en total. No cal saltar cap posició entre elles, perquè els vectors són de tipus `char`. Els registres desats han de començar en una adreça múltiple de 4, de manera que cal deixar 2 bytes sense usar. A continuació van `s0`, `s1`, `s2` i `ra`: 16 bytes. **Total: 60 bytes.**
 
 ::: {#fig-ba-exemple}
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_ba_exemple__BA_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_ba_exemple__BA_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_ba_exemple__BA_light.svg)
-:::
+```{.default}
+adreça    contingut
+sp + 0    q                int
+sp + 4    v[0]             char (18 bytes)
+  ...     ...
+sp + 21   v[17]
+sp + 22   w[0]             char (20 bytes)
+  ...     ...
+sp + 41   w[19]
+sp + 42   --               (alineació, 2 bytes)
+sp + 44   s0
+sp + 48   s1
+sp + 52   s2
+sp + 56   ra
+```
+
 Bloc d'activació de la subrutina `exemple`: variables locals `q`, `v` i `w` als desplaçaments `+0`, `+4` i `+22`, alineació als bytes `+42`–`+43`, i registres desats `s0`, `s1`, `s2`, `ra` als desplaçaments `+44`, `+48`, `+52` i `+56`.
 :::
 
@@ -1829,18 +1821,19 @@ int g() {
 RARS organitza l'espai d'adreces en les regions principals següents (@fig-mapa-memoria); n'hi ha d'altres, com la de l'entrada/sortida (E/S) mapada en memòria, que a EC no es fan servir. El menú *Settings* → *Memory Configuration...* de RARS les mostra totes.
 
 ::: {#fig-mapa-memoria}
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_mapa_memoria__mapa_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_mapa_memoria__mapa_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_mapa_memoria__mapa_light.svg)
-:::
-Mapa de memòria de RARS: regions `.text`, `.data`, *heap* i pila, amb les adreces d'inici de cada segment.
+```{.default}
+adreça        regió        contingut                          creix cap a
+0x00000000    reservada
+0x00400000    .text        instruccions del programa
+   ...
+0x10010000    .data        variables globals i constants
+0x10040000    heap         gestió explícita: malloc()/free()  adreces altes
+   ...        lliure
+0x7FFFEFFC    pila         gestió automàtica, amb sp          adreces baixes
+0x80000000    nucli        codi i dades del sistema operatiu
+```
+
+Mapa de memòria de RARS, amb l'adreça d'inici de cada regió i, per a la pila, el fons de pila. Les regions no són contigües: entre `.text` i `.data` hi ha adreces que a **EC** no es fan servir.
 :::
 
 ::: {#nte-mapa-memoria-rars .callout-note}
@@ -1880,18 +1873,12 @@ A **EC** aquest mecanisme no s'usa. RARS inicialitza `gp` a `0x10008000`, però 
 
 ## Compilació, assemblatge, enllaçament i càrrega {#sec-compilacio}
 
-::: {#wrn-godbolt .callout-warning collapse=true}
-## Compiler Explorer (Godbolt)
+En general, el procés pel qual un programa escrit en **C** es **converteix en** un programa **executable** consta de quatre passos:
 
-*Compiler Explorer* ([godbolt.org](https://godbolt.org/)) permet introduir codi C directament al navegador i veure en temps real el codi assemblador generat per GCC, Clang i altres compiladors per a múltiples ISA, inclòs RISC-V (RV32 i RV64). És una eina útil per explorar l'efecte de les optimitzacions del compilador, comparar traduccions entre arquitectures i observar l'ús de pseudoinstruccions al codi generat.
-:::
-
-En general, el procés pel qual un programa escrit en **C** es **converteix en** un programa **executable** consta de quatre passos: 
-
-1. **Compilació**.
-2. **Assemblatge**.
-3. **Enllaçament**.
-4. **Càrrega**.
+1. **Compilació**: el compilador tradueix el codi font en C a llenguatge assemblador.
+2. **Assemblatge**: l'assemblador tradueix el fitxer en llenguatge assemblador a codi màquina, en un fitxer objecte.
+3. **Enllaçament**: l'enllaçador combina múltiples fitxers objecte, i possiblement fitxers de biblioteca, en un sol fitxer executable.
+4. **Càrrega**: el carregador, un programa del sistema operatiu, llegeix el fitxer executable i en copia els elements a la memòria per executar-lo.
 
 A la @sec-traduccio-c-asm hi ha una introducció a aquest procés. En aquesta secció s'analitza amb més detall, posant èmfasi en com cada pas gestiona les **etiquetes** i les **adreces** del programa.
 
@@ -1927,21 +1914,11 @@ De vegades, per abús de llenguatge, s'anomena «compilar» tot el procés de tr
 Flux de compilació separada: cada mòdul es compila i assembla independentment generant un fitxer objecte (`.o`), que l'enllaçador (`ld`) combina amb les biblioteques per produir l'executable.
 :::
 
-:::: {#nte-punt-entrada-etiqueta .callout-note}
-## RARS — El punt d'entrada i l'etiqueta `_start`
-
-En **GNU/Linux**, el punt d'entrada d'un executable es marca amb l'etiqueta **`_start`**, declarada global amb `.globl _start`. El nom no és decoratiu: l'**enllaçador** l'ha de localitzar per escriure'l a la capçalera de l'executable, i el **carregador** del sistema operatiu hi transfereix el control en engegar el procés. Hi ha, doncs, dos agents que llegeixen aquell nom, i per això el símbol ha de ser global i s'ha d'anomenar exactament així.
-
-A **EC** es programa directament sobre el processador, en un **entorn autònom** (*bare-metal*): no hi ha ni enllaçador ni carregador, i **cap agent no llegeix el nom del punt d'entrada**. L'execució comença sempre a la **primera instrucció del segment `.text`**, de manera que als programes d'aquests apunts el punt d'entrada **no porta etiqueta**.
-
-No és una peculiaritat de l'assignatura, sinó la diferència entre un entorn **allotjat** (*hosted*) i un **autònom**: en un entorn autònom, la forma i el nom del punt d'entrada són **definits per la implementació**. És el mateix motiu pel qual el C d'aquests apunts declara `void main()` i no `int main`: una etiqueta que ningú no resol seria tan fictícia com un `return` que ningú no recull.
-::::
-
 ### Compilació {#sec-compilacio-proces}
 
 El **compilador** pren com a entrada el codi font en C i el tradueix a llenguatge assemblador (fitxer `.s`). Durant aquest procés aplica les regles de l'**ABI** per decidir quins registres usar per a cada variable, i genera les instruccions de l'**ISA** de destí.
 
-El compilador no assigna adreces absolutes ni a les dades ni al codi, sinó que fa servir **etiquetes**. Aquestes etiquetes es resolen a adreces absolutes més tard. Durant l'assemblatge es resolen les que no depenen d'on es col·locarà el mòdul (els salts relatius al PC dins del mateix mòdul), i la resta (les adreces absolutes i les que referencien dades o codi d'altres mòduls) es deixen amb adreces provisionals que l'enllaçador corregirà quan combini tots els mòduls. D'aquesta manera, el compilador pot generar codi per a cada mòdul de manera independent, sense necessitat de conèixer els detalls dels altres mòduls amb els quals s'enllaçarà.
+El compilador no assigna adreces a les dades ni al codi, sinó que fa servir **etiquetes**. L'assemblador resol les que no depenen d'on es col·locarà cada secció en memòria, i la resta les deixa amb valors provisionals que l'enllaçador corregirà quan combini tots els mòduls. D'aquesta manera, cada mòdul es pot generar de manera independent, sense conèixer els altres mòduls amb els quals s'enllaçarà.
 
 ### Assemblatge {#sec-assemblatge}
 
@@ -1966,14 +1943,15 @@ Cal notar que les adreces que assigna l'assemblador **no són les adreces defini
 
 #### Reubicació i referències externes {#sec-reubicacio-referencies-externes}
 
-Algunes instruccions necessiten l'adreça absoluta d'una etiqueta per ser codificades completament:
+Amb la posició dins de la secció n'hi ha prou per codificar algunes instruccions, però no totes:
 
-- Els **salts relatius al PC** (`beq`, `bne`, `blt`, `jal`, etc.) codifiquen un desplaçament relatiu al PC, que no depèn de l'adreça absoluta del codi. L'assemblador pot codificar-los completament si l'etiqueta de destinació és al mateix mòdul.
-- La pseudoinstrucció `la` (`auipc` + `addi`) i els **salts indirectes** (`jalr`) que depenen d'una adreça externa necessiten una adreça absoluta que l'assemblador no coneix en temps d'assemblatge. L'assemblador hi escriu un valor provisional i anota la instrucció a la llista de reubicació perquè l'enllaçador la corregeixi.
+- Els **salts relatius al PC** (`beq`, `bne`, `blt`, `jal`, etc.) a una etiqueta del mateix mòdul codifiquen la distància a saltar, que no depèn d'on s'ubiqui el codi en memòria. L'assemblador els pot codificar completament.
+- La pseudoinstrucció `la` (`auipc` + `addi`) codifica la distància des de la instrucció fins a l'etiqueta. Quan l'etiqueta és a `.data`, aquesta distància depèn de les adreces finals de `.text` i de `.data`, que l'assemblador no coneix. S'hi escriu un valor provisional, i la instrucció s'anota perquè la corregeixi l'enllaçador. El procés de completar aquestes instruccions s'anomena **reubicació**.
+- Una instrucció pot fer referència a una etiqueta definida en un **altre mòdul**, com un `jal` a una subrutina externa o un `la` a una variable externa. L'assemblador tampoc no la pot codificar, i pren nota de la posició de la instrucció i de l'etiqueta de la qual depèn.
 
 L'assemblador genera per a cada fitxer objecte:
 
-- Una **llista de reubicació**: posició de cada instrucció que conté una adreça provisional que caldrà corregir, el seu tipus, i el desplaçament provisional.
+- Una **llista de reubicació**: posició de cada instrucció que conté un valor provisional que caldrà corregir, el seu tipus, i el desplaçament provisional.
 - Una **taula de símbols globals**: etiquetes declarades amb `.globl` i les seves adreces provisionals, visibles des d'altres mòduls.
 - Una **llista de referències externes no resoltes**: instruccions que fan referència a etiquetes definides en altres mòduls.
 
@@ -2001,30 +1979,34 @@ El fitxer objecte generat per l'assemblador conté els components següents:
 ::: {#tip-exemple-assemblatge .callout-tip}
 ## Fitxers objecte de dos mòduls
 
-Considerem dos mòduls A i B:
+Siguin dos mòduls A i B. El mòdul A té 8 bytes de dades i 80 de codi, i el mòdul B, 4 de dades i 60 de codi:
 
 ```{.s filename="Programa A"}
 .data
 .globl X
-X:      .word   -1
-Y:      .word   -2
+X:      .word   -1          # +0
+Y:      .word   -2          # +4
 
 .text
-f:      ...
-        la      t0, Y       # adreça de Y (reubicació interna)
         ...
-        jal     ra, g       # referència externa a g
+f:      ...                 # +20
+        ...
+        la      t0, Y       # +36: distància a Y desconeguda (reubicació)
+        ...
+        jal     ra, g       # +60: referència externa a g
         ...
 ```
 
 ```{.s filename="Programa B"}
 .data
-Z:      .word   -3
+Z:      .word   -3          # +0
 
 .text
 .globl g
-g:      ...
-        la      t1, X       # referència externa a X
+        ...
+g:      ...                 # +16
+        ...
+        la      t1, X       # +36: referència externa a X
         ...
 ```
 
@@ -2038,6 +2020,7 @@ Els fitxers objecte contindran:
 
 **Mòdul B**:
 
+- Reubicació: cap.
 - Símbols globals: `g` al desplaçament `+16` (text).
 - Referències externes: posició `+36` (text), tipus `la`, etiqueta `X`.
 :::
@@ -2046,20 +2029,20 @@ Els fitxers objecte contindran:
 
 L'**enllaçador** (*linker*) combina múltiples fitxers objecte i fitxers de biblioteca en un sol fitxer executable. Ho fa en quatre passos:
 
-**1. Resolució de símbols.** L'enllaçador reuneix totes les taules de símbols globals i llistes de referències externes. S'assegura que cada referència externa té una definició, cercant-la primer als fitxers objecte i després als fitxers de biblioteca. Si no troba alguna definició, finalitza amb un error: ``undefined reference to `X'`` (GNU `ld`).
+**1. Resolució de símbols.** L'enllaçador reuneix totes les taules de símbols globals i llistes de referències externes. S'assegura que cada referència externa té una definició, cercant-la primer als fitxers objecte i després als fitxers de biblioteca. Si no la troba, finalitza amb un error: ``undefined reference to `X'`` (GNU `ld`). La causa pot ser una etiqueta mal escrita o no declarada amb `.globl`, o haver oblidat enllaçar el fitxer que conté la definició.
 
 **2. Combinació de seccions.** Les seccions `.text` i `.data` de tots els mòduls es concatenen. Les seccions dels mòduls que no són el primer queden desplaçades. L'enllaçador calcula i anota el desplaçament sofert per les seccions de cada mòdul.
 
-**3. Reubicació d'adreces internes.** Es corregeixen les instruccions de les llistes de reubicació. L'adreça definitiva s'obté sumant l'adreça absoluta inicial de la secció (`0x00400000` per a `.text` i `0x10010000` per a `.data` en RARS) amb el desplaçament del mòdul dins de la secció i el desplaçament provisional que l'assemblador hi havia codificat.
+**3. Reubicació d'adreces internes.** Es corregeixen les instruccions de les llistes de reubicació. L'adreça definitiva de l'etiqueta s'obté sumant l'adreça absoluta inicial de la secció (`0x00400000` per a `.text` i `0x10010000` per a `.data` en RARS), el desplaçament del mòdul dins de la secció i el desplaçament provisional que consta a la llista. A la instrucció s'hi codifica la distància des de la seva pròpia adreça fins a aquesta adreça definitiva.
 
-**4. Resolució d'adreces externes.** Es corregeixen les instruccions amb referències externes. L'adreça definitiva s'obté de manera anàloga, usant l'adreça del símbol global tal com consta a la taula de símbols.
+**4. Resolució d'adreces externes.** Es corregeixen les instruccions amb referències externes. L'adreça definitiva s'obté de manera anàloga, usant el desplaçament del símbol global tal com consta a la taula de símbols.
 
 Finalment, s'escriu al disc el **fitxer executable**, que té una estructura similar a un fitxer objecte però sense informació de reubicació ni referències externes no resoltes.
 
 ::: {#tip-exemple-enllacat .callout-tip}
 ## Resultat de l'enllaçament dels mòduls A i B
 
-Enllaçant els mòduls A i B de l'exemple anterior, el programa definitiu queda:
+Enllaçant els mòduls A i B (@tip-exemple-assemblatge), el programa definitiu queda:
 
 ```
 Inici codi:  0x00400000
@@ -2074,10 +2057,15 @@ Inici dades: 0x10010000
   Y: .word -2   → adreça 0x10010004  (+4)
   Z: .word -3   → adreça 0x10010008  (+8, desplaçat 8 bytes)
 
-Reubicacions resoltes:
+Adreces definitives:
   @Y = 0x10010000 + 4           = 0x10010004
   @g = 0x00400000 + 80 + 16     = 0x00400060
   @X = 0x10010000 + 0           = 0x10010000
+
+Distàncies codificades:
+  la  t0, Y  (a 0x00400024):  0x10010004 - 0x00400024 = 0x0FC0FFE0
+  jal ra, g  (a 0x0040003C):  0x00400060 - 0x0040003C = 0x00000024
+  la  t1, X  (a 0x00400074):  0x10010000 - 0x00400074 = 0x0FC0FF8C
 ```
 :::
 
@@ -2094,61 +2082,17 @@ El **carregador** (*loader*) és un programa del sistema operatiu que llegeix el
 Quan la subrutina `main` retorna, la rutina d'arrencada invoca la crida al sistema `exit`, que allibera tots els recursos assignats al programa (memòria, fitxers oberts, etc.).
 
 ::: {#cau-carrega-ec .callout-caution}
-El mecanisme descrit en aquesta secció és el d'un **sistema real** amb sistema operatiu (SO). A **EC** no hi ha ni SO ni carregador: els programes no reben `argc` ni `argv` i no tornen enlloc en acabar. El punt d'entrada és la **primera instrucció del segment `.text`**, sense cap etiqueta que l'anomeni (@nte-punt-entrada-etiqueta), i la sortida es fa amb `li a7, 93` + `ecall` (@nte-programa-esquelet).
+El mecanisme descrit en aquesta secció és el d'un **sistema real** amb sistema operatiu (SO). A **EC** no hi ha ni SO ni carregador: els programes no reben `argc` ni `argv` i no tornen enlloc en acabar. L'execució comença a la **primera instrucció del segment `.text`** (@nte-punt-entrada-etiqueta), i la sortida es fa amb `li a7, 93` + `ecall` (@nte-programa-esquelet).
 
-El `void main()` dels programes en C d'aquests apunts no contradiu res del que s'acaba de dir: és **notació** del programa que es tradueix a mà, no un punt d'entrada que cap rutina d'arrencada no arriba a cridar.
+El `void main()` dels programes en C d'aquests apunts no contradiu res del que s'acaba de dir: és **notació** del programa que es tradueix a mà, no un punt d'entrada que cap rutina d'arrencada arribi a cridar.
 :::
 
-### GCC/Clang — El flux de generació complet {#sec-flux-generacio-complet}
+:::: {#nte-punt-entrada-etiqueta .callout-note}
+## RARS — El punt d'entrada i l'etiqueta `main`
 
-::: {#wrn-flux-gcc-complet .callout-warning collapse=true}
-## Flux de generació detallat amb GCC/Clang
+En **GNU/Linux**, el punt d'entrada d'un executable es marca amb l'etiqueta **`_start`**, declarada global. El nom no és decoratiu: l'**enllaçador** l'ha de localitzar per escriure'l a la capçalera de l'executable, i el **carregador** del sistema operatiu hi transfereix el control en engegar el procés.
 
-El flux de generació d'un executable es pot desglossar en les etapes següents. A **EC** es fa servir el **compilador creuat** (*cross-compiler*) (`riscv32-unknown-elf-gcc`, en el cas de GCC), que s'executa a la **màquina amfitriona** (*host*), x86-64 o ARM, però genera codi per al *target* (RV32I).
+A **EC** es programa directament sobre el processador, en un **entorn autònom** (*bare-metal*): no hi ha ni enllaçador ni carregador, i l'execució comença sempre a la **primera instrucció del segment `.text`**. No és una peculiaritat de l'assignatura, sinó la diferència entre un entorn **allotjat** (*hosted*) i un **autònom**: en un entorn autònom, la forma i el nom del punt d'entrada són **definits per la implementació**.
 
-::: {#fig-flux-gcc-complet}
-::: {.content-visible when-format="html"}
-::: {.light-content}
-![](/auto_figs/A3_flux_gcc_complet__original_light.svg)
-:::
-::: {.dark-content}
-![](/auto_figs/A3_flux_gcc_complet__original_dark.svg)
-:::
-:::
-::: {.content-visible when-format="pdf"}
-![](/auto_figs/A3_flux_gcc_complet__original_light.svg)
-:::
-El flux de generació complet.
-:::
-
-**0. Sistema / Instal·lació**: capçaleres del sistema (`stdio.h`, etc.) i biblioteques (`libc.a`, `.so`) disponibles al sistema de compilació.
-
-**1. Preprocessador (`cpp`) \[agnòstic a ABI i ISA\]**:
-
-- Expandeix macros i símbols.
-- Substitueix el contingut dels fitxers de capçalera en la posició de les directives `#include`.
-- Processa les directives de compilació condicional (`#ifdef`, `#ifndef`, `#if`).
-- Suprimeix tots els comentaris.
-- Resultat: un fitxer `.i` per cada fitxer `.c`.
-
-**2. Compilador (`cc1`) \[ABI + ISA\]**:
-
-- Tradueix la lògica de C a assemblador RV32I.
-- Aplica les regles de l'ABI per decidir quins registres usar per a cada variable.
-- Genera la combinació d'instruccions més eficient per al repertori RV32I.
-- Resultat: un fitxer `.s` per cada fitxer `.i`.
-
-**3. Assemblador (`as`) \[ISA\]**:
-
-- Expandeix pseudoinstruccions.
-- Construeix la taula de símbols (dues passades).
-- Genera el codi màquina amb adreces provisionals on calgui.
-- Resultat: un fitxer `.o` per cada fitxer `.s`, amb llistes de reubicació i símbols globals.
-
-**4. Enllaçador (`ld`) \[ISA + ABI\]**:
-
-- Resol símbols globals i referències externes.
-- Combina les seccions de tots els mòduls.
-- Corregeix les adreces provisionals (reubicació).
-- Resultat: el binari executable, llest per ser carregat pel sistema operatiu o el simulador.
-:::
+Als programes d'aquests apunts, la primera instrucció pot portar l'etiqueta `main:`, que és **només una etiqueta**: ajuda a llegir el programa, però RARS no la fa servir per decidir on comença l'execució. No es declara amb `.globl`, perquè l'opció de RARS que fa començar l'execució a `main` només actua sobre un `main` global, i el mateix fitxer s'executaria de dues maneres segons com estigués l'opció. Al laboratori, el punt d'entrada no porta cap etiqueta.
+::::

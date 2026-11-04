@@ -245,7 +245,7 @@ Decisió de l'usuari (2026-10-08), a proposta de Claude Code: es retira `03_solu
 
 ### D-25
 
-**El punt d'entrada no porta etiqueta** · `13_contrib.qmd §Convencions globals del laboratori` · 2026-09-24 · `b2c1a4f`, `5514d08`, `d6fb588`
+**Al laboratori, el punt d'entrada no porta etiqueta** · `13_contrib.qmd §Convencions globals del laboratori` · 2026-09-24 · `b2c1a4f`, `5514d08`, `d6fb588`
 
 Criteri de l'usuari (2026-09-23), que inverteix la convenció anterior (`_start` i `.globl _start`). Dos motius:
 
@@ -269,6 +269,18 @@ git grep -hE "^\s*\.globl\s+_start" "${X[@]}" | wc -l     # 0
 ```
 
 **L'ordre de la pestanya de RARS, avaluable** (decisió de l'usuari, 2026-09-24): el fet general és al cos visible de `#nte-segments-memoria` (A2), i l'ordre de la pestanya en assemblar diversos fitxers, a `@nte-rars-ordre-assemblatge` (L5), visible i avaluable, perquè és al camí normal de l'exercici i amb la pestanya dolenta el programa no arrenca.
+
+### D-127
+
+**A la teoria, la primera instrucció pot portar l'etiqueta `main:`** · `13_contrib.qmd §Convencions globals del laboratori`, `@nte-punt-entrada-etiqueta` · 2026-11-04
+
+Decisió de l'usuari en reescriure T3 (2026-11-04): A3 fa servir `main:` i explica que és només una etiqueta, sense cap efecte a RARS. El laboratori manté la regla de [D-25](#d-25). L'etiqueta no es declara amb `.globl`, perquè l'opció `sm` de RARS només actua sobre un `main` global. Verificat amb RARS 1.6 pel valor dels registres:
+
+```bash
+# prova.s:  li t0,111  /  main:  li t1,222  /  li a7,93  /  li a0,0  /  ecall
+java -jar rars1_6.jar nc prova.s t0 t1      # t0=0x6f: comença a la primera instrucció
+java -jar rars1_6.jar nc sm prova.s t0 t1   # t0=0x6f: sense .globl main, `sm` no fa res
+```
 
 ### D-26
 
