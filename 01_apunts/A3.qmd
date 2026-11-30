@@ -83,7 +83,7 @@ No existeix la instrucció ~~`sla`~~ ni la ~~`slai`~~: un desplaçament a l'esqu
 
 ### Traducció dels operadors C `<<` i `>>` {#sec-traduccio-desplacament-c}
 
-L'operador `<<` de **C** (desplaçament a l'esquerra) es tradueix sempre amb `sll`/`slli`. L'operador `>>` es tradueix segons el tipus de l'operand esquerre: amb `srl`/`srli` si és un natural (de tipus `unsigned`), o amb `sra`/`srai` si és un enter (amb un enter negatiu, el resultat depèn de la implementació de C; els compiladors habituals, com `gcc`, fan el desplaçament aritmètic).
+L'operador `<<` de **C** (desplaçament a l'esquerra) es tradueix sempre amb `sll`/`slli`. L'operador `>>` es tradueix segons el tipus de l'operand esquerre: amb `srl`/`srli` si és un natural (de tipus `unsigned`), o amb `sra`/`srai` si és un enter Amb un enter negatiu, l'estàndard de C no fixa el resultat de `>>`: el deixa a criteri de cada compilador. Els compiladors habituals, com `gcc`, fan el desplaçament aritmètic, i a **EC** es tradueix sempre així.
 
 ::: {#tip-traduccio-desplacament-c .callout-tip}
 ## Traducció de `<<` i `>>`
@@ -118,53 +118,11 @@ La divisió entera del dividend $D$ entre el divisor $d$ consisteix a obtenir un
 `sra`/`srai` **no és equivalent** a l'operador `/` de C quan el **dividend és negatiu**. Per exemple, la divisió entera `-15 / 4` dona quocient -3 i residu -3, mentre que el desplaçament `-15 >> 2` dona quocient -4 i residu 1. Només es pot traduir `/` amb `sra`/`srai` si es pot garantir que el dividend no és negatiu.
 :::
 
-### Altres aplicacions {#sec-altres-aplicacions-desplacaments}
-
-::: {#tip-exemple-ca2-a-ca1 .callout-tip}
-## Conversió de Ca2 a Ca1 amb instruccions de desplaçament
-
-Donada la representació en Ca2 d'un enter $x_s$, guardada a `t2`,
-
-**Pregunta**: Com s'obté la seva representació en Ca1 (@sec-enters-en-ca1) i s'assigna a `t1`?
-
-**Solució**:
-
-Si $x_u$ i $x_u'$ són els valors de les representacions en Ca2 i en Ca1 llegides com a naturals, les fórmules que les relacionen amb l'enter representat $x_s$ són (la de Ca2 és la de @cau-ca2-drecera-natural; la de Ca1 se'n dedueix de la mateixa manera, amb $2^n - 1$ en lloc de $2^n$):
-
-- **Ca2**: $x_s = x_u - X_{n-1} \cdot 2^n$.
-- **Ca1**: $x_s = x_u' - X_{n-1} \cdot (2^n - 1)$.
-
-on $X_{n-1}$ és el bit de signe (el mateix en els dos casos).
-
-Igualant les dues expressions i simplificant:
-
-$$x_u' = x_u - X_{n-1}$$
-
-És a dir: la representació en Ca1 s'obté restant el bit de signe a la representació en Ca2. Per extreure el bit de signe de `t2` i fer-ne la resta:
-
-```{.s filename="RV32I"}
-        srli    t0, t2, 31      # desplaça el bit de signe a la posició 0
-        sub     t1, t2, t0      # resta del bit de signe a la representació Ca2
-```
-
-**Anàlisi**
-
-- Si $x_s \geq 0$: el bit de signe és `0`, de manera que `t0 = 0` i `t1 = t2`. La representació no canvia, cosa que té sentit perquè els positius es codifiquen igual en Ca1 i Ca2.
-- Si $x_s < 0$: el bit de signe és `1`, de manera que `t0 = 1` i `t1 = t2 - 1`. Efectivament, la representació en Ca1 d'un negatiu és sempre 1 menys que la representació en Ca2 del mateix enter (@sec-codificacio-enters).
-
-**Exemple**: $x_s = -51$, representat en Ca2 amb 8 bits com `1100 1101`$_2$ (= `0xCD`) i en Ca1 com `1100 1100`$_2$ (= `0xCC`). Fent les extensions a 32 bits, `t2 = 0xFFFFFFCD` i `t1 = 0xFFFFFFCC`.
-
-- `srli t0, t2, 31` → `t0 = 1` (bit de signe)
-- `sub t1, t2, t0` → `t1 = 0xFFFFFFCD - 1 = 0xFFFFFFCC`
-
-El mètode val per a tot el rang de Ca1, $[-(2^{n-1}-1), 2^{n-1}-1]$; $-2^{n-1}$ no hi té representació, i el resultat seria `0x7FFFFFFF`.
-:::
-
 ## Operacions lògiques bit a bit {#sec-operacions-logiques-bit-a-bit}
 
 ### Operadors `&`, `|`, `^` i `~` {#sec-instruccions-logiques-bit-a-bit}
 
-Els operadors **bit a bit** `&`, `|` i `^` de **C** es tradueixen amb les instruccions `and`, `or` i `xor`, que apliquen l'operació a cada parell de bits dels operands. Cadascuna té també una variant amb immediat (`andi`, `ori` i `xori`), on l'immediat de 12 bits s'estén a 32 bits amb **extensió de signe**, igual que a `addi`, `slti` i `sltiu`.
+Els operadors **bit a bit** `&`, `|` i `^` de **C** es tradueixen amb les instruccions `and`, `or` i `xor`, que apliquen l'operació a cada parell de bits dels operands. Cadascuna té també una variant amb immediat (`andi`, `ori` i `xori`), on l'immediat de 12 bits s'estén a 32 bits amb **extensió de signe**.
 
 ::: {#nte-instruccions-logiques .callout-note}
 ## RV32I ISA — Instruccions lògiques bit a bit
@@ -209,7 +167,7 @@ Suposant que `a` i `b` es guarden als registres `t0` i `t1`:
 
 ```{.s filename="RV32I"}
         and     t4, t0, t1      # a & b
-        not     t0, t4          # ~(a & b)
+        not     t0, t4          # ~(a & b); expansió: xori t0, t4, -1
 ```
 :::
 
@@ -269,7 +227,7 @@ Complement dels bits parells de `t0`:
 
 En **C**, les expressions enteres admeten els **operadors de comparació** `==`, `!=`, `<`, `<=`, `>`, `>=`. El resultat d'una comparació **no és d'un tipus booleà**, sinó un `int`: l'enter `1` si la comparació és certa i `0` en cas contrari (el tipus `_Bool` de C99 no canvia aquesta regla). Les **comparacions** són **amb signe o sense signe** segons el tipus declarat dels operands.
 
-En **C** també hi ha els **operadors booleans** `&&`, `||` i `!`. Cada operand s'interpreta com a **fals** si val `0`, o com a **cert** si val **diferent de `0`**, i el resultat és també un enter: `1` si és cert, `0` si és fals.
+En **C** també hi ha els **operadors booleans** `&&` (i lògica), `||` (o lògica) i `!` (negació lògica), la traducció dels quals s'explica a @sec-traduccio-negacio-booleana i @sec-traduccio-operadors-logics. Cada operand s'interpreta com a **fals** si val `0`, o com a **cert** si val **diferent de `0`**, i el resultat és també un enter: `1` si és cert, `0` si és fals.
 
 Aquesta manera de treballar sense un tipus booleà explícit demana atenció, perquè dues expressions certes **no són necessàriament iguals**: `2` i `5` són totes dues certes, i `2 == 5` és fals. En canvi, les comparacions i els operadors booleans sempre donen un resultat normalitzat, `0` o `1`, que pot formar part de qualsevol expressió entera. Per exemple, si `y = 2` i `z = 0`, la sentència `x = (y >= z) + 5;` assigna a `x` el valor `6`. Sovint, aquest resultat forma part de la condició d'una sentència alternativa o iterativa (@sec-if-then-else i @sec-bucles).
 
@@ -403,6 +361,19 @@ Per a operands de tipus `unsigned`, cal substituir `slt` per `sltu` a totes aque
 ### Traducció de `&&` i `||`: avaluació tardana {#sec-traduccio-operadors-logics}
 
 En **C**, els operadors lògics `&&` i `||` s'avaluen d'esquerra a dreta de forma **tardana** (***lazy***): si el valor del primer operand ja determina el resultat de tota la condició, **el segon operand no s'avalua**. Això succeeix si el primer operand d'una `&&` és fals, o si el primer operand d'una `||` és cert. La seva traducció implica l'ús d'instruccions de salt i s'estudia a @sec-avaluacio-lazy-encadenats.
+
+::: {#tip-avaluacio-tardana-c .callout-tip}
+## Avaluació tardana en C
+
+```{.c filename="C"}
+int v[N];
+...
+if (i < N && v[i] > 0)
+    n++;
+```
+
+Si `i < N` és fals, `v[i] > 0` no s'avalua, i per tant no es llegeix cap element fora del vector. Si `&&` avalués sempre els dos operands, amb `i >= N` el programa llegiria una posició de memòria que no pertany a `v`.
+:::
 
 ::: {#cau-lazy-evaluation .callout-caution}
 En **C**, l'avaluació tardana de `&&` i `||` **no és opcional**: la imposa la semàntica del llenguatge. Per tant, la **traducció a assemblador l'ha de respectar**.
@@ -644,17 +615,7 @@ else
     sentencia_else;
 ```
 
-El patró de traducció a RV32I és:
-
-```{.s filename="RV32I"}
-        # avaluar condicio
-        # salt si és falsa a sino
-        # traducció de sentencia_then
-        j       fisi
-sino:
-        # traducció de sentencia_else
-fisi:
-```
+La traducció a RV32I segueix aquest patró (@tip-traduccio-if-simple): s'avalua la condició i, si és falsa, se salta a l'etiqueta `sino`; si no, s'executa la traducció de `sentencia_then`, seguida d'un salt incondicional a l'etiqueta `fisi` per no executar `sentencia_else`. La traducció de `sentencia_else` va després de l'etiqueta `sino`, i `fisi` marca el final de la sentència.
 
 La clàusula `else` és opcional. Si no existeix, el primer salt va directament a l'etiqueta `fisi`, que es col·loca just després de la traducció de `sentencia_then`. `sentencia_else` també pot ser un altre `if-then-else` niat, que es tradueix exactament amb el mateix patró.
 
@@ -682,7 +643,7 @@ fisi:
 ```
 :::
 
-### Avaluació tardana als salts condicionals encadenats {#sec-avaluacio-lazy-encadenats}
+### Avaluació tardana {#sec-avaluacio-lazy-encadenats}
 
 L'avaluació tardana dels operadors `&&` i `||` (@sec-traduccio-operadors-logics) es tradueix de manera natural amb salts condicionals encadenats, sense calcular cap valor booleà: cada operand té el seu salt, i si el primer ja determina el resultat, el segon no s'avalua.
 
@@ -973,7 +934,7 @@ while (dada != dada_esperada);
 ## `do-while`: cerca del primer element no negatiu
 
 ```{.c filename="C"}
-int n;
+int i = 0, n;
 do {
     n = v[i];
     i++;
@@ -983,6 +944,7 @@ do {
 Suposant que `n`, `i` ocupen `t0`, `t1`, i que `v` és un vector global d'enters:
 
 ```{.s filename="RV32I"}
+        li      t1, 0               # i = 0
         la      t2, v               # adreça base de v
 bucle:
         slli    t3, t1, 2           # i * 4
@@ -1209,11 +1171,13 @@ void sub(int *p) {
 }
 
 void f() {
-    int a, b;
+    int a = 5, b = 7;
     sub(&a);        // passa un punter a a
     sub(&b);        // passa un punter a b
 }
 ```
+
+Com que `sub` rep l'adreça de cada variable i no una còpia del valor, en modifica l'original: després de les dues crides, `a` val 15 i `b` val 17.
 :::
 
 L'exemple següent reuneix el que s'ha vist fins aquí: un paràmetre de tipus vector (`x`), un d'escalar global (`y`), un d'escalar local (`k`) i un resultat.
@@ -1278,10 +1242,10 @@ Com s'ha vist a la @sec-visibilitat-i-durada, les variables locals tenen visibil
 
 Si una subrutina A en crida una altra B, i aquesta una altra C, i totes tres necessiten memòria, primer en reserva A, després B i finalment C. Quan C acaba, allibera la seva; quan B acaba, la seva; i, finalment, A allibera la seva. Els blocs es van alliberant en ordre invers a com s'han reservat, de manera que l'estructura de dades ideal per guardar-los és una **pila** (***stack***), que creix amb cada nova crida i decreix amb cada retorn, seguint la política d'«última en entrar, primera en sortir» (*last in, first out*, LIFO). Tots els programes en mantenen una a memòria per donar suport a les subrutines: la **pila del programa**.
 
+Cada subrutina reserva a la pila tot l'espai que necessitarà a l'inici de la seva execució, i l'allibera just abans de retornar el control de flux a la subrutina que l'ha cridada. Aquest espai de memòria s'anomena **bloc d'activació** (*stack frame*, BA). L'ABI fixa com es reserva i s'allibera, amb el registre `sp`, i quina alineació ha de tenir:
+
 ::: {#nte-bloc-activacio .callout-note}
 ## RV32I ABI — El bloc d'activació — Punter de pila `sp`
-
-Les subrutines reserven tot l'espai que necessitaran a l'inici de la seva execució i l'alliberen just abans de retornar el control de flux a la subrutina que crida. Aquest espai de memòria s'anomena **bloc d'activació** (*stack frame*, BA).
 
 La reserva i l'alliberament d'espai de memòria per al BA es fan mitjançant el punter de pila `sp` (***stack pointer***, `x2`).
 
@@ -1315,17 +1279,19 @@ Amb aquesta relaxació, `sp` només garanteix l'alineació a 4 bytes (el fons de
 ```{.c filename="C"}
 void funcB() { sentB; }
 ```
+
+El diagrama mostra la pila en tres moments, un per columna. A cada columna, les adreces creixen cap avall: el cim de la pila és a dalt, i `sp>` marca on apunta `sp`. En cridar `funcB`, `sp` baixa per reservar-ne el bloc d'activació; en retornar, torna al valor que tenia abans de la crida.
+
 ::: {#fig-func-uninivell-pila}
 ```{.default}
-          abans de        mentre          després de
-          cridar a        s'executa       retornar de
-          funcB           sentB           funcB
+   abans de      durant        després
+   la crida      sentB         del retorn
 
-baixes    (lliure)        (lliure)        (lliure)
-                          BA funcB
-altes     ocupada         ocupada         ocupada
-
-sp a      ocupada         BA funcB        ocupada
+              sp>+--------+
+                 |BA funcB|
+sp>+--------+    +--------+ sp>+--------+
+   |ocupada |    |ocupada |    |ocupada |
+   +--------+    +--------+    +--------+
 ```
 
 Evolució del registre `sp` durant la crida i el retorn de la subrutina `funcB`: decreix en reservar el bloc d'activació de la subrutina i recupera el seu valor en alliberar-lo. La zona «ocupada» és la pila que hi havia abans de la crida.
@@ -1403,18 +1369,20 @@ void funcA() { sentA1; funcB(); sentA2; }
 void funcB() { sentB; }
 ```
 
+Amb la mateixa representació que al @tip-func-uninivell-bloc-activacio, el diagrama mostra que el bloc d'activació de `funcB` s'apila sobre el de `funcA` mentre s'executa `sentB`, i que en retornar de `funcB` el cim torna a ser el bloc de `funcA`.
+
 ::: {#fig-pila-crides-multinivell}
 ```{.default}
-        abans de     mentre       mentre       mentre       després de
-        cridar a     s'executa    s'executa    s'executa    retornar de
-        funcA        sentA1       sentB        sentA2       funcA
+   abans de      durant        durant        durant        després
+   la crida      sentA1        sentB         sentA2        del retorn
 
-baixes  (lliure)     (lliure)     (lliure)     (lliure)     (lliure)
-                                  BA funcB
-                     BA funcA     BA funcA     BA funcA
-altes   ocupada      ocupada      ocupada      ocupada      ocupada
-
-sp a    ocupada      BA funcA     BA funcB     BA funcA     ocupada
+                            sp>+--------+
+                               |BA funcB|
+              sp>+--------+    +--------+ sp>+--------+
+                 |BA funcA|    |BA funcA|    |BA funcA|
+sp>+--------+    +--------+    +--------+    +--------+ sp>+--------+
+   |ocupada |    |ocupada |    |ocupada |    |ocupada |    |ocupada |
+   +--------+    +--------+    +--------+    +--------+    +--------+
 ```
 
 Evolució del registre `sp` durant la crida i el retorn de la subrutina multinivell `funcA` i de la subrutina fulla `funcB`: decreix en reservar el bloc d'activació de cada subrutina i recupera el seu valor en alliberar-lo. La zona «ocupada» és la pila que hi havia abans de la crida.
@@ -1478,7 +1446,7 @@ Per aplicar aquesta regla, cal analitzar el codi d'alt nivell en dos passos. En 
 
 A cada una d'aquestes dades se li assigna un registre segur (`s0`–`s11`), i això garanteix que el seu valor es manté després de la crida, perquè la subrutina cridada respecta la regla.
 
-En segon lloc, la subrutina també l'ha de respectar: si modifica un registre segur, n'ha de desar el valor original al seu bloc d'activació abans de modificar-lo, i l'ha de restaurar abans de retornar.
+En segon lloc, la subrutina també l'ha de respectar: si modifica un registre segur, n'ha de desar el valor original al seu bloc d'activació i restaurar-lo abans de retornar. Es desa al pròleg, quan es crea el bloc d'activació, i es restaura a l'epíleg (@sec-estructura-subrutina-multinivell), per no escampar les escriptures i les lectures del bloc pel cos de la subrutina.
 
 #### Estructura del bloc d'activació {#sec-estructura-bloc-activacio}
 
@@ -1786,11 +1754,11 @@ exemple:
 
 En general, les dades d'un programa poden tenir un mode d'emmagatzemament **estàtic** o **dinàmic**.
 
-El mode d'emmagatzemament és **estàtic** quan l'objecte es guarda al mateix lloc durant tot el temps d'execució del programa. Les reserves es fan en **temps de compilació** i no es poden modificar en temps d'execució, de manera que la regió estàtica té una mida fixa per a cada programa. Les **instruccions**, les **variables globals** i les **constants globals** sempre s'emmagatzemen estàticament: les instruccions, al segment `.text`, i les variables i les constants, al segment `.data` (@nte-segments-memoria).
+El mode d'emmagatzemament és **estàtic** quan l'objecte es guarda al mateix lloc durant tot el temps d'execució del programa. Les reserves es fan en **temps de compilació** i no es poden modificar en temps d'execució, de manera que la regió estàtica té una mida fixa per a cada programa. Les **instruccions** i les **variables globals** (també les declarades amb `const`) sempre s'emmagatzemen estàticament: les instruccions, al segment `.text`, i les variables, al segment `.data` (@nte-segments-memoria). Les constants literals del codi, en canvi, no ocupen cap posició de `.data`: es codifiquen com a immediats a les instruccions o es carreguen amb `li`.
 
 El mode d'emmagatzemament és **dinàmic** quan l'objecte es guarda en una àrea de memòria de manera temporal, i la reserva i l'alliberament es fan en **temps d'execució**. Hi pertanyen les **variables locals**: algunes es poden guardar en registres, però la resta es guarden a la pila (@sec-variables-locals).
 
-Les variables que s'anomenen pròpiament **dinàmiques** són aquelles en què la reserva i l'alliberament els fa explícitament el programador, amb funcions de la biblioteca estàndard com `malloc()` i `free()`. Com que es poden invocar en qualsevol punt del programa, l'espai no es reserva i s'allibera de manera ordenada, com passa amb la pila, i la seva gestió requereix una estructura de dades que s'anomena ***heap*** (a l'Optimot, *monticle*, un terme poc usat). Aquestes dues funcions fan d'interfície amb el sistema operatiu, que és qui gestiona realment la reserva de l'espai al *heap*. Per crear una variable dinàmica en C, cal declarar un punter (local o global, segons l'abast que hagi de tenir), cridar `malloc()` i assignar al punter l'adreça que retorna.
+Les variables que s'anomenen pròpiament **dinàmiques** són aquelles en què la reserva i l'alliberament els fa explícitament el programador, amb funcions de la biblioteca estàndard com `malloc()` i `free()`. Com que es poden invocar en qualsevol punt del programa, l'espai no es reserva i s'allibera de manera ordenada, com passa amb la pila, i la seva gestió requereix una estructura de dades que s'anomena ***heap*** (a l'Optimot, *monticle*, un terme poc usat). Aquestes dues funcions fan d'interfície amb el sistema operatiu, que és qui gestiona realment la reserva de l'espai al *heap*. Per crear una variable dinàmica en C, cal declarar un punter (local o global, segons l'abast que hagi de tenir), cridar `malloc()` i assignar al punter l'adreça que retorna. A **EC** no es fan servir ni `malloc()` ni `free()`: el *heap* s'explica per completesa.
 
 ::: {#tip-exemple-tipus-variables .callout-tip}
 ## Les tres ubicacions de les dades: `.data`, pila i *heap*
@@ -1818,23 +1786,7 @@ int g() {
 
 ### RARS — Mapa de memòria {#sec-rars-mapa-memoria}
 
-RARS organitza l'espai d'adreces en les regions principals següents (@fig-mapa-memoria); n'hi ha d'altres, com la de l'entrada/sortida (E/S) mapada en memòria, que a EC no es fan servir. El menú *Settings* → *Memory Configuration...* de RARS les mostra totes.
-
-::: {#fig-mapa-memoria}
-```{.default}
-adreça        regió        contingut                          creix cap a
-0x00000000    reservada
-0x00400000    .text        instruccions del programa
-   ...
-0x10010000    .data        variables globals i constants
-0x10040000    heap         gestió explícita: malloc()/free()  adreces altes
-   ...        lliure
-0x7FFFEFFC    pila         gestió automàtica, amb sp          adreces baixes
-0x80000000    nucli        codi i dades del sistema operatiu
-```
-
-Mapa de memòria de RARS, amb l'adreça d'inici de cada regió i, per a la pila, el fons de pila. Les regions no són contigües: entre `.text` i `.data` hi ha adreces que a **EC** no es fan servir.
-:::
+RARS organitza l'espai d'adreces en les regions principals següents (@nte-mapa-memoria-rars), que no són contigües: entre `.text` i `.data` hi ha adreces que a **EC** no es fan servir; n'hi ha d'altres, com la de l'entrada/sortida (E/S) mapada en memòria, que tampoc no es fan servir. El menú *Settings* → *Memory Configuration...* de RARS les mostra totes.
 
 ::: {#nte-mapa-memoria-rars .callout-note}
 ## RARS — Segments de memòria
