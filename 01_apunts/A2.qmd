@@ -213,6 +213,7 @@ En C, la mida en bytes d'una variable depèn del seu tipus, però no la fixa el 
 | `unsigned short` | 2 bytes | $[0,\ 2^{16}-1]$ = [0, 65 535] |
 | `unsigned int` | 4 bytes | $[0,\ 2^{32}-1]$ = [0, 4 294 967 295] |
 | `unsigned long long` | 8 bytes | $[0,\ 2^{64}-1]$ |
+: {tbl-colwidths="[22,10,68]"}
 ::::
 
 :::: {#imp-variables-mida-enters .callout-important}
@@ -224,6 +225,7 @@ En C, la mida en bytes d'una variable depèn del seu tipus, però no la fixa el 
 | `short` | 2 bytes | $[-2^{15},\ 2^{15}-1]$ = [-32 768, 32 767] |
 | `int` | 4 bytes | $[-2^{31},\ 2^{31}-1]$ = [-2 147 483 648, 2 147 483 647] |
 | `long long` | 8 bytes | $[-2^{63},\ 2^{63}-1]$ |
+: {tbl-colwidths="[22,10,68]"}
 ::::
 
 :::: {#cau-long-long-2-regs .callout-caution}
@@ -517,7 +519,8 @@ Inicialitza un registre amb un valor literal de fins a 32 bits. S'expandeix de m
 | :--- | :--- | :--- |
 | `li rd, imm` | $imm \in [-2048,\ 2047]$ | `addi rd, zero, imm` |
 | `li rd, imm32` | 12 bits baixos a zero | `lui rd, hi20` |
-| `li rd, imm32` | altrament | `lui rd, hi20` <br> `addi rd, rd, lo12` |
+| `li rd, imm32` | altrament | `lui rd, hi20` `<br/>`{=html}`\newline`{=latex}`addi rd, rd, lo12` |
+: {tbl-colwidths="[25,35,40]"}
 
 On `hi20` són els 20 bits de més pes i `lo12` els 12 bits de menys pes de `imm32`.
 
@@ -1116,18 +1119,20 @@ Aritmèticament, un punter és un simple nombre natural, però el C el considera
 ```{.c filename="C"}
 int *p1, *p2;
 char *p3;
-int *p4, p5;    // p4 és un punter a enter, però p5 és un enter!
+int *p4, i;     // p4 és un punter a enter, però i és un enter!
 ```
 
-En aquest exemple, `p1` i `p2` són punters del tipus `int *`, és a dir, punters a variables de tipus `int`, mentre que `p3` és un punter del tipus `char *`, és a dir, un punter a variables de tipus `char`. El signe `*` en les declaracions no denota cap operació: és un **declarador** que afecta només la variable que el segueix (per això `p5` és un enter).
+En aquest exemple, `p1` i `p2` són punters del tipus `int *`, és a dir, punters a variables de tipus `int`, mentre que `p3` és un punter del tipus `char *`, és a dir, un punter a variables de tipus `char`. El signe `*` en les declaracions no denota cap operació: és un **declarador** que afecta només la variable que el segueix (per això `i` és un enter).
 
-En assemblador no hi ha distinció entre tipus de punters: tots són adreces de 32 bits. Suposant que `p1`, `p2` i `p3` són variables globals:
+En assemblador no hi ha distinció entre tipus de punters: tots són adreces de 32 bits. Suposant que totes aquestes variables són globals:
 
 ```{.s filename="RV32I"}
 .data
 p1:     .word   0
 p2:     .word   0
 p3:     .word   0
+p4:     .word   0
+i:      .word   0       # no és un punter: és un enter
 ```
 
 El valor 0 s'anomena **punter nul** (*null pointer*) i indica que el punter no apunta a cap adreça vàlida.
