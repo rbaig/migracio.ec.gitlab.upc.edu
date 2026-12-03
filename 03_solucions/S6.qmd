@@ -14,24 +14,29 @@ language:
 
 **Enunciat**: @exr-t6-rendiment-compiladors.
 
-El **temps d'execució** d'un programa és $t_{exe} = N \cdot \text{CPI} \cdot t_c = N \cdot \text{CPI} / f$ (@eq-texe2):
+**a)** El temps d'execució d'un programa és $t_{exe} = N \cdot \text{CPI} \cdot t_c = N \cdot \text{CPI} / f$ (@eq-texe2):
 
 $$t_{P1} = \frac{2 \cdot 10^6 \cdot 1{,}5}{2 \cdot 10^9} = 1{,}5 \text{ ms} \qquad t_{P2} = \frac{2 \cdot 10^6 \cdot 1}{2{,}5 \cdot 10^9} = 0{,}8 \text{ ms} \qquad t_{P3} = \frac{10^6 \cdot 0{,}75}{3 \cdot 10^9} = 0{,}25 \text{ ms}$$
 
-**a)** El processador més ràpid és P3. Les diferències:
+El processador més ràpid és P3. Les ràtios de temps:
 
-$$\frac{t_{P1}}{t_{P3}} = \frac{1{,}5}{0{,}25} = 6 \times \qquad \frac{t_{P2}}{t_{P3}} = \frac{0{,}8}{0{,}25} = 3{,}2 \times$$
+$$\frac{t_{P1}}{t_{P3}} = \frac{1{,}5}{0{,}25} = 6 \qquad \frac{t_{P2}}{t_{P3}} = \frac{0{,}8}{0{,}25} = 3{,}2$$
 
 P3 és 6 vegades més ràpid que P1 i 3,2 vegades més ràpid que P2.
 
-**b)** P1 i P2 executen el **mateix programa amb el mateix ISA** i, per tant, el mateix nombre d'instruccions ($N$). El guany (*speedup*) $t_{P1}/t_{P2} = \text{CPI}_{P1} \cdot f_{P2} / (\text{CPI}_{P2} \cdot f_{P1})$ no depèn de $N$: P1 i P2 es poden comparar directament.
+**b)** P1 i P2 executen la mateixa versió RISC-V del programa (el mateix binari) i, per tant, el mateix nombre d'instruccions $N$. N'hi ha prou de comparar el temps per instrucció, $\text{CPI}/f$:
 
-En canvi, P1 i P3 usen **ISA diferent** (RISC-V vs. x86-64): el mateix programa font compila a un nombre d'instruccions diferent. Sense conèixer $N$, P1 i P3 no es poden comparar.
+$$\frac{\text{CPI}_{P1}}{f_{P1}} = \frac{1{,}5}{2 \text{ GHz}} = 0{,}75 \text{ ns} \qquad \frac{\text{CPI}_{P2}}{f_{P2}} = \frac{1}{2{,}5 \text{ GHz}} = 0{,}4 \text{ ns}$$
 
-**c)** **No**, en cap dels dos casos: el CPI és una propietat del **parell processador–programa**. Per comparar dos processadors en general caldria el CPI mitjà sobre **tots** els programes. Si el CPI donat fos la mitjana sobre tots els programes:
+Per tant, P2 és 1,875 vegades més ràpid que P1 ($0{,}75/0{,}4 = 1{,}875$), sigui quin sigui $N$. Aquesta conclusió es pot veure sense necessitat de fer cap càlcul: P2 té alhora més freqüència i menys CPI (és a dir, més instruccions per cicle) que P1.
 
-- P1 i P2 usen el mateix ISA: si també fan servir el mateix compilador (l'enunciat no ho diu), el nombre d'instruccions és el mateix per a qualsevol programa, i la comparació és vàlida.
-- P1 i P3 usen ISA diferent: el nombre d'instruccions varia per a cada programa, i la comparació general continua sense ser vàlida.
+Respecte de P3 (que usa l'ISA x86-64 diferent de RISC-V), el mateix programa font es tradueix a un nombre i tipus d'instruccions diferent. Sense conèixer $N$, no es pot comparar directament amb P1 o P2.
+
+**c)** No, en cap dels dos casos es pot comparar el rendiment general de P1 i P2. El CPI de la taula és el d'un programa concret, i per a un altre pot ser diferent.
+
+Si el CPI donat fos la mitjana sobre tots els programes, aleshores P1 i P2 sí que es podrien comparar.
+
+Tampoc es poden comparar P1 i P3. Tenen ISA diferents, així que la relació entre el nombre i tipus d'instruccions de cada versió varia d'un programa a l'altre i a més és desconeguda.
 :::
 
 ::: {#sol-t6-rendiment-dos-processadors .callout-tip}
@@ -39,49 +44,55 @@ En canvi, P1 i P3 usen **ISA diferent** (RISC-V vs. x86-64): el mateix programa 
 
 **Enunciat**: @exr-t6-rendiment-dos-processadors.
 
+**a)** El rendiment és l'invers del temps d'execució (@eq-rendiment): té millor rendiment el processador que executa la seqüència en menys temps. Amb $t_{exe} = N \cdot \text{CPI} / f$ (@eq-texe2):
+
 $$t_{P1} = \frac{10^6 \cdot 1{,}25}{4 \cdot 10^9} = 312{,}5 \ \mu\text{s} \qquad t_{P2} = \frac{10^6 \cdot 0{,}75}{3 \cdot 10^9} = 250 \ \mu\text{s}$$
 
-**a)** P2 és més ràpid. El guany de P2 respecte de P1:
+P2 té el millor rendiment. El guany de P2 respecte de P1:
 
-$$s = \frac{t_{P1}}{t_{P2}} = \frac{312{,}5}{250} = 1{,}25 \times$$
+$$s = \frac{t_{P1}}{t_{P2}} = \frac{312{,}5}{250} = 1{,}25$$
+
+P2 és 1,25 vegades més ràpid que P1. Com que tots dos executen la mateixa seqüència d'instruccions ($N$ és el mateix), el guany no depèn de $N$: n'hi ha prou de comparar el temps per instrucció, $\text{CPI}/f$, que és de $0{,}3125$ ns per a P1 i de $0{,}25$ ns per a P2.
 
 **b)** En el temps $t_{P1} = 312{,}5 \ \mu\text{s}$, P2 pot executar:
 
 $$N_{P2} = t_{P1} \cdot \frac{f_{P2}}{\text{CPI}_{P2}} = 312{,}5 \cdot 10^{-6} \cdot \frac{3 \cdot 10^9}{0{,}75} = 1{,}25 \cdot 10^6 \text{ instruccions}$$
+
+De fet, no calia fer cap càlcul nou: si P2 és 1,25 vegades més ràpid que P1, en el mateix temps executa 1,25 vegades més instruccions, $N_{P2} = s \cdot 10^6 = 1{,}25 \cdot 10^6$.
 :::
 
 ::: {#sol-t6-rendiment-coma-flotant .callout-tip}
-## Solució: unitat de coma flotant per maquinari
+## Solució: instruccions de coma flotant al repertori
 
 **Enunciat**: @exr-t6-rendiment-coma-flotant.
 
-Es pren $N_{orig}$ com a referència: el nombre d'instruccions **sense** unitat de coma flotant. El 20 % correspon a instruccions de les subrutines de coma flotant (CF); el 80 % restant, a instruccions d'altres tipus. Totes les instruccions amb CPI = 3 i $t_c = 1$ ns:
+**a)** Es comparen els temps d'execució, $t_{exe} = N \cdot \text{CPI} \cdot t_c$ (@eq-texe2), del processador original i del nou. Es pren com a referència $N_{orig}$, el nombre d'instruccions executades sense instruccions de coma flotant (CF). El 20 % formen part de les subrutines de CF mentre que el 80 % restant són d'altres tipus. Amb CPI = 3 i $t_c = 1$ ns:
 
 $$t_{orig} = N_{orig} \cdot 3 \cdot 1 \text{ ns} = 3\,N_{orig} \text{ ns}$$
 
-Amb la unitat de coma flotant, el nombre d'instruccions de coma flotant executades es redueix 10 vegades (enunciat). Les instruccions no-CF no canvien:
+Amb les instruccions de CF al repertori, les instruccions de CF executades són 10 vegades menys; la resta d'instruccions no canvien:
 
 $$N_{nou} = 0{,}80\,N_{orig} + \frac{0{,}20\,N_{orig}}{10} = 0{,}82\,N_{orig}$$
 
-Amb $t_c = 1{,}05$ ns i CPI = 4 per a totes les instruccions:
+Amb CPI = 4 i $t_c = 1{,}05$ ns:
 
 $$t_{nou} = 0{,}82\,N_{orig} \cdot 4 \cdot 1{,}05 \text{ ns} = 3{,}444\,N_{orig} \text{ ns}$$
 
-**a)**
+$$s = \frac{t_{orig}}{t_{nou}} = \frac{3}{3{,}444} \approx 0{,}87$$
 
-$$s = \frac{t_{orig}}{t_{nou}} = \frac{3}{3{,}444} \approx \mathbf{0{,}87}$$
+El guany és inferior a 1, és a dir, el nou processador és més lent (triga un 14,8 % més: $3{,}444/3 \approx 1{,}148$). El nombre total d'instruccions es redueix (0,82×), però aquesta reducció no compensa l'augment del CPI (1,33×) ni l'allargament del temps de cicle (1,05×). Per tant, quan les subrutines de CF representen només un 20 % del total d'instruccions no val la pena afegir instruccions de coma flotant al repertori.
 
-El processador amb unitat de coma flotant té un rendiment un 13 % **inferior** (triga un 14,8 % més: $3{,}444/3 \approx 1{,}148$): no val la pena. Tot i que el nombre d'instruccions es redueix (×0,82), la reducció no compensa l'augment del CPI (de 3 a 4) ni l'allargament del cicle (×1,05).
-
-**b)** Amb CF = 40 %:
+**b)** Amb el mateix CPI i el mateix temps de cicle de l'apartat anterior, però amb el 40 % de les instruccions a les subrutines de CF:
 
 $$N_{nou} = 0{,}60\,N_{orig} + \frac{0{,}40\,N_{orig}}{10} = 0{,}64\,N_{orig}$$
 
 $$t_{nou} = 0{,}64\,N_{orig} \cdot 4 \cdot 1{,}05 \text{ ns} = 2{,}688\,N_{orig} \text{ ns}$$
 
-$$s = \frac{3}{2{,}688} \approx \mathbf{1{,}12}$$
+$$s = \frac{3}{2{,}688} \approx 1{,}12$$
 
-Amb el 40 % de CF **sí que val la pena** afegir la unitat de coma flotant (millora del 12 %). La reducció d'instruccions és prou gran per compensar els efectes negatius sobre el CPI i el temps de cicle.
+A mesura que el percentatge d'instruccions de CF augmenta, sí que val la pena afegir instruccions de coma flotant al repertori. Amb un 40 % de CF, el nou processador és 1,12 vegades més ràpid. Ara la reducció del nombre d'instruccions (0,64×) compensa l'augment del CPI i del temps de cicle.
+
+El punt d'equilibri és la fracció $x$ d'instruccions de CF per a la qual $s = 1$: $(1 - x + x/10) \cdot 4 \cdot 1{,}05 = 3$, d'on $x \approx 31{,}7\ \%$. Afegir les instruccions de CF val la pena només per als programes en què les subrutines de CF superen aquesta fracció.
 :::
 
 ::: {#sol-t6-rendiment-distribucio .callout-tip}
@@ -89,7 +100,7 @@ Amb el 40 % de CF **sí que val la pena** afegir la unitat de coma flotant (mill
 
 **Enunciat**: @exr-t6-rendiment-distribucio.
 
-**a)** El nombre de cicles totals és la suma de cicles per tipus:
+**a)** El temps d'execució és el nombre total de cicles pel temps de cicle (@eq-texe3). El nombre total de cicles és la suma dels cicles de cada tipus d'instruccions:
 
 | Tipus | Instruccions | CPI | Cicles |
 | :--- | :---: | :---: | :---: |
@@ -97,19 +108,27 @@ Amb el 40 % de CF **sí que val la pena** afegir la unitat de coma flotant (mill
 | Escriptura | 50 | 5 | 250 |
 | Lectura | 100 | 5 | 500 |
 | Salt | 50 | 2 | 100 |
-| **Total** | **700** | | **1 350** |
+| **Total** | 700 | | 1350 |
 
-$$t_{exe} = 1350 \text{ cicles} \cdot 1 \text{ ns/cicle} = \mathbf{1{,}35} \ \mu\text{s}$$
+: {.striped}
 
-**b)**
+Amb $f = 1$ GHz, el temps de cicle és $t_c = 1/f = 1$ ns:
+
+$$t_{exe} = 1350 \text{ cicles} \cdot 1 \text{ ns/cicle} = 1{,}35 \ \mu\text{s}$$
+
+**b)** El CPI mitjà és el nombre total de cicles dividit pel nombre d'instruccions (@eq-cpi):
 
 $$\text{CPI} = \frac{1350 \text{ cicles}}{700 \text{ instruccions}} \approx 1{,}93$$
 
-**c)** Amb 50 instruccions de lectura (en comptes de 100):
+**c)** Amb 50 instruccions de lectura (en comptes de 100), el programa executa 650 instruccions:
 
 $$\text{Cicles}_{opt} = 500 + 250 + 50 \cdot 5 + 100 = 1100$$
 
-$$s = \frac{1350}{1100} \approx \mathbf{1{,}23} \times \qquad \text{CPI}_{opt} = \frac{1100}{650} \approx 1{,}69$$
+Com que la freqüència no canvia, el guany és la ràtio entre els nombres de cicles:
+
+$$s = \frac{1350}{1100} \approx 1{,}23 \qquad \text{CPI}_{opt} = \frac{1100 \text{ cicles}}{650 \text{ instruccions}} \approx 1{,}69$$
+
+El CPI baixa perquè les instruccions eliminades són de les més lentes (amb un CPI = 5). Fixa't que el guany (1,23) és més gran que la ràtio entre els CPI ($1{,}93/1{,}69 \approx 1{,}14$) perquè s'executen menys instruccions. En altres paraules: quan el nombre d'instruccions canvia, el CPI tot sol no mesura el rendiment i cal comparar els temps d'execució.
 :::
 
 ::: {#sol-t6-rendiment-classes .callout-tip}
@@ -117,21 +136,23 @@ $$s = \frac{1350}{1100} \approx \mathbf{1{,}23} \times \qquad \text{CPI}_{opt} =
 
 **Enunciat**: @exr-t6-rendiment-classes.
 
-**a)** El CPI mitjà es calcula com la mitjana ponderada per la freqüència de cada classe:
+**a)** El CPI mitjà és la mitjana dels CPI de cada classe, ponderada pel percentatge d'instruccions de la classe (@eq-cpi):
 
-$$\text{CPI}_{P1} = 0{,}10 \cdot 1 + 0{,}20 \cdot 2 + 0{,}50 \cdot 3 + 0{,}20 \cdot 4 = 0{,}1 + 0{,}4 + 1{,}5 + 0{,}8 = \mathbf{2{,}8}$$
+$$\text{CPI}_{P1} = 0{,}10 \cdot 1 + 0{,}20 \cdot 2 + 0{,}50 \cdot 3 + 0{,}20 \cdot 4 = 0{,}1 + 0{,}4 + 1{,}5 + 0{,}8 = 2{,}8$$
 
-$$\text{CPI}_{P2} = 0{,}10 \cdot 2 + 0{,}20 \cdot 2 + 0{,}50 \cdot 2 + 0{,}20 \cdot 2 = \mathbf{2{,}0}$$
+$$\text{CPI}_{P2} = 0{,}10 \cdot 2 + 0{,}20 \cdot 2 + 0{,}50 \cdot 2 + 0{,}20 \cdot 2 = 2$$
 
-**b)** Per a $N = 10^6$ instruccions:
+Com que P2 té el mateix CPI per a totes les classes, el seu CPI mitjà és 2 sigui quina sigui la distribució d'instruccions.
 
-$$t_{P1} = \frac{10^6 \cdot 2{,}8}{1{,}5 \cdot 10^9} \approx 1{,}867 \text{ ms} \qquad t_{P2} = \frac{10^6 \cdot 2{,}0}{2{,}0 \cdot 10^9} = 1{,}000 \text{ ms}$$
+**b)** Amb $t_{exe} = N \cdot \text{CPI} / f$ (@eq-texe2) i $N = 10^6$ instruccions:
 
-P2 és més ràpid. El guany:
+$$t_{P1} = \frac{10^6 \cdot 2{,}8}{1{,}5 \cdot 10^9} \approx 1{,}87 \text{ ms} \qquad t_{P2} = \frac{10^6 \cdot 2}{2 \cdot 10^9} = 1 \text{ ms}$$
 
-$$s = \frac{t_{P1}}{t_{P2}} = \frac{N \cdot \text{CPI}_{P1} / f_{P1}}{N \cdot \text{CPI}_{P2} / f_{P2}} = \frac{\text{CPI}_{P1} \cdot f_{P2}}{\text{CPI}_{P2} \cdot f_{P1}} = \frac{2{,}8 \cdot 2{,}0}{2{,}0 \cdot 1{,}5} = \frac{28}{15} \approx \mathbf{1{,}87} \times$$
+P2 és la implementació més ràpida. El guany de P2 respecte de P1 és:
 
-Observació: P2 té un CPI uniforme de 2 per a totes les classes. Això reflecteix que un disseny amb CPI uniforme pot ser competitiu si la freqüència de rellotge és prou alta.
+$$s = \frac{t_{P1}}{t_{P2}} = \frac{\text{CPI}_{P1} \cdot f_{P2}}{\text{CPI}_{P2} \cdot f_{P1}} = \frac{2{,}8 \cdot 2}{2 \cdot 1{,}5} = \frac{28}{15} \approx 1{,}87$$
+
+Les dues implementacions executen el mateix programa (el mateix binari, ja que són de la mateixa ISA) amb el mateix nombre d'instruccions $N$, així que el guany no depèn de $N$. De fet, no calia fer cap càlcul per deduir que P2 era més ràpida que P1: té un CPI mitjà menor (2 enfront de 2,8) i una freqüència major (2 GHz enfront d'1,5 GHz).
 :::
 
 ::: {#sol-t6-rendiment-speedup-mul .callout-tip}
@@ -139,27 +160,23 @@ Observació: P2 té un CPI uniforme de 2 per a totes les classes. Això reflecte
 
 **Enunciat**: @exr-t6-rendiment-speedup-mul.
 
-Sigui $N$ el nombre d'instruccions amb el multiplicador per maquinari. El 0,5 % de $N$ són multiplicacions (1 instrucció, CPI = 40); el 99,5 % restant té CPI = 3.
+**a)** Es comparen els temps d'execució, $t_{exe} = N \cdot \text{CPI} \cdot t_c$ (@eq-texe2), amb el mateix temps de cicle $t_c$. Es pren com a referència $N$, el nombre d'instruccions executades amb el multiplicador per maquinari: el 0,5 % són multiplicacions amb CPI = 40 mentre que el 99,5 % restant té CPI = 3. Amb el CPI mitjà (@eq-cpi):
 
-**Sense multiplicador**: cada multiplicació s'expandeix a una subrutina de 200 instruccions. Les $0{,}005N$ multiplicacions passen a $0{,}005N \cdot 200 = N$ instruccions de subrutina, totes amb CPI = 3:
+$$t_{nou} = N \cdot (0{,}005 \cdot 40 + 0{,}995 \cdot 3) \cdot t_c = 3{,}185\,N \cdot t_c$$
 
-$$N_{orig} = 0{,}995N + 0{,}005N \cdot 200 = 1{,}995N$$
+Sense multiplicador, cada multiplicació es converteix en una crida a la subrutina, que executa 200 instruccions. Les altres instruccions no canvien, i totes tenen CPI = 3:
 
-**a)** Comparació a freqüència idèntica ($f = 2$ GHz):
+$$N_{orig} = 0{,}995\,N + 0{,}005\,N \cdot 200 = 1{,}995\,N \qquad t_{orig} = 1{,}995\,N \cdot 3 \cdot t_c = 5{,}985\,N \cdot t_c$$
 
-$$t_{orig} = 1{,}995N \cdot 3 \cdot t_c = 5{,}985N \cdot t_c$$
+$$s = \frac{t_{orig}}{t_{nou}} = \frac{5{,}985}{3{,}185} = \frac{171}{91} \approx 1{,}88$$
 
-$$t_{nou}  = N \cdot (0{,}005 \cdot 40 + 0{,}995 \cdot 3) \cdot t_c = N \cdot 3{,}185 \cdot t_c$$
+El guany s'explica pels cicles de cada multiplicació: 40 amb el multiplicador, enfront de $200 \cdot 3 = 600$ amb la subrutina.
 
-$$s = \frac{5{,}985}{3{,}185} = \frac{1197}{637} \approx \mathbf{1{,}88} \times$$
+**b)** El nou processador no és més lent que l'original si es compleix que $t_{nou} \leq t_{orig}$. Amb $t_c = 1/f$:
 
-**b)** Per no empitjorar el rendiment cal $t_{nou}(f_{nou}) \leq t_{orig}(2 \text{ GHz})$:
+$$\frac{3{,}185\,N}{f_{nou}} \leq \frac{5{,}985\,N}{2 \text{ GHz}} \implies f_{nou} \geq 2 \text{ GHz} \cdot \frac{3{,}185}{5{,}985} = \frac{2 \text{ GHz}}{s} = \frac{182}{171} \text{ GHz} \approx 1{,}06 \text{ GHz}$$
 
-$$\frac{N \cdot 3{,}185}{f_{nou}} \leq \frac{1{,}995N \cdot 3}{2 \cdot 10^9}$$
-
-$$f_{nou} \geq \frac{2 \cdot 10^9 \cdot 3{,}185}{5{,}985} = \frac{1274}{1197} \cdot 10^9 \approx \mathbf{1{,}064} \text{ GHz}$$
-
-La freqüència mínima acceptable és aproximadament 1,06 GHz, força per sota dels 2 GHz originals. El multiplicador per maquinari és clarament beneficiós fins i tot amb una degradació significativa de la freqüència de rellotge.
+En altres paraules, la freqüència mínima acceptable és la freqüència original dividida pel guany calculat a l'apartat a). Per tant, el multiplicador compensa encara que la freqüència baixi fins a 1,06 GHz, gairebé la meitat de l'original.
 :::
 
 ::: {#sol-t6-rendiment-temps .callout-tip}
@@ -167,39 +184,32 @@ La freqüència mínima acceptable és aproximadament 1,06 GHz, força per sota 
 
 **Enunciat**: @exr-t6-rendiment-temps.
 
-**Cas a** ($t_{orig} = 200$ s: CF = 35 s, Enters = 85 s, lectura/escriptura (L/E) = 50 s, Salt = 30 s)
+**a)** El guany és la ràtio entre el temps original i el temps nou, $s = t_{orig}/t_{nou}$. Els temps originals són $t_{orig} = 200$ s per a P1 i $t_{orig} = 210$ s per a P2.
 
-**a)** Es redueix el temps de CF un 20 % ($35 \text{ s} \to 28 \text{ s}$):
+Amb una reducció del 20 %, el temps de coma flotant (CF) passa de 35 s a 28 s a P1, i de 50 s a 40 s a P2:
 
-$$t_{nou} = 200 - 35 + 28 = 193 \text{ s} \qquad s = \frac{200}{193} \approx 1{,}036 \times$$
+$$t_{nou,P1} = 200 - 35 + 28 = 193 \text{ s} \qquad s_{P1} = \frac{200}{193} \approx 1{,}036$$
 
-**b)** Objectiu: $s = 1{,}20$, és a dir, $t_{nou} = 200/1{,}20 \approx 166{,}7$ s. El temps restant sense enters és $200 - 85 = 115$ s. Cal que el nou temps d'enters sigui:
+$$t_{nou,P2} = 210 - 50 + 40 = 200 \text{ s} \qquad s_{P2} = \frac{210}{200} = 1{,}05$$
 
-$$t_{Enters,nou} = 166{,}7 - 115 = 51{,}7 \text{ s} \quad \Rightarrow \quad \text{reducció} = \frac{85 - 51{,}7}{85} \approx \mathbf{39{,}2\ \%}$$
+El rendiment millora un 3,6 % a P1 i un 5 % a P2. La millora és més gran a P2 perquè la CF hi ocupa una fracció més gran del temps d'execució.
 
-**c)** El guany màxim possible millorant únicament els salts (fins a reduir-ne el temps a 0) és:
+**b)** El rendiment és l'invers del temps d'execució (@eq-rendiment): una millora del 20 % en el rendiment és un guany $s = 1{,}2$, és a dir, $t_{nou} = t_{orig}/1{,}2$. Ara només es redueix el temps d'execució d'operacions d'enters:
 
-$$s_{max} = \frac{200}{200 - 30} = \frac{200}{170} \approx 1{,}18 \times$$
+| Processador | $t_{nou} = t_{orig}/1{,}2$ | Temps sense enters | Temps d'enters nou | Reducció del temps d'enters |
+| :--- | :---: | :---: | :---: | :---: |
+| P1 | $200/1{,}2 \approx 166{,}7$ s | $200 - 85 = 115$ s | $166{,}7 - 115 = 51{,}7$ s | $(85 - 51{,}7)/85 \approx 39{,}2\ \%$ |
+| P2 | $210/1{,}2 = 175$ s | $210 - 80 = 130$ s | $175 - 130 = 45$ s | $(80 - 45)/80 = 43{,}75\ \%$ |
 
-Com que $1{,}18 < 1{,}25$ (reduir un 20 % equival a $s = 1{,}25$), **no és possible**.
+: {.striped}
 
----
+**c)** Reduir el temps total en un 20 % vol dir estalviar $0{,}2 \cdot 200 = 40$ s a P1 i $0{,}2 \cdot 210 = 42$ s a P2. En canvi, les operacions de salt triguen 30 s en tots dos processadors. Per tant, encara que se n'eliminés tot aquest temps, l'estalvi no arribaria al 20 % del temps total.
 
-**Cas b** ($t_{orig} = 210$ s: CF = 50 s, Enters = 80 s, L/E = 50 s, Salt = 30 s)
+Amb la llei d'Amdahl (@sec-amdahl) s'arriba a la mateixa conclusió. Reduir el temps en un 20 % equival a un guany $s = 1/0{,}8 = 1{,}25$, i el guany màxim que s'obté millorant només els salts és:
 
-**a)** Es redueix el temps de CF un 20 % ($50 \text{ s} \to 40 \text{ s}$):
+$$s_{max,P1} = \frac{200}{200 - 30} \approx 1{,}18 \qquad s_{max,P2} = \frac{210}{210 - 30} \approx 1{,}17$$
 
-$$t_{nou} = 210 - 50 + 40 = 200 \text{ s} \qquad s = \frac{210}{200} = 1{,}05 \times$$
-
-**b)** $t_{nou} = 210/1{,}20 = 175$ s; temps sense enters = $210 - 80 = 130$ s:
-
-$$t_{Enters,nou} = 175 - 130 = 45 \text{ s} \quad \Rightarrow \quad \text{reducció} = \frac{80 - 45}{80} = \mathbf{43{,}75\ \%}$$
-
-**c)** $s_{max}$ per als salts:
-
-$$s_{max} = \frac{210}{210 - 30} = \frac{210}{180} \approx 1{,}17 \times < 1{,}25$$
-
-Tampoc és possible en el cas b.
+Tots dos són menors que 1,25.
 :::
 
 ## Llei d'Amdahl
@@ -209,27 +219,25 @@ Tampoc és possible en el cas b.
 
 **Enunciat**: @exr-t6-amdahl-basic.
 
-La **llei d'Amdahl** (@eq-guany3) dona el guany global quan s'accelera una fracció $P_x$ del temps d'execució amb un guany $s_x$:
+**a)** La llei d'Amdahl (@eq-guany3) dona el guany global $s$ quan una fracció $P_x$ del temps d'execució s'accelera amb un guany $s_x$:
 
 $$s = \frac{1}{(1 - P_x) + P_x/s_x}$$
 
-Aquí $P_x = 0{,}60$ (CF), fracció no millorada $= 0{,}40$.
+Aquí la part millorada és la de coma flotant (CF), $P_x = 0{,}60$, i la resta del temps, $1 - P_x = 0{,}40$, no canvia. Amb $s_x = 5$:
 
-**a)** Amb $s_x = 5$:
+$$s = \frac{1}{0{,}40 + 0{,}60/5} = \frac{1}{0{,}40 + 0{,}12} = \frac{1}{0{,}52} = \frac{25}{13} \approx 1{,}92$$
 
-$$s = \frac{1}{0{,}40 + 0{,}60/5} = \frac{1}{0{,}40 + 0{,}12} = \frac{1}{0{,}52} = \frac{25}{13} \approx \mathbf{1{,}92} \times$$
+**b)** Quan $s_x \to \infty$, el temps de CF tendeix a 0 i només queda la part no millorada (@eq-amdahl):
 
-**b)** Quan $s_x \to \infty$, el terme $P_x/s_x \to 0$ (@eq-amdahl):
+$$s_{max} = \frac{1}{1 - P_x} = \frac{1}{0{,}40} = 2{,}5$$
 
-$$s_{max} = \frac{1}{1 - P_x} = \frac{1}{0{,}40} = \mathbf{2{,}5} \times$$
+Per ràpides que siguin les operacions de CF, el guany global no pot superar 2,5: el 40 % del temps que no es millora limita el guany màxim.
 
-Independentment de com s'accelerin les instruccions CF, el guany global no pot superar 2,5, perquè el 40 % restant és un **coll d'ampolla** irreductible.
+**c)** No és possible: un guany global de 3 supera el guany màxim 2,5 calculat a l'apartat b). Si s'intenta aïllar $s_x$ de la llei d'Amdahl:
 
-**c)** Amb $s = 3$:
+$$3 = \frac{1}{0{,}40 + 0{,}60/s_x} \implies \frac{0{,}60}{s_x} = \frac{1}{3} - 0{,}40 = -\frac{1}{15}$$
 
-$$3 = \frac{1}{0{,}40 + 0{,}60/s_x} \implies 0{,}40 + \frac{0{,}60}{s_x} = \frac{1}{3} \implies \frac{0{,}60}{s_x} = \frac{1}{3} - 0{,}40 = -\frac{1}{15}$$
-
-El resultat és negatiu, cosa que és impossible. La raó és que el guany màxim teòric és 2,5, estrictament inferior a 3: **no existeix cap valor de $s_x$ que permeti assolir un guany global de 3** amb aquesta distribució del temps.
+s'obté un valor negatiu de $s_x$ que no té sentit. Només la part no millorada ja triga $0{,}40\,t_{orig}$, més que el temps objectiu $t_{orig}/3 \approx 0{,}33\,t_{orig}$.
 :::
 
 ::: {#sol-t6-amdahl-multicomponent .callout-tip}
@@ -237,29 +245,38 @@ El resultat és negatiu, cosa que és impossible. La raó és que el guany màxi
 
 **Enunciat**: @exr-t6-amdahl-multicomponent.
 
-Quan s'apliquen múltiples millores simultànies, la llei d'Amdahl es generalitza:
+**a)** Si cada component $x$ ocupa una fracció $P_x$ del temps original i s'accelera amb un guany $s_x$, el seu temps passa a ser $P_x/s_x$ del temps original. Els tres components ocupen tot el temps (50 % + 30 % + 20 % = 100 %), de manera que el temps nou és la suma dels tres temps reduïts:
 
-$$s = \frac{1}{\left(1 - \displaystyle\sum_x P_x\right) + \displaystyle\sum_x \frac{P_x}{s_x}}$$
+$$s = \frac{1}{\dfrac{0{,}50}{2} + \dfrac{0{,}30}{4} + \dfrac{0{,}20}{1{,}5}} = \frac{1}{11/24} = \frac{24}{11} \approx 2{,}18$$
 
-on $P_x$ és la fracció del temps original que ocupa el component $x$ i $s_x$ el guany d'aquest component. En aquest problema, els tres components cobreixen el 100 % del temps ($\sum_x P_x = 1$), de manera que el primer terme s'anul·la i l'expressió es redueix a $s = 1/\sum_x (P_x/s_x)$.
+**b)** Amb una sola millora, la llei d'Amdahl (@eq-guany3) dona el guany de cadascuna:
 
-**a)** Aplicant les tres millores:
+$$s = \frac{1}{(1 - P_x) + P_x/s_x} = \frac{1}{1 - P_x\,(1 - 1/s_x)}$$
 
-$$s = \frac{1}{\dfrac{0{,}50}{2} + \dfrac{0{,}30}{4} + \dfrac{0{,}20}{1{,}5}} = \frac{1}{0{,}250 + 0{,}075 + 0{,}1\overline{3}} = \frac{1}{11/24} = \frac{24}{11} \approx \mathbf{2{,}18} \times$$
+El terme $P_x\,(1 - 1/s_x)$ és la fracció del temps original que s'estalvia: com més gran és, més gran és el guany.
 
-**b i c)** Guany aplicant cada millora individualment:
-
-| Component | $P_x$ | $s_x$ | $s$ (millora sola) |
-| :--- | :---: | :---: | :---: |
-| Unitat entera | 50 % | 2× | $1/(0{,}50 + 0{,}50/2) = 1{,}33\times$ |
-| Unitat CF | 30 % | 4× | $1/(0{,}70 + 0{,}30/4) = 1{,}29\times$ |
-| Accés a memòria | 20 % | 1,5× | $1/(0{,}80 + 0{,}20/1{,}5) = 1{,}07\times$ |
+| Component | $P_x$ | $s_x$ | Temps estalviat $P_x\,(1 - 1/s_x)$ | $s$ |
+| :--- | :---: | :---: | :---: | :---: |
+| Unitat entera | 0,50 | 2 | 0,25 | $1/0{,}75 \approx 1{,}33$ |
+| Unitat CF | 0,30 | 4 | 0,225 | $1/0{,}775 \approx 1{,}29$ |
+| Accés a memòria | 0,20 | 1,5 | $0{,}0\overline{6}$ | $1/0{,}9\overline{3} \approx 1{,}07$ |
 
 : {.striped}
 
-La millora individual amb **més impacte** és la de la **unitat entera** ($s = 1{,}33\times$), tot i que la seva millora disponible ($2\times$) no és la més gran (la de CF és de $4\times$). La llei d'Amdahl explica per què: el que determina l'impacte és principalment la **fracció de temps** ($P_x = 50\ \%$), no el factor de millora.
+La millora amb més impacte és la de la unitat entera ($s \approx 1{,}33$), tot i que la de la unitat CF té un guany $s_x$ més gran (4 enfront de 2). L'impacte no depèn només de la fracció del temps o de $s_x$, sinó del temps que s'estalvia. La millora de la unitat entera s'aplica a una fracció més gran del temps i n'estalvia el 25 %, enfront del 22,5 % de la unitat CF.
 
-Si el pressupost permet una sola millora, s'ha d'escollir la **unitat entera**: maximitza el guany global perquè actua sobre el component dominant en temps.
+**c)** Amb 300 € es pot aplicar la millora de la unitat entera sola, o bé una o dues de les altres dues (150 € cadascuna). El temps estalviat de diverses millores se suma, perquè cadascuna actua sobre una part diferent del temps:
+
+| Millores | Cost | Temps estalviat | $s$ |
+| :--- | :---: | :---: | :---: |
+| Unitat entera | 300 € | 0,25 | $1/0{,}75 \approx 1{,}33$ |
+| Unitat CF | 150 € | 0,225 | $1/0{,}775 \approx 1{,}29$ |
+| Accés a memòria | 150 € | $0{,}0\overline{6}$ | $1/0{,}9\overline{3} \approx 1{,}07$ |
+| Unitat CF i accés a memòria | 300 € | $0{,}225 + 0{,}0\overline{6} = 0{,}291\overline{6}$ | $1/0{,}708\overline{3} = 24/17 \approx 1{,}41$ |
+
+: {.striped}
+
+Cal triar les millores de la unitat CF i de l'accés a memòria: amb el mateix cost que la de la unitat entera, estalvien més temps (29,2 % enfront del 25 %) i donen un guany més gran (1,41 enfront de 1,33). La millora individual amb més impacte calculada a l'apartat b) no seria per tant la millor opció si disposéssim d'un pressupost de 300 €.
 :::
 
 ::: {#sol-t6-amdahl-limit .callout-tip}
@@ -267,25 +284,25 @@ Si el pressupost permet una sola millora, s'ha d'escollir la **unitat entera**: 
 
 **Enunciat**: @exr-t6-amdahl-limit.
 
-**a)** Es vol $s = 10$ amb $s_x = 20$. De la llei d'Amdahl:
+**a)** Es vol un guany global $s = 10$ amb un guany d'instruccions CF $s_x = 20$. S'aïlla $P_x$ de la llei d'Amdahl (@eq-guany3):
 
-$$10 = \frac{1}{(1 - P_x) + P_x/20} \implies \frac{1}{10} = 1 - P_x + \frac{P_x}{20} = 1 - P_x\left(1 - \frac{1}{20}\right) = 1 - \frac{19 P_x}{20}$$
+$$10 = \frac{1}{(1 - P_x) + P_x/20} \implies \frac{1}{10} = 1 - P_x\left(1 - \frac{1}{20}\right) = 1 - \frac{19 P_x}{20}$$
 
-$$\frac{19 P_x}{20} = 1 - \frac{1}{10} = \frac{9}{10} \implies P_x = \frac{9}{10} \cdot \frac{20}{19} = \frac{18}{19} \approx \mathbf{94{,}7\ \%}$$
+$$\frac{19 P_x}{20} = 1 - \frac{1}{10} = \frac{9}{10} \implies P_x = \frac{9}{10} \cdot \frac{20}{19} = \frac{18}{19} \approx 94{,}7\ \%$$
 
-Per anunciar un guany de 10 basant-se exclusivament en les instruccions CF, caldria que el 94,7 % del temps d'execució fos de coma flotant — una condició molt restrictiva que pocs programes reals compleixen.
+Les instruccions CF han d'ocupar com a mínim el 94,7 % del temps d'execució. Tanmateix, pocs programes reals compleixen aquesta condició.
 
-**b)** En un programa típic amb $P_x = 0{,}35$:
+**b)** Amb $P_x = 0{,}35$ i $s_x = 20$:
 
-$$s = \frac{1}{0{,}65 + 0{,}35/20} = \frac{1}{0{,}65 + 0{,}0175} = \frac{1}{0{,}6675} \approx \mathbf{1{,}50} \times$$
+$$s = \frac{1}{0{,}65 + 0{,}35/20} = \frac{1}{0{,}65 + 0{,}0175} = \frac{1}{0{,}6675} \approx 1{,}50$$
 
-Molt lluny del 10× anunciat.
+El guany real és 1,50×, molt lluny del guany de 10× anunciat.
 
-**c)** El guany màxim assolible amb $P_x = 0{,}35$, independentment de $s_x$:
+**c)** El guany màxim s'obté quan $s_x \to \infty$ (@eq-amdahl):
 
-$$s_{max} = \frac{1}{1 - 0{,}35} = \frac{1}{0{,}65} \approx \mathbf{1{,}54} \times$$
+$$s_{max} = \frac{1}{1 - 0{,}35} = \frac{1}{0{,}65} \approx 1{,}54$$
 
-Amb instruccions CF infinitament ràpides, el guany tendiria a 1,54× sense poder superar-lo. Això posa de manifest el missatge fonamental de la llei d'Amdahl: el guany màxim queda sempre limitat per la fracció de temps no millorada, per gran que sigui la millora aplicada a la part optimitzada.
+Ni amb instruccions CF infinitament ràpides el guany no supera 1,54, perquè el 65 % del temps no es millora. El guany 1,50× de l'apartat b) ja és molt a prop d'aquest límit: accelerar més les instruccions CF gairebé no milloraria el guany global.
 :::
 
 ::: {#sol-t6-amdahl-cpi .callout-tip}
@@ -293,28 +310,30 @@ Amb instruccions CF infinitament ràpides, el guany tendiria a 1,54× sense pode
 
 **Enunciat**: @exr-t6-amdahl-cpi.
 
-**a)** El nombre de cicles totals és la suma per tipus d'instruccions:
+**a)** El CPI mitjà és el nombre total de cicles dividit pel nombre d'instruccions (@eq-cpi). Els cicles de cada tipus d'instruccions són el nombre d'instruccions pel seu CPI:
 
-| | CF | Enters | L/E | Salt | Total |
+| Processador | CF | Enters | L/E | Salt | Total |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Proc. A | 90·2 = 180 | 240·1,5 = 360 | 150·6 = 900 | 120·3 = 360 | **1800** |
-| Proc. B | 45·3 = 135 | 225·1 = 225 | 135·5 = 675 | 45·2 = 90 | **1125** |
+| P1 | 90·2 = 180 | 240·1,5 = 360 | 150·6 = 900 | 120·3 = 360 | 1800 |
+| P2 | 45·3 = 135 | 225·1 = 225 | 135·5 = 675 | 45·2 = 90 | 1125 |
 
 : {.striped}
 
-$$\text{CPI}_A = \frac{1800}{600} = \mathbf{3{,}0} \qquad \text{CPI}_B = \frac{1125}{450} = \mathbf{2{,}5}$$
+P1 executa $90 + 240 + 150 + 120 = 600$ instruccions, i P2, $45 + 225 + 135 + 45 = 450$:
 
-**b)** Perquè tots dos processin el programa en el mateix temps:
+$$\text{CPI}_{P1} = \frac{1800}{600} = 3 \qquad \text{CPI}_{P2} = \frac{1125}{450} = 2{,}5$$
 
-$$\frac{N_A \cdot \text{CPI}_A}{f_A} = \frac{N_B \cdot \text{CPI}_B}{f_B} \implies \frac{f_A}{f_B} = \frac{N_A \cdot \text{CPI}_A}{N_B \cdot \text{CPI}_B} = \frac{\text{cicles}_A}{\text{cicles}_B} = \frac{1800}{1125} = \mathbf{1{,}6}$$
+**b)** El temps d'execució és el nombre total de cicles dividit per la freqüència (@eq-texe1). Tots dos processadors triguen el mateix temps si:
 
-El processador A ha de funcionar a una freqüència 1,6 vegades superior a la de B per igualar el seu temps d'execució.
+$$\frac{1800}{f_{P1}} = \frac{1125}{f_{P2}} \implies \frac{f_{P1}}{f_{P2}} = \frac{1800}{1125} = 1{,}6$$
 
-**c)** Si les instruccions L/E del processador A s'executessin en 0 cicles, els cicles totals serien $1800 - 900 = 900$:
+P1 ha de funcionar a una freqüència 1,6 vegades més alta que P2. Fixa't que aquesta relació no coincideix amb la dels CPI ($3/2{,}5 = 1{,}2$). Això passa perquè els dos processadors executen versions diferents del programa, amb un nombre d'instruccions diferent, i per això cal comparar el nombre total de cicles.
 
-$$s = \frac{1800}{900} = \mathbf{2{,}0} \times$$
+**c)** Amb la mateixa freqüència, el guany és la ràtio entre els nombres de cicles. Sense les instruccions de lectura i d'escriptura (L/E), P1 executa $1800 - 900 = 900$ cicles:
 
-Equivalent a aplicar la llei d'Amdahl amb $P_{L/E} = 900/1800 = 50\ \%$ del temps i $s_{L/E} \to \infty$: $s_{max} = 1/(1 - 0{,}5) = 2\times$.
+$$s = \frac{1800}{900} = 2$$
+
+Aquesta xifra es pot obtenir a partir del guany màxim de la llei d'Amdahl (@eq-amdahl): les instruccions L/E ocupen $P_{L/E} = 900/1800 = 50\ \%$ del temps, i si el seu temps es redueix a zero, $s_{max} = 1/(1 - 0{,}5) = 2$.
 :::
 
 ## Potència
@@ -324,19 +343,19 @@ Equivalent a aplicar la llei d'Amdahl amb $P_{L/E} = 900/1800 = 50\ \%$ del temp
 
 **Enunciat**: @exr-t6-potencia-basica.
 
-La **potència dinàmica** en circuits *complementary metal–oxide–semiconductor* (CMOS) és $P_d = \alpha \cdot C \cdot V_{CC}^2 \cdot f$ (@eq-potencia-dinamica, amb un factor d'activitat $\alpha = 1$).
+**a)** La potència dinàmica és $P_d = \alpha \cdot C \cdot V_{CC}^2 \cdot f$ (@eq-potencia-dinamica). Com que l'enunciat no dona el factor d'activitat, prenem $\alpha = 1$ (la capacitat que es calcula és la que commuta en cada cicle). S'aïlla $C = P_d / (V_{CC}^2 \cdot f)$:
 
-**a)** S'aïlla la capacitat equivalent (capacitància) $C = P_d / (V_{CC}^2 \cdot f)$:
+$$C_{P1} = \frac{2 \text{ W}}{(5 \text{ V})^2 \cdot 10 \cdot 10^6 \text{ Hz}} = \frac{2}{250 \cdot 10^6} = 8 \text{ nF}$$
 
-$$C_A = \frac{2 \text{ W}}{(5 \text{ V})^2 \cdot 10 \cdot 10^6 \text{ Hz}} = \frac{2}{250 \cdot 10^6} = \mathbf{8 \text{ nF}}$$
+$$C_{P2} = \frac{100 \text{ W}}{(1 \text{ V})^2 \cdot 3 \cdot 10^9 \text{ Hz}} = \frac{100}{3 \cdot 10^9} \approx 33{,}3 \text{ nF}$$
 
-$$C_B = \frac{100 \text{ W}}{(1 \text{ V})^2 \cdot 3 \cdot 10^9 \text{ Hz}} = \frac{100}{3 \cdot 10^9} \approx \mathbf{33{,}3 \text{ nF}}$$
+**b)** Amb la capacitància i el voltatge de P1, però amb la freqüència de P2 ($f = 3$ GHz):
 
-**b)** Amb la mateixa tensió i capacitància de A, però amb $f = f_B = 3$ GHz:
+$$P_{d,P1}' = C_{P1} \cdot V_{CC,P1}^2 \cdot f_{P2} = 8 \cdot 10^{-9} \cdot 5^2 \cdot 3 \cdot 10^9 = 600 \text{ W}$$
 
-$$P_{d,A}' = C_A \cdot V_{CC,A}^2 \cdot f_B = 8 \cdot 10^{-9} \cdot 25 \cdot 3 \cdot 10^9 = \mathbf{600 \text{ W}}$$
+Com que la potència dinàmica és proporcional a la freqüència, s'obté el mateix multiplicant la potència original per la ràtio de freqüències: $2 \text{ W} \cdot (3 \text{ GHz} / 10 \text{ MHz}) = 2 \cdot 300 = 600$ W.
 
-Aquesta potència és absolutament inassolible a la pràctica, i il·lustra per què no n'hi ha prou d'augmentar la freqüència sense reduir el voltatge: la potència creix linealment amb $f$.
+Fixa't que un sistema de refrigeració convencional no pot dissipar una potència de 600 W en un processador. És per això que, en augmentar la freqüència, cal reduir el voltatge, que intervé al quadrat. Si abaixem el voltatge a 1 V, la potència seria $600/5^2 = 24$ W.
 :::
 
 ::: {#sol-t6-potencia-evolucio .callout-tip}
@@ -344,16 +363,16 @@ Aquesta potència és absolutament inassolible a la pràctica, i il·lustra per 
 
 **Enunciat**: @exr-t6-potencia-evolucio.
 
-**a i e)** Ràtios entre generacions consecutives i capacitats equivalents ($C = P_d / (V_{CC}^2 \cdot f)$):
+**a i e)** La taula recull les ràtios de freqüència i potència dinàmica entre cada generació i l'anterior, $r_f = f_N/f_{N-1}$ i $r_P = P_N/P_{N-1}$ respectivament, i la capacitat equivalent de cada generació, $C = P_d / (V_{CC}^2 \cdot f)$ (@eq-potencia-dinamica, amb $\alpha = 1$, com al @exr-t6-potencia-basica):
 
 | Gen | Processador | $f$ | $V_{CC}$ | $P_d$ | $r_f$ | $r_P$ | $C$ (nF) |
 | :---: | :--- | :--- | ---: | ---: | :---: | :---: | :---: |
-| 1 | 80286 | 12,5 MHz | 5,0 V | 3,3 W | — | — | 10,56 |
-| 2 | 80386 | 16 MHz | 5,0 V | 4,1 W | 1,28 | 1,24 | 10,25 |
-| 3 | 80486 | 25 MHz | 5,0 V | 4,9 W | 1,56 | 1,20 | 7,84 |
-| 4 | Pentium | 66 MHz | 5,0 V | 10,1 W | 2,64 | 2,06 | 6,12 |
+| 1 | 80286 | 12,5 MHz | 5 V | 3,3 W | — | — | 10,56 |
+| 2 | 80386 | 16 MHz | 5 V | 4,1 W | 1,28 | 1,24 | 10,25 |
+| 3 | 80486 | 25 MHz | 5 V | 4,9 W | 1,56 | 1,20 | 7,84 |
+| 4 | Pentium | 66 MHz | 5 V | 10,1 W | 2,64 | 2,06 | 6,12 |
 | 5 | Pentium Pro | 200 MHz | 3,3 V | 29,1 W | 3,03 | 2,88 | 13,36 |
-| 6 | P4 Willamette | 2 GHz | 1,75 V | 75,3 W | 10,00 | 2,59 | 12,29 |
+| 6 | P4 Willamette | 2 GHz | 1,75 V | 75,3 W | 10 | 2,59 | 12,29 |
 | 7 | P4 Prescott | 3,6 GHz | 1,25 V | 103 W | 1,80 | 1,37 | 18,31 |
 | 8 | Core 2 Kentsfield | 2,667 GHz | 1,1 V | 95 W | 0,74 | 0,92 | 29,44 |
 
@@ -365,19 +384,21 @@ $$C_5 = \frac{29{,}1 \text{ W}}{(3{,}3 \text{ V})^2 \cdot 200 \cdot 10^6 \text{ 
 
 **b)** La ràtio màxima de freqüència es produeix entre les generacions 5 i 6 (de 200 MHz a 2 GHz): $r_f = 10$. La ràtio màxima de potència es produeix entre les generacions 4 i 5: $r_P \approx 2{,}88$.
 
-**c)** La **mitjana geomètrica** de les 7 ràtios entre generacions consecutives:
+**c)** La mitjana geomètrica de les 7 ràtios entre generacions consecutives és:
 
-$$\bar{r}_f = \left(\prod_{i=1}^{7} r_{f,i}\right)^{1/7} = \left(1{,}28 \cdot 1{,}56 \cdot 2{,}64 \cdot 3{,}03 \cdot 10 \cdot 1{,}80 \cdot 0{,}74\right)^{1/7} \approx \mathbf{2{,}15} \times$$
+$$\bar{r}_f = \left(\prod_{i=1}^{7} r_{f,i}\right)^{1/7} = \left(1{,}28 \cdot 1{,}56 \cdot 2{,}64 \cdot 3{,}03 \cdot 10 \cdot 1{,}80 \cdot 0{,}74\right)^{1/7} \approx 2{,}15$$
 
-$$\bar{r}_P = \left(\prod_{i=1}^{7} r_{P,i}\right)^{1/7} = \left(1{,}24 \cdot 1{,}20 \cdot 2{,}06 \cdot 2{,}88 \cdot 2{,}59 \cdot 1{,}37 \cdot 0{,}92\right)^{1/7} \approx \mathbf{1{,}62} \times$$
+$$\bar{r}_P = \left(\prod_{i=1}^{7} r_{P,i}\right)^{1/7} = \left(1{,}24 \cdot 1{,}20 \cdot 2{,}06 \cdot 2{,}88 \cdot 2{,}59 \cdot 1{,}37 \cdot 0{,}92\right)^{1/7} \approx 1{,}62$$
 
-El producte de les ràtios és el quocient entre la darrera generació i la primera, de manera que $\bar{r}_f = (f_8/f_1)^{1/7}$ i $\bar{r}_P = (P_8/P_1)^{1/7}$: és el que relaciona aquest apartat amb el d).
+El producte de les ràtios consecutives és la ràtio entre la darrera generació i la primera, de manera que $\bar{r}_f = (f_8/f_1)^{1/7}$ i $\bar{r}_P = (P_8/P_1)^{1/7}$, amb les ràtios de l'apartat d).
 
-**d)** Respecte de la generació 1:
+**d)** Comparant directament l'última i la primera generació:
 
-$$\frac{f_8}{f_1} = \frac{2{,}667 \cdot 10^9}{12{,}5 \cdot 10^6} \approx \mathbf{213} \times \qquad \frac{P_8}{P_1} = \frac{95}{3{,}3} \approx \mathbf{28{,}8} \times$$
+$$\frac{f_8}{f_1} = \frac{2{,}667 \cdot 10^9}{12{,}5 \cdot 10^6} \approx 213 \qquad \frac{P_8}{P_1} = \frac{95}{3{,}3} \approx 28{,}8$$
 
-Observació: a partir de la generació 7 (Pentium 4 Prescott, 2004), la freqüència deixa de créixer —a la 8 fins i tot baixa— i la potència es redueix lleugerament, com situa A6 cap al 2003–2005 (@wrn-dennard). Això marca el final de l'era del creixement de la freqüència com a via principal per millorar el rendiment.
+La freqüència s'ha multiplicat per 213, però la potència només per 28,8. Això és perquè el voltatge ha baixat de 5 V a 1,1 V i la potència dinàmica és proporcional a $V_{CC}^2$. Així obtenim: $(C_8/C_1) \cdot (V_8/V_1)^2 \cdot (f_8/f_1) = 2{,}79 \cdot 0{,}0484 \cdot 213 \approx 28{,}8$.
+
+Fixa't que, després de la generació 7 (Pentium 4 Prescott, 2004), la freqüència i la potència baixen, coincidint amb el final de l'escalat de Dennard, cap al 2003–2005 (@wrn-dennard). A partir d'aleshores, el rendiment ja no es millora sobretot augmentant la freqüència.
 :::
 
 ::: {#sol-t6-potencia-estatica .callout-tip}
@@ -385,29 +406,29 @@ Observació: a partir de la generació 7 (Pentium 4 Prescott, 2004), la freqüè
 
 **Enunciat**: @exr-t6-potencia-estatica.
 
-**a)** Percentatge de cada component sobre la potència total:
+**a)** La potència total és la suma de la dinàmica i l'estàtica, $P = P_d + P_s$ (@eq-potencia). El percentatge de cada component és la seva potència dividida per la total:
 
 | Tecnologia | $P_d$ | $P_s$ | $P$ | % dinàmica | % estàtica |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| 250 nm | 49 W | 1 W | 50 W | **98 %** | **2 %** |
-| 90 nm | 75 W | 45 W | 120 W | **62,5 %** | **37,5 %** |
+| 250 nm | 49 W | 1 W | 50 W | 98 % | 2 % |
+| 90 nm | 75 W | 45 W | 120 W | 62,5 % | 37,5 % |
 
 : {.striped}
 
-Els corrents de fuita passen de ser negligibles (2 %) a representar el 37,5 % de la potència total en passar de 250 nm a 90 nm. Aquesta és una de les raons principals per les quals la miniaturització porta associada una importància creixent del consum estàtic.
+En passar de 250 nm a 90 nm, la potència estàtica passa de ser negligible (2 %) a representar el 37,5 % del total. És a dir, la potència estàtica s'ha multiplicat per 45, mentre que la dinàmica només per 1,5.
 
 **b)** De $P_{s} = V_{CC} \cdot I_{fuita}$ (@eq-potencia-estatica):
 
-$$I_{fuita,250} = \frac{1 \text{ W}}{3{,}3 \text{ V}} \approx \mathbf{0{,}303 \text{ A}}$$
+$$I_{fuita,250} = \frac{1 \text{ W}}{3{,}3 \text{ V}} \approx 0{,}303 \text{ A}$$
 
-$$I_{fuita,90} = \frac{45 \text{ W}}{1{,}1 \text{ V}} \approx \mathbf{40{,}9 \text{ A}}$$
+$$I_{fuita,90} = \frac{45 \text{ W}}{1{,}1 \text{ V}} \approx 40{,}9 \text{ A}$$
 
-Malgrat que el voltatge s'ha reduït de 3,3 V a 1,1 V (factor 3), el corrent de fuita s'ha multiplicat per 135. Això reflecteix la dificultat creixent de mantenir els transistors en tall quan les dimensions disminueixen.
+El voltatge s'ha dividit per 3 (de 3,3 V a 1,1 V), però el corrent de fuita s'ha multiplicat per 135. En altres paraules, com més petits són els transistors, més corrent hi circula encara que estiguin en tall.
 
-**c)** La reducció màxima de $P$ eliminant tota la $P_d$ és, per a cada tecnologia, el percentatge de la potència dinàmica sobre la total:
+**c)** La reducció màxima s'obté si s'elimina tota la potència dinàmica, i és el percentatge de la potència dinàmica sobre la total de l'apartat a):
 
-$$\Delta P_{250} = \frac{49}{50} = \mathbf{98\ \%} \qquad \Delta P_{90} = \frac{75}{120} = \mathbf{62{,}5\ \%}$$
+$$\Delta P_{250} = \frac{49}{50} = 98\ \% \qquad \Delta P_{90} = \frac{75}{120} = 62{,}5\ \%$$
 
-En la tecnologia de 90 nm, la reducció màxima possible de $P$ actuant exclusivament sobre la potència dinàmica és del 62,5 %; la potència estàtica restant (37,5 %) no es pot eliminar per aquesta via.
+En la tecnologia de 90 nm, la reducció màxima possible de $P$ actuant exclusivament sobre la potència dinàmica és del 62,5 %. La potència estàtica, el 37,5 % restant, no es pot eliminar per aquesta via.
 :::
 
