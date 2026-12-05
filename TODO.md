@@ -10,19 +10,19 @@ Tasques pendents i decisions obertes. Ha de quedar buit: cap entrada viva.
 
 Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 🗓️ marca les opcions per a la reunió de coordinació del 2 de novembre del 2026 (l'usuari, 2026-10-12, literal: «Només anota aquestes opcions a `TODO.md`. Vull consensuar les decisions a la reunió.»).
 
-- **Branques del remot: les tres revisions externes ja són a `main`, i esborrar les branques és decisió del grup** (2026-09-23). Les branques de revisió d'`origin`:
+- **Branques del remot: esborrar les branques de revisió és decisió del grup** (2026-09-23). Les branques de revisió d'`origin`:
 
   | Branca | MR | A `main` | Estat |
   | :--- | :--- | :--- | :--- |
-  | `temes456` | `!7`, T4–T6 | `451c3ef`, commit de fusió (2026-10-01) | És ancestre de `main` |
+  | `temes456` | `!7`, T4–T6 | `451c3ef`, commit de fusió (2026-10-01) | **Activa de nou**: 4 commits que no són a `main` (`202b06b`–`6494cc2`, 3 i 4-12-2026), a P6, S4, S5 i S6; la fusió de prova és neta |
   | `contingut/t3-traduccio` | `!5`, T3 | `ab48732`, port hunk a hunk (2026-10-01) | No n'és ancestre, perquè el port és un commit nou: `git merge-base --is-ancestor` hi dirà «fora» |
-  | `tema8` | `!8`, T8 | `80f8946`, commit de fusió de l'usuari (2026-10-06) | **Revisió parcial**, fins a §8.7 exclosa. Es conserva perquè el revisor hi pugui continuar; abans, li convé incorporar-hi `main`. El nom no segueix `revisio/<grup>-t<N>-t<M>` |
+  | `tema8` | `!8`, T8 | `80f8946`, commit de fusió de l'usuari (2026-10-06) | **Revisió parcial**, fins a §8.7 exclosa. Ja no és a `origin` (2026-12-05) |
 
-  `build` només és al mirall de GitHub (sortida de CI) i no s'ha de tocar. Les branques es mesuren amb `git ls-remote`, dient de quin remot (regla 13 de la skill `escombrada`). 🗓️ Opcions: (a) conservar-les totes; (b) arxivar `temes456` i `contingut/t3-traduccio` amb l'etiqueta d'arxiu de `13_contrib.qmd §Convenció de noms de branques` i esborrar-les, i mantenir `tema8` fins que el revisor de T8 acabi (recomanació de Claude Code); (c) arxivar-les i esborrar-les totes tres. Executar-ho, quan es decideixi, és feina de Claude Code.
+  Les reescriptures d'A1–A2 (`!10`, `b10e4f5`, 2026-11-04) i d'A3 (`!11`, `7d3984e`, 2026-11-30) es van fusionar i les seves branques ja no són a `origin`. `build` només és al mirall de GitHub (sortida de CI) i no s'ha de tocar. Les branques es mesuren amb `git ls-remote`, dient de quin remot (regla 13 de la skill `escombrada`). 🗓️ Opcions: (a) conservar-les totes; (b) arxivar `temes456` i `contingut/t3-traduccio` amb l'etiqueta d'arxiu de `13_contrib.qmd §Convenció de noms de branques` i esborrar-les, i mantenir `tema8` fins que el revisor de T8 acabi (recomanació de Claude Code); (c) arxivar-les i esborrar-les totes tres. Executar-ho, quan es decideixi, és feina de Claude Code.
 
   ```bash
-  git fetch --prune origin && git ls-remote --heads origin               # contingut/t3-traduccio, main, tema8, temes456 (2026-10-09)
-  git rev-list --count origin/main..origin/tema8                         # 0 (2026-10-09)
+  git fetch --prune origin && git ls-remote --heads origin               # contingut/t3-traduccio, main, operacions, temes456, worktree-fix-ci-auto-riscv (2026-12-05)
+  git rev-list --count origin/main..origin/temes456                      # 4 (2026-12-05)
   git merge-tree --write-tree --name-only origin/main origin/<branca>    # fusió de prova abans de tocar un fitxer que la branca també toca (D-64)
   ```
 
@@ -65,6 +65,12 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
 ---
 
 ## Tasques transversals
+
+- **Canvis als materials per a les diapositives de la primavera del 2026-2027 (M1–M7)** (decisions de l'usuari, 2026-12-05; la llista és a `concurs-agregat/tmp/ec-slides-canvis-20261205-1255.md` §4, fora d'aquest repositori). Les diapositives no tindran en compte les retallades de contingut que la reescriptura va fer a A1–A3, però sí totes les esmenes d'errors i les millores; a `main` no es desfà res de la reescriptura. L'acord de resoldre tots els problemes (M7) és ferm: cal registrar-lo a D-73, a `13_contrib.qmd §Problemes i solucions` i al punt 2 de l'entrada de la reunió del 2 de novembre. M2 (P6) i M3 (P4, S4, P5, S5) esperen que es fusioni `temes456`, que toca P6, S4 i S5. Encara no s'ha fet cap dels set canvis; l'abast exacte d'M4 i d'M1–M6 depèn de les preguntes que l'usuari portarà a la sessió següent.
+
+  ```bash
+  git diff --name-only origin/main...origin/temes456   # P6, S4, S5, S6 (6494cc2, 2026-12-05)
+  ```
 
 - **Registres que es mantenen a mà: quins es poden generar d'una sola font** (petició de l'usuari, 2026-10-13). El patró de [D-115](24_specs/registre_de_decisions.md#d-115) (un fitxer de dades, una taula generada en renderitzar amb `25_scripts/taula_md.py`, i una comprovació contra el que descriu) es pot aplicar als registres del punt 3 de `13_contrib.qmd §Registres`, que es mantenen a mà i que `comprova.py` només vigila: l'arbre del `README.md` i les taules de la guia de les peces del render, del directori `.claude/` i dels sufixos d'origen. També hi ha llistes que repeteixen dades d'un altre fitxer, com `GENERADORS` de `25_scripts/inventari_figures.py`, que repeteix el `pre-render` de `_quarto.yml` i la taula dels sufixos d'origen; no s'han inventariat. Les taules de `21_riscv/` ja es van valorar el 2026-10-12 (recomanació de Claude Code, acceptada per l'usuari): no passen a `.json` ni a `.toml`, perquè una font estructurada demana un generador nou i una dependència més del render, i no hi ha cap problema concret que ho justifiqui; es pot tornar a plantejar si mai cal validar-ne el contingut (que cada instrucció tingui el format i l'operació coherents). Les taules Símbols i Notació de `12_sigles_simbols.qmd` no hi entren: tenen una sola font, i passar-les a un fitxer de dades només en canviaria el format. Primer, l'inventari, amb la proposta per a cadascun (generar-lo, comprovar-lo o deixar-lo com és); sense tocar A1–A8.
 
