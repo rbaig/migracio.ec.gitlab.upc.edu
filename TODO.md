@@ -66,22 +66,29 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
 
 ## Tasques transversals
 
+- **Diapositives de la primavera del 2026-2027** (`13_contrib.qmd §Diapositives`, [D-128](24_specs/registre_de_decisions.md#d-128)). Branca `contingut/diapositives`, a `05_diapositives/`: el prototip (`prototip.qmd`) i la sessió 2 del T1 (`T1.qmd`) són fets, per a la reunió del grup del 9-12-2026. Pendent:
+  1. **Pujar la branca a `origin` i fixar-ne la versió de la reunió** amb l'etiqueta `diapositives/prototip-2026-12-09`, quan l'usuari ho confirmi. Llavors la branca entra a la taula «Branques del remot»: no és de revisió, i es manté.
+  2. **Revisió del prototip per l'usuari**: el format de cada tipus de diapositiva, abans de fer-ne cap tema sencer.
+  3. **Dos punts per decidir de la sessió 2** (`05_diapositives/README.md`, «Base dels materials»): el quart pas del cicle d'instrucció (*write-back*) i el cas límit $-2^{n-1}$, que `main` passa d'aprofundiment a exemple. Les diapositives segueixen `27011d2`, sense cap dels dos.
+  4. **La resta de sessions**, segons el pla de sessions del 5-12-2026 (fora del repositori). Les d'A1–A3 parteixen de `27011d2` i n'inventarien les millores de `main`, com la sessió 2.
+
 - **Reescriptura d'A1–A3 (`!10`, `!11`): punts per tractar amb l'equip de T1–T3** (inventari del 2026-12-05; decisió de l'usuari del mateix dia: es registren i no es toquen, D-65). Els dos errors evidents ja són esmenats (la frase tallada d'A3 §Traducció dels operadors C `<<` i `>>`, i «desreferències», que faltava al diccionari), i també les remissions de `13_contrib.qmd` als callouts que van desaparèixer. Queden:
   1. **Remissions per posició a blocs de codi** (regla L7, `13_contrib.qmd §Callouts`): 8 a A2 («aquest bloc», «codi següent», «declaració següent»…). Cal `@lst-`.
   2. **`A1_abstraccio_capes.svg`, figura nova**: 3 traços tapats per un `rect` posterior (`24_specs/svg.md §7`, D-99). La MR `!10` diu que és intencionat; la comprovació hi dona avís igualment.
   3. **La convenció de les expressions aritmètiques als operands** (s'admeten a la teoria, als problemes i als exàmens) ja no té cap callout als apunts; S4 continua dient-la sense remissió. `#imp-convencions-ec`, el resum de les convencions d'EC on remetia D-85, tampoc no hi és. La MR `!10` ho deixa com a punt obert.
   4. **El pilot dels exemples plegables (D-90) ha perdut A1**: A1 ja no té cap div `{.resposta}`, i `plegables.lua` no hi plega res.
   5. **Remissions perdudes a altres fitxers**: `6aa1c8c` va treure d'A4, A5, A8, S2, S4, L1, `11_riscv.qmd` i `RARS_directives.qmd` les remissions a etiquetes que van desaparèixer (les dels formats d'instrucció, `@sec-entorn-autonom-bare-metal`, `@cau-void-main`, `@sec-extensio-m-t2`, entre d'altres).
-  6. **Lèxic**: `6aa1c8c` i `8e067f7` van treure de `24_specs/termes.toml` i de `diccionari_termes.txt` els termes i les sigles que el text nou ja no feia servir. Si el contingut retallat torna als apunts, cal tornar-los a posar.
+  6. **«(0s i 1s)»** a A1 §Etapes de traducció: LanguageTool hi dona un avís (`ZERO_O`, `make comprova-tot`); la forma és col·loquial.
+  7. **Lèxic**: `6aa1c8c` i `8e067f7` van treure de `24_specs/termes.toml` i de `diccionari_termes.txt` els termes i les sigles que el text nou ja no feia servir. Si el contingut retallat torna als apunts, cal tornar-los a posar.
 
   ```bash
-  python3 25_scripts/comprova.py --base 27011d2 --sense-render   # punts 1 i 2: 8 avisos L7 a A2 i 1 de vores (2026-12-05, ab6af52)
+  python3 25_scripts/comprova.py --base 27011d2 --sense-render   # punts 1 i 2 (el 6, amb make comprova-tot): 8 avisos L7 a A2 i 1 de vores (2026-12-05, ab6af52)
   git grep -c '{\.resposta}' 27011d2 -- 01_apunts/A1.qmd; git grep -c '{\.resposta}' -- 01_apunts/A1.qmd   # punt 4: 5 i cap
   git show --stat 6aa1c8c                                        # punt 5
-  git diff 27011d2 HEAD -- 24_specs/termes.toml                  # punt 6
+  git diff 27011d2 HEAD -- 24_specs/termes.toml                  # punt 7
   ```
 
-- **Canvis als materials per a les diapositives de la primavera del 2026-2027 (M1–M7)** (decisions de l'usuari, 2026-12-05; la llista és a `concurs-agregat/tmp/ec-slides-canvis-20261205-1255.md` §4, fora d'aquest repositori). La base de les diapositives és [D-128](24_specs/registre_de_decisions.md#d-128). Tots els canvis van a `main` per `operacions`, un commit per canvi; l'equip de T1–T3 n'ha de rebre un avís pels que toquen el T3 (M1 i M5; D-65):
+- **Canvis als materials per a les diapositives de la primavera del 2026-2027 (M1–M7)** (decisions de l'usuari, 2026-12-05; la llista és a `concurs-agregat/tmp/ec-slides-canvis-20261205-1255.md` §4, fora d'aquest repositori). La base de les diapositives és [D-128](24_specs/registre_de_decisions.md#d-128). M1 i M4–M7 són fets (`git log --grep '^M[1-7]:'`); l'equip de T1–T3 n'ha de rebre un avís pels que toquen el T3 (M1 i M5, D-65), i l'envia l'usuari. Queden:
   - **M2** (remissió inversa des de P6) i **M3** (reordenar P4, S4, P5, S5, P7 i S7): esperen que es fusioni `temes456`, que toca P6, S4 i S5.
 
   ```bash
