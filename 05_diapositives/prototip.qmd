@@ -1,0 +1,140 @@
+---
+title: "Prototip de diapositives"
+subtitle: "Un exemple de cada tipus: text, codi, taula, figura, callout i problema"
+# Com s'escriu una diapositiva (README.md, «Convencions»):
+# - Cada `##` és una diapositiva; cada `#` obre una sessió (o, aquí, una part del prototip).
+# - Markdown pla. Els únics blocs `:::` són els callouts, les columnes i les quatre classes d'estil.scss.
+# - Classes pròpies: {.problema} i {.prescindible}, al títol de la diapositiva; .petit i .clau, en un bloc o un span.
+# - Les fórmules, en LaTeX ($…$ i $$…$$), com al llibre.
+# - Res abans del primer `#` o `##`: revealjs en faria una diapositiva en blanc (també d'un comentari HTML).
+---
+
+
+# Teoria
+
+## Text: el programa emmagatzemat
+
+<!-- Tipus «text»: una idea per diapositiva, poques línies, i la idea clau a sota amb .clau. -->
+
+Abans de von Neumann, per «reprogramar» una màquina calia canviar cables i interruptors.
+
+En el model de **von Neumann**:
+
+- les **instruccions** i les **dades** són a la mateixa **memòria principal**;
+- el processador llegeix la memòria, interpreta què és una instrucció i l'executa.
+
+::: {.clau}
+Un programa és una dada més: es pot carregar, copiar i generar com qualsevol altra.
+:::
+
+## Codi: traducció d'un `do-while` {.prescindible}
+
+<!--
+Tipus «codi»: C a l'esquerra i RV32I a la dreta, amb `.columns`.
+Els blocs de codi porten la llengua: `c` o `s` (aquesta, amb el ressaltat de RISC-V i RARS del llibre).
+Exemple de 27011d2 amb l'esmena de main (821caf4): `i` s'inicialitza a 0.
+{.prescindible} marca una diapositiva que es pot saltar si no hi ha temps (rombe gris al títol).
+-->
+
+:::: {.columns}
+::: {.column width="40%"}
+```c
+int i = 0, n;
+do {
+    n = v[i];
+    i++;
+} while (n < 0);
+```
+
+[`n` → `t0`, `i` → `t1`;\
+`v`: vector global d'enters]{.petit}
+:::
+::: {.column width="60%"}
+```s
+        li      t1, 0       # i = 0
+        la      t2, v       # adreça base de v
+bucle:
+        slli    t3, t1, 2   # i * 4
+        add     t3, t2, t3  # @v[i]
+        lw      t0, 0(t3)   # n = v[i]
+        addi    t1, t1, 1   # i++
+        bltz    t0, bucle   # n < 0: torna a iterar
+```
+:::
+::::
+
+::: {.clau}
+La condició s'avalua al final: el cos s'executa almenys una vegada.
+:::
+
+## Taula: rang de les codificacions d'enters
+
+<!--
+Tipus «taula»: taula pipe de Markdown. Les amplades de les columnes, amb `tbl-colwidths` a la línia de sota
+(sense text de peu). Si no hi cap, es divideix en dues diapositives; no es redueix la lletra.
+-->
+
+Amb $n$ bits:
+
+| Codificació | Rang | $n = 8$ | Zeros |
+| :--- | :---: | :---: | :---: |
+| Ca2 | $[-2^{n-1},\ 2^{n-1}-1]$ | $[-128, +127]$ | 1 |
+| Excés a $2^{n-1}-1$ | $[-(2^{n-1}-1),\ 2^{n-1}]$ | $[-127, +128]$ | 1 |
+| Signe i magnitud | $[-(2^{n-1}-1),\ 2^{n-1}-1]$ | $[-127, +127]$ | 2 |
+| Ca1 | $[-(2^{n-1}-1),\ 2^{n-1}-1]$ | $[-127, +127]$ | 2 |
+
+: {tbl-colwidths="[24,40,24,12]"}
+
+## Figura: el model de von Neumann
+
+<!--
+Tipus «figura»: les figures són les del llibre. Les de la versió de 27011d2 que el llibre ja no fa servir
+són a 22_figs_originals/conservats/ (13_contrib.qmd §Figures i material gràfic); les altres, a 22_figs_originals/.
+Sempre la versió clara (les diapositives no tenen mode fosc).
+-->
+
+![](../22_figs_originals/conservats/A1_von_neumann.svg){fig-align="center" width="78%"}
+
+[CPU (ALU, unitat de control i registres), memòria principal i sistema d'E/S, connectats pels busos de dades, d'adreces i de control.]{.petit}
+
+## Callout: Criteri EC
+
+<!--
+Tipus «callout»: els mateixos tipus i colors que al llibre, sense etiqueta i amb el títol escrit:
+callout-note «RISC-V», callout-important «Criteri EC», callout-caution «Essencial»,
+callout-tip «Exemple», callout-warning «Aprofundiment» (a classe, només si s'hi remet).
+-->
+
+La codificació en excés fa que l'ordre de les representacions coincideixi amb l'ordre dels enters:
+
+$$x_s = x_u - K \qquad x_u = x_s + K$$
+
+::: {.callout-important title="Criteri EC"}
+A **EC**, la codificació en excés s'utilitza per representar l'**exponent** dels nombres en **coma flotant**.
+:::
+
+# Problemes
+
+## Problema: conversió a 8 bits {.problema}
+
+<!--
+Tipus «problema»: {.problema} al títol (banda verda). L'enunciat cita l'identificador del problema,
+no el número (els números canvien quan es reordena; 13_contrib.qmd §Diapositives).
+La solució es mostra pas a pas amb `. . .` (una pausa: el que ve després apareix en prémer la tecla).
+-->
+
+[`exr-t1-enters-conversio8`]{.petit}
+
+Representeu $-78$ amb 8 bits en Ca2, Ca1, signe i magnitud i excés a $2^7-1$. Escriviu-ho en hexadecimal.
+
+. . .
+
+$|-78| = 78 = 0100\,1110_2$
+
+. . .
+
+| | Ca2 | Ca1 | Signe i magnitud | Excés a 127 |
+| :--- | :---: | :---: | :---: | :---: |
+| Càlcul | $256 - 78 = 178$ | $\overline{0100\,1110}$ | signe $1$, magnitud $78$ | $-78 + 127 = 49$ |
+| Binari | $1011\,0010$ | $1011\,0001$ | $1100\,1110$ | $0011\,0001$ |
+| Hexadecimal | `0xB2` | `0xB1` | `0xCE` | `0x31` |

@@ -1,0 +1,74 @@
+# Diapositives de classe d'EC
+
+Les diapositives de teoria i problemes de la primavera del 2026-2027, en Quarto revealjs. Es fan a la branca `contingut/diapositives` (`13_contrib.qmd §Diapositives`, [D-128](../24_specs/registre_de_decisions.md#d-128)). El repartiment per sessions (quins apartats i quins problemes va a cada sessió) és un document de fora del repositori, el pla de sessions del 5-12-2026.
+
+## Base dels materials
+
+| Materials | Base |
+| :--- | :--- |
+| A1–A3 (teoria dels temes 1–3) | **`27011d2`**, l'última versió d'abans de la reescriptura de novembre del 2026, amb les esmenes d'errors i les millores que `main` hi ha fet després, fins a **`7d3984e`** (D-128). No hi entren les retallades de contingut, les reordenacions ni les figures passades a text |
+| A4–A9 | `main` a **`7d3984e`** |
+| Problemes i solucions (`02_problemes/`, `03_solucions/`) | `main` a **`7d3984e`**. Les diapositives citen cada problema per l'identificador (`exr-…`), no pel número, perquè P2 i S2 es reordenaran (M4) |
+| Figures | Les del llibre. Les de `27011d2` que el llibre ja no fa servir són a `22_figs_originals/conservats/` |
+
+Quan la branca incorpori un `main` més nou (`git merge main`), aquesta taula s'actualitza en el mateix commit.
+
+### Sessió 2 (T1): què s'ha agafat de `main`
+
+Comparat l'A1 de `27011d2` amb el de `7d3984e`, apartat per apartat. A l'A1 no hi ha cap error de `27011d2` esmenat després; tot el que entra són millores:
+
+| Incorporat | On (diapositiva) |
+| :--- | :--- |
+| L'exemple positiu de l'extensió de signe (`+51`), de `7360ce3` | Extensió de signe |
+| El zero té una única representació en Ca2 | Enters en complement a 2 |
+| L'exemple numèric de la drecera ($205 - 256 = -51$) | Ca2: interpretació |
+| La fórmula del valor i l'exemple ($\pm 13$, $\pm 0$) en signe i magnitud i en Ca1 | Enters en signe i magnitud; Enters en Ca1 |
+| La suma de dos enters negatius, $(-20) + (-15)$ | Suma de dos enters negatius |
+| La resta amb resultat negatiu, $20 - 45$ | Resta en Ca2 |
+| La regla del desbordament en la resta directa | Desbordament en la resta |
+
+| No incorporat | Per què |
+| :--- | :--- |
+| L'ordre nou dels enters (signe i magnitud i Ca1 abans de Ca2) i el desbordament en un apartat propi | Reordenació (D-128) |
+| La retallada de la multiplicació i la divisió en Ca2, i del model de von Neumann sense figura | Retallada (D-128) |
+| El quart pas del cicle d'instrucció, l'escriptura del resultat (*write-back*), que `main` hi afegeix | **Per decidir**: és contingut nou, no una esmena; el model de tres passos de `27011d2` ja inclou l'escriptura a l'execució |
+| El cas límit $-2^{n-1}$, que `main` passa d'aprofundiment a exemple | **Per decidir**: canvia què és avaluable. Les diapositives segueixen `27011d2` i deixen l'aprofundiment fora |
+| «Excés (o en desplaçament)» i «el rang simètric amb el de Ca2» en lloc del rang explícit | El rang explícit de `27011d2` diu més; el sinònim no és al lèxic (`24_specs/termes.toml`) |
+
+## Com es fa servir
+
+Des d'aquest directori:
+
+```bash
+quarto preview T1.qmd    # obre el navegador i refresca en desar
+quarto render            # tots els .qmd: un .html autocontingut al costat de cada un
+```
+
+Cada `.html` porta a dins les figures i l'estil, i es pot passar com un sol fitxer. Les fórmules (MathJax) es carreguen de la xarxa en obrir-lo. Els `.html` no es versionen.
+
+Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el render del llibre no el llegeix. Quarto no veu cap fitxer d'entrada si la ruta passa per un directori ocult: des d'un *worktree* de `.claude/worktrees/`, cal renderitzar-ne una còpia de fora.
+
+## Convencions
+
+- **Un `.qmd` per tema** (`T1.qmd`, `T2.qmd`…), amb un `#` per sessió («Sessió 2»). Cada `##` és una diapositiva, en Markdown pla. `prototip.qmd` té un exemple de cada tipus, amb un comentari que explica com s'escriu.
+- **Res abans del primer `#` o `##`**, ni un comentari HTML: revealjs en faria una diapositiva en blanc. Els comentaris generals del fitxer van a la capçalera YAML, amb `#`.
+- **Blocs `:::`**: només els callouts, les columnes (`.columns` amb `.column` a dins) i les classes de sota. Cap bloc més imbricat.
+- **Callouts**: els tipus i els colors del llibre, sense etiqueta i amb el títol escrit: `callout-note` «RISC-V», `callout-important` «Criteri EC», `callout-caution` «Essencial», `callout-tip` «Exemple». L'aprofundiment (`callout-warning`) no es fa a classe.
+- **Codi**: ` ```c ` i ` ```s ` (amb el ressaltat de RISC-V i RARS del llibre, `24_specs/riscv.xml`); les operacions bit a bit, en un bloc sense llengua.
+- **Aparicions progressives**: `. . .` en una línia sola. No compten com a diapositiva.
+- **Problemes**: l'enunciat i la solució, a les diapositives marcades amb `{.problema}`, amb l'identificador a dalt (`[`exr-…`]{.petit}`). El text és el de `02_problemes/` i `03_solucions/`; si s'hi canvia res, primer es canvia al llibre.
+- **Classes d'estil** (`estil.scss`, l'única font d'estil):
+
+  | Classe | On | Què fa |
+  | :--- | :--- | :--- |
+  | `{.problema}` | títol de la diapositiva | títol verd amb una banda a l'esquerra: diapositiva d'un problema |
+  | `{.prescindible}` | títol de la diapositiva | un rombe gris al títol: es pot saltar si no hi ha temps (2 o 3 per sessió) |
+  | `.petit` | span o bloc | text més petit, per a una nota |
+  | `.clau` | bloc | la idea que cal endur-se'n, en una línia |
+
+## Estat
+
+| Fitxer | Sessions fetes | Pendent |
+| :--- | :--- | :--- |
+| `prototip.qmd` | — | Revisió de l'usuari: el format de cada tipus de diapositiva |
+| `T1.qmd` | Sessió 2 | Sessió 1 |

@@ -21,7 +21,7 @@ Un fitxer o directori de l'arrel per línia; `make comprova` comprova que la lli
 ├── 02_problemes/               # Enunciats dels problemes: `Px.qmd`
 ├── 03_solucions/               # Solucions dels problemes: `Sx.qmd`
 ├── 04_laboratori/              # Laboratori: `Ly.qmd`, sessió y (y = 1–6), i el calendari
-├── 05_diapositives/            # Reservat (encara sense contingut)
+├── 05_diapositives/            # Diapositives de classe, Quarto revealjs (branca `contingut/diapositives`)
 ├── 21_riscv/                   # Fragments de taula del compendi RISC-V i dels callouts
 ├── 22_figs_originals/          # Figures natives (SVG)
 ├── 23_figs_externes/           # Figures d'una font externa
