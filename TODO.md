@@ -83,7 +83,6 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
 
 - **Canvis als materials per a les diapositives de la primavera del 2026-2027 (M1–M7)** (decisions de l'usuari, 2026-12-05; la llista és a `concurs-agregat/tmp/ec-slides-canvis-20261205-1255.md` §4, fora d'aquest repositori). La base de les diapositives és [D-128](24_specs/registre_de_decisions.md#d-128). Tots els canvis van a `main` per `operacions`, un commit per canvi; l'equip de T1–T3 n'ha de rebre un avís pels que toquen el T3 (M1 i M5; D-65):
   - **M2** (remissió inversa des de P6) i **M3** (reordenar P4, S4, P5, S5, P7 i S7): esperen que es fusioni `temes456`, que toca P6, S4 i S5.
-  - **M6**: un problema de vertader o fals del T9 (P9 i S9), d'uns 8 minuts de classe; l'usuari en revisa les afirmacions abans del commit.
 
   ```bash
   git diff --name-only origin/main...origin/temes456   # P6, S4, S5, S6 (6494cc2, 2026-12-05)
