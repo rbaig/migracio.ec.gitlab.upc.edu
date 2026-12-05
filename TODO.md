@@ -16,6 +16,7 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
   | :--- | :--- | :--- | :--- |
   | `temes456` | `!7`, T4–T6 | `451c3ef`, commit de fusió (2026-10-01) | **Activa de nou**: 4 commits que no són a `main` (`202b06b`–`6494cc2`, 3 i 4-12-2026), a P6, S4, S5 i S6; la fusió de prova és neta |
   | `contingut/t3-traduccio` | `!5`, T3 | `ab48732`, port hunk a hunk (2026-10-01) | No n'és ancestre, perquè el port és un commit nou: `git merge-base --is-ancestor` hi dirà «fora» |
+  | `contingut/diapositives` | — | No s'hi fusiona encara | Les diapositives (D-128), no és de revisió: **es manté**. Etiqueta de la reunió del 9-12: `diapositives/prototip-2026-12-09` |
   | `tema8` | `!8`, T8 | `80f8946`, commit de fusió de l'usuari (2026-10-06) | **Revisió parcial**, fins a §8.7 exclosa. Ja no és a `origin` (2026-12-05) |
 
   Les reescriptures d'A1–A2 (`!10`, `b10e4f5`, 2026-11-04) i d'A3 (`!11`, `7d3984e`, 2026-11-30) es van fusionar i les seves branques ja no són a `origin`. `build` només és al mirall de GitHub (sortida de CI) i no s'ha de tocar. Les branques es mesuren amb `git ls-remote`, dient de quin remot (regla 13 de la skill `escombrada`). 🗓️ Opcions: (a) conservar-les totes; (b) arxivar `temes456` i `contingut/t3-traduccio` amb l'etiqueta d'arxiu de `13_contrib.qmd §Convenció de noms de branques` i esborrar-les, i mantenir `tema8` fins que el revisor de T8 acabi (recomanació de Claude Code); (c) arxivar-les i esborrar-les totes tres. Executar-ho, quan es decideixi, és feina de Claude Code.
@@ -66,11 +67,10 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
 
 ## Tasques transversals
 
-- **Diapositives de la primavera del 2026-2027** (`13_contrib.qmd §Diapositives`, [D-128](24_specs/registre_de_decisions.md#d-128)). Branca `contingut/diapositives`, a `05_diapositives/`: el prototip (`prototip.qmd`) i la sessió 2 del T1 (`T1.qmd`) són fets, per a la reunió del grup del 9-12-2026. Pendent:
-  1. **Pujar la branca a `origin` i fixar-ne la versió de la reunió** amb l'etiqueta `diapositives/prototip-2026-12-09`, quan l'usuari ho confirmi. Llavors la branca entra a la taula «Branques del remot»: no és de revisió, i es manté.
-  2. **Revisió del prototip per l'usuari**: el format de cada tipus de diapositiva, abans de fer-ne cap tema sencer.
-  3. **Dos punts per decidir de la sessió 2** (`05_diapositives/README.md`, «Base dels materials»): el quart pas del cicle d'instrucció (*write-back*) i el cas límit $-2^{n-1}$, que `main` passa d'aprofundiment a exemple. Les diapositives segueixen `27011d2`, sense cap dels dos.
-  4. **La resta de sessions**, segons el pla de sessions del 5-12-2026 (fora del repositori). Les d'A1–A3 parteixen de `27011d2` i n'inventarien les millores de `main`, com la sessió 2.
+- **Diapositives de la primavera del 2026-2027** (`13_contrib.qmd §Diapositives`, [D-128](24_specs/registre_de_decisions.md#d-128)). Branca `contingut/diapositives`, a `05_diapositives/`: el prototip (`prototip.qmd`) i la sessió 2 del T1 (`T1.qmd`) són fets, per a la reunió del grup del 9-12-2026; la versió de la reunió és l'etiqueta `diapositives/prototip-2026-12-09`. Pendent:
+  1. **Revisió del prototip per l'usuari**: el format de cada tipus de diapositiva, abans de fer-ne cap tema sencer.
+  2. **Dos punts per decidir de la sessió 2** (`05_diapositives/README.md`, «Base dels materials»): el quart pas del cicle d'instrucció (*write-back*) i el cas límit $-2^{n-1}$, que `main` passa d'aprofundiment a exemple. Les diapositives segueixen `27011d2`, sense cap dels dos.
+  3. **La resta de sessions**, segons el pla de sessions del 5-12-2026 (fora del repositori). Les d'A1–A3 parteixen de `27011d2` i n'inventarien les millores de `main`, com la sessió 2.
 
 - **Reescriptura d'A1–A3 (`!10`, `!11`): punts per tractar amb l'equip de T1–T3** (inventari del 2026-12-05; decisió de l'usuari del mateix dia: es registren i no es toquen, D-65). Els dos errors evidents ja són esmenats (la frase tallada d'A3 §Traducció dels operadors C `<<` i `>>`, i «desreferències», que faltava al diccionari), i també les remissions de `13_contrib.qmd` als callouts que van desaparèixer. Queden:
   1. **Remissions per posició a blocs de codi** (regla L7, `13_contrib.qmd §Callouts`): 8 a A2 («aquest bloc», «codi següent», «declaració següent»…). Cal `@lst-`.
