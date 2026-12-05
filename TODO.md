@@ -89,15 +89,6 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
 
 ## Tasques per tema
 
-### T4
-
-- **S4: tornar-hi les tres remissions a `@imp-ec-operands-expressions`** (M0, 2026-12-05). A1–A3 han tornat a la versió de `27011d2`, i l'etiqueta torna a existir; la reescriptura les havia tret de dues notes i de la sentinella de S4 (`6aa1c8c`). S4 no s'ha tocat perquè `temes456` (equip de T4–T6, actiu) també el toca: es fa quan aquesta branca es fusioni. Sense les remissions, el text continua sent correcte.
-
-  ```bash
-  git diff 27011d2 -- 03_solucions/S4.qmd   # les tres línies (2026-12-05)
-  git diff --name-only origin/main...origin/temes456   # P6, S4, S5, S6 (6494cc2, 2026-12-05)
-  ```
-
 ### T8
 
 - **Per al revisor de T8** (decisió de l'usuari a la fase 8a: ho decideix el revisor; també és a `24_specs/revisio_externa.md`). A8 `#sec-mv-vipt` diu «És una condició suficient per evitar l'aliàsing en una memòria cau VIPT, no una equivalència amb la PIPT en tots els aspectes» (`9db74b7`). Amb $N_C \cdot B \le T$, una VIPT tria el mateix conjunt i compara la mateixa etiqueta física que una PIPT de la mateixa geometria: fan els mateixos encerts i les mateixes fallades. Si es volia dir «suficient, però no necessària», ho ha de decidir el revisor.

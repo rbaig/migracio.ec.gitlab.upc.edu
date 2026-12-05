@@ -245,7 +245,7 @@ Decisió de l'usuari (2026-10-08), a proposta de Claude Code: es retira `03_solu
 
 ### D-25
 
-**El punt d'entrada no porta etiqueta** · `13_contrib.qmd §Convencions globals del laboratori` · 2026-09-24 · `b2c1a4f`, `5514d08`, `d6fb588`
+**Al laboratori, el punt d'entrada no porta etiqueta** · `13_contrib.qmd §Convencions globals del laboratori` · 2026-09-24 · `b2c1a4f`, `5514d08`, `d6fb588`
 
 Criteri de l'usuari (2026-09-23), que inverteix la convenció anterior (`_start` i `.globl _start`). Dos motius:
 
@@ -272,7 +272,15 @@ git grep -hE "^\s*\.globl\s+_start" "${X[@]}" | wc -l     # 0
 
 ### D-127
 
-**A la teoria, la primera instrucció pot portar l'etiqueta `main:`** · Retirada el 2026-12-05: A1–A3 tornen a la versió de `27011d2` (decisió de l'usuari, 2026-12-05), que no fa servir `main:`; torna a valer [D-25](#d-25) a tot arreu.
+**A la teoria, la primera instrucció pot portar l'etiqueta `main:`** · `13_contrib.qmd §Convencions globals del laboratori`, `@nte-punt-entrada-etiqueta` · 2026-11-04
+
+Decisió de l'usuari en reescriure T3 (2026-11-04): A3 fa servir `main:` i explica que és només una etiqueta, sense cap efecte a RARS. El laboratori manté la regla de [D-25](#d-25). L'etiqueta no es declara amb `.globl`, perquè l'opció `sm` de RARS només actua sobre un `main` global. Verificat amb RARS 1.6 pel valor dels registres:
+
+```bash
+# prova.s:  li t0,111  /  main:  li t1,222  /  li a7,93  /  li a0,0  /  ecall
+java -jar rars1_6.jar nc prova.s t0 t1      # t0=0x6f: comença a la primera instrucció
+java -jar rars1_6.jar nc sm prova.s t0 t1   # t0=0x6f: sense .globl main, `sm` no fa res
+```
 
 ### D-26
 
@@ -738,7 +746,7 @@ Cada color té un paper, i cada paper un sol color. Decisions de l'usuari, a pro
 
 ### D-124
 
-**`A1_flux_compilacio`: «Objecte», no «Fitxer objecte»** · `22_figs_originals/A1_flux_compilacio.svg` · 2026-09-23
+**`A1_flux_compilacio`: «Objecte», no «Fitxer objecte»** · `22_figs_originals/conservats/A1_flux_compilacio.svg` · 2026-09-23
 
 La Fase C de T1 va proposar que l'etiqueta digués «Fitxer objecte», com el text, i ho va descartar perquè no cabia al requadre. L'usuari va revisar la figura en tancar la revisió interna de T1 i la dona per correcta: l'etiqueta es queda com és.
 
