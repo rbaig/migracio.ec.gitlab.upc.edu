@@ -7,6 +7,95 @@ language:
 
 # {{< var tema2 >}} {#sec-tema-assemblador-solucions}
 
+## Format de les instruccions
+
+::: {#sol-t2-format-ctom .callout-tip}
+## Solució: assemblador → codi màquina
+
+**Enunciat**: @exr-t2-format-ctom.
+
+Per resoldre cada instrucció cal identificar el format, localitzar els camps i concatenar els bits. Els números de registre ABI es converteixen als corresponents ISA:
+
+| ABI | ISA | ABI | ISA |
+| :---: | :---: | :---: | :---: |
+| `t4` | `x29` = `11101` | `t3` | `x28` = `11100` |
+| `t5` | `x30` = `11110` | `t2` | `x7` = `00111` |
+| `t6` | `x31` = `11111` | `t0` | `x5` = `00101` |
+| `t1` | `x6` = `00110` | | |
+
+---
+
+**`add t4, t3, t5`** — Tipus R, `opcode = 0x33 = 0110011`, `funct3 = 000`, `funct7 = 0000000`
+
+| funct7 | rs2 | rs1 | funct3 | rd | opcode |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| `0000000` | `11110` | `11100` | `000` | `11101` | `0110011` |
+
+Binari: `0000000 11110 11100 000 11101 0110011`
+
+Hexadecimal: `0x01EE0EB3`
+
+---
+
+**`addi t6, t5, 25`** — Tipus I, `opcode = 0x13 = 0010011`, `funct3 = 000`
+
+`25 = 0x019 = 000000011001` (12 bits)
+
+| imm[11:0] | rs1 | funct3 | rd | opcode |
+| :---: | :---: | :---: | :---: | :---: |
+| `000000011001` | `11110` | `000` | `11111` | `0010011` |
+
+Binari: `000000011001 11110 000 11111 0010011`
+
+Hexadecimal: `0x019F0F93`
+
+---
+
+**`lw t3, 0(t2)`** — Tipus I, `opcode = 0x03 = 0000011`, `funct3 = 010`
+
+`offset = 0 = 000000000000` (12 bits)
+
+| imm[11:0] | rs1 | funct3 | rd | opcode |
+| :---: | :---: | :---: | :---: | :---: |
+| `000000000000` | `00111` | `010` | `11100` | `0000011` |
+
+Binari: `000000000000 00111 010 11100 0000011`
+
+Hexadecimal: `0x0003AE03`
+
+---
+
+**`sw t0, 0(t1)`** — Tipus S, `opcode = 0x23 = 0100011`, `funct3 = 010`
+
+`offset = 0`; `imm[11:5]` = `0000000`, `imm[4:0]` = `00000`
+
+| imm[11:5] | rs2 | rs1 | funct3 | imm[4:0] | opcode |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| `0000000` | `00101` | `00110` | `010` | `00000` | `0100011` |
+
+Binari: `0000000 00101 00110 010 00000 0100011`
+
+Hexadecimal: `0x00532023`
+
+---
+
+**Resum**:
+
+| Assemblador RISC-V | Binari | Hexadecimal |
+| :--- | :--- | :--- |
+| `add  t4, t3, t5` | `0000000 11110 11100 000 11101 0110011` | `0x01EE0EB3` |
+| `addi t6, t5, 25` | `000000011001 11110 000 11111 0010011` | `0x019F0F93` |
+| `lw   t3, 0(t2)`  | `000000000000 00111 010 11100 0000011` | `0x0003AE03` |
+| `sw   t0, 0(t1)`  | `0000000 00101 00110 010 00000 0100011` | `0x00532023` |
+: {tbl-colwidths="[28,44,28]"}
+:::
+
+## Representació de naturals i enters
+
+*Vegeu les solucions de @sec-tema-introduccio-solucions.*
+
+## Declaracions i memòria
+
 ## Operands en registre
 
 ::: {#sol-t2-registre-ctorv .callout-tip}
@@ -284,142 +373,6 @@ Estat final de la memòria:
 | `0x10010000` | `11` | `CC` ← | `CC` | `DD` |
 :::
 
-## Representació de naturals i enters
-
-*Vegeu les solucions de @sec-tema-introduccio-solucions.*
-
-## Representació de caràcters
-
-::: {#sol-t2-ascii-contingut .callout-tip}
-## Solució: contingut de memòria amb tipus mixtos
-
-**Enunciat**: @exr-t2-ascii-contingut.
-
-Declaracions, a partir de `0x10010000`:
-
-```{.s filename="RV32I"}
-p:      .half   54
-q:      .byte   'C'
-r:      .half   0xAAAA
-s:      .word   0x4F3C
-t:      .byte   -18
-u:      .dword  0x00000000FFFFEEEE
-```
-
-Càlcul adreça per adreça, amb les restriccions d'alineació de l'ABI (l'assemblador afegeix **farciment** (*padding*) per respectar-les). El `.dword` `u` s'alinea a 8 bytes; aquí l'alineació de RARS 1.6, a 4 bytes, donaria la mateixa adreça:
-
-| Variable | Tipus | Mida | Adreça | Farciment previ |
-| :--- | :--- | :---: | :--- | :---: |
-| `p` | `.half` | 2 B | `0x10010000` | — |
-| `q` | `.byte` | 1 B | `0x10010002` | — |
-| `r` | `.half` | 2 B | `0x10010004` | 1 B |
-| `s` | `.word` | 4 B | `0x10010008` | 2 B |
-| `t` | `.byte` | 1 B | `0x1001000C` | — |
-| `u` | `.dword` | 8 B | `0x10010010` | 3 B |
-
-Valors byte a byte (*little-endian*):
-
-- `p = 54 = 0x0036` → `36 00`
-- `q = 'C' = 0x43` → `43`
-- farciment: `??` (indeterminat)
-- `r = 0xAAAA` → `AA AA`
-- farciment: `?? ??`
-- `s = 0x00004F3C` → `3C 4F 00 00`
-- `t = -18 = 0xEE` (Ca2 de 8 bits) → `EE`
-- farciment: `?? ?? ??`
-- `u = 0x00000000FFFFEEEE` (`.dword` de 64 bits) → `EE EE FF FF 00 00 00 00`
-
-| Adreça | Contingut (byte a byte, hex) |
-| :--- | :--- |
-| `0x10010000` | `36 00 43 ?? AA AA ?? ?? 3C 4F 00 00 EE ?? ?? ??` |
-| `0x10010010` | `EE EE FF FF 00 00 00 00` |
-
-Els bytes marcats `??` corresponen a farciment i el seu valor és indeterminat.
-:::
-
-## Format de les instruccions
-
-::: {#sol-t2-format-ctom .callout-tip}
-## Solució: assemblador → codi màquina
-
-**Enunciat**: @exr-t2-format-ctom.
-
-Per resoldre cada instrucció cal identificar el format, localitzar els camps i concatenar els bits. Els números de registre ABI es converteixen als corresponents ISA:
-
-| ABI | ISA | ABI | ISA |
-| :---: | :---: | :---: | :---: |
-| `t4` | `x29` = `11101` | `t3` | `x28` = `11100` |
-| `t5` | `x30` = `11110` | `t2` | `x7` = `00111` |
-| `t6` | `x31` = `11111` | `t0` | `x5` = `00101` |
-| `t1` | `x6` = `00110` | | |
-
----
-
-**`add t4, t3, t5`** — Tipus R, `opcode = 0x33 = 0110011`, `funct3 = 000`, `funct7 = 0000000`
-
-| funct7 | rs2 | rs1 | funct3 | rd | opcode |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `0000000` | `11110` | `11100` | `000` | `11101` | `0110011` |
-
-Binari: `0000000 11110 11100 000 11101 0110011`
-
-Hexadecimal: `0x01EE0EB3`
-
----
-
-**`addi t6, t5, 25`** — Tipus I, `opcode = 0x13 = 0010011`, `funct3 = 000`
-
-`25 = 0x019 = 000000011001` (12 bits)
-
-| imm[11:0] | rs1 | funct3 | rd | opcode |
-| :---: | :---: | :---: | :---: | :---: |
-| `000000011001` | `11110` | `000` | `11111` | `0010011` |
-
-Binari: `000000011001 11110 000 11111 0010011`
-
-Hexadecimal: `0x019F0F93`
-
----
-
-**`lw t3, 0(t2)`** — Tipus I, `opcode = 0x03 = 0000011`, `funct3 = 010`
-
-`offset = 0 = 000000000000` (12 bits)
-
-| imm[11:0] | rs1 | funct3 | rd | opcode |
-| :---: | :---: | :---: | :---: | :---: |
-| `000000000000` | `00111` | `010` | `11100` | `0000011` |
-
-Binari: `000000000000 00111 010 11100 0000011`
-
-Hexadecimal: `0x0003AE03`
-
----
-
-**`sw t0, 0(t1)`** — Tipus S, `opcode = 0x23 = 0100011`, `funct3 = 010`
-
-`offset = 0`; `imm[11:5]` = `0000000`, `imm[4:0]` = `00000`
-
-| imm[11:5] | rs2 | rs1 | funct3 | imm[4:0] | opcode |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `0000000` | `00101` | `00110` | `010` | `00000` | `0100011` |
-
-Binari: `0000000 00101 00110 010 00000 0100011`
-
-Hexadecimal: `0x00532023`
-
----
-
-**Resum**:
-
-| Assemblador RISC-V | Binari | Hexadecimal |
-| :--- | :--- | :--- |
-| `add  t4, t3, t5` | `0000000 11110 11100 000 11101 0110011` | `0x01EE0EB3` |
-| `addi t6, t5, 25` | `000000011001 11110 000 11111 0010011` | `0x019F0F93` |
-| `lw   t3, 0(t2)`  | `000000000000 00111 010 11100 0000011` | `0x0003AE03` |
-| `sw   t0, 0(t1)`  | `0000000 00101 00110 010 00000 0100011` | `0x00532023` |
-: {tbl-colwidths="[28,44,28]"}
-:::
-
 ## Punters
 
 ::: {#sol-t2-punters-vector .callout-tip}
@@ -652,6 +605,55 @@ fibucle:
 ```
 
 Com que els elements són `short`, l'accés a memòria es fa amb `lh`/`sh` i l'increment del punter (`p++`) és de 2 bytes per element, a diferència dels 4 bytes dels vectors d'`int` vistos fins ara.
+:::
+
+## Representació de caràcters
+
+::: {#sol-t2-ascii-contingut .callout-tip}
+## Solució: contingut de memòria amb tipus mixtos
+
+**Enunciat**: @exr-t2-ascii-contingut.
+
+Declaracions, a partir de `0x10010000`:
+
+```{.s filename="RV32I"}
+p:      .half   54
+q:      .byte   'C'
+r:      .half   0xAAAA
+s:      .word   0x4F3C
+t:      .byte   -18
+u:      .dword  0x00000000FFFFEEEE
+```
+
+Càlcul adreça per adreça, amb les restriccions d'alineació de l'ABI (l'assemblador afegeix **farciment** (*padding*) per respectar-les). El `.dword` `u` s'alinea a 8 bytes; aquí l'alineació de RARS 1.6, a 4 bytes, donaria la mateixa adreça:
+
+| Variable | Tipus | Mida | Adreça | Farciment previ |
+| :--- | :--- | :---: | :--- | :---: |
+| `p` | `.half` | 2 B | `0x10010000` | — |
+| `q` | `.byte` | 1 B | `0x10010002` | — |
+| `r` | `.half` | 2 B | `0x10010004` | 1 B |
+| `s` | `.word` | 4 B | `0x10010008` | 2 B |
+| `t` | `.byte` | 1 B | `0x1001000C` | — |
+| `u` | `.dword` | 8 B | `0x10010010` | 3 B |
+
+Valors byte a byte (*little-endian*):
+
+- `p = 54 = 0x0036` → `36 00`
+- `q = 'C' = 0x43` → `43`
+- farciment: `??` (indeterminat)
+- `r = 0xAAAA` → `AA AA`
+- farciment: `?? ??`
+- `s = 0x00004F3C` → `3C 4F 00 00`
+- `t = -18 = 0xEE` (Ca2 de 8 bits) → `EE`
+- farciment: `?? ?? ??`
+- `u = 0x00000000FFFFEEEE` (`.dword` de 64 bits) → `EE EE FF FF 00 00 00 00`
+
+| Adreça | Contingut (byte a byte, hex) |
+| :--- | :--- |
+| `0x10010000` | `36 00 43 ?? AA AA ?? ?? 3C 4F 00 00 EE ?? ?? ??` |
+| `0x10010010` | `EE EE FF FF 00 00 00 00` |
+
+Els bytes marcats `??` corresponen a farciment i el seu valor és indeterminat.
 :::
 
 ## Cadenes de caràcters

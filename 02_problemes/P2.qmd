@@ -7,6 +7,85 @@ language:
 
 # {{< var tema2 >}} {#sec-tema-assemblador-enunciats}
 
+## Format de les instruccions
+
+*Vegeu @sec-format-instruccions.*
+
+::: {#exr-t2-format-ctom}
+Convertiu les instruccions d'assemblador RISC-V següents a llenguatge màquina (format binari i hexadecimal):
+
+| Assemblador RISC-V | Binari | Hexadecimal |
+| :--- | :--- | :--- |
+| `add  t4, t3, t5` | | |
+| `addi t6, t5, 25` | | |
+| `lw   t3, 0(t2)` | | |
+| `sw   t0, 0(t1)` | | |
+:::
+
+::: {#exr-t2-format-mtoc}
+Desassembleu els valors hexadecimals següents a les instruccions RISC-V corresponents:
+
+a) `0x00B50633`
+b) `0xFFC50413`
+c) `0x0062A023`
+d) `0x0062A2B3` (instrucció `slt`, presentada al [{{< var tema3 >}}](#sec-tema-traduccio); vegeu @sec-instruccions-comparacio-slt)
+:::
+
+::: {#exr-t2-format-modificacions}
+S'estudien dues modificacions possibles a l'arquitectura RISC-V:
+
+1. Passar de 32 registres a 8 registres.
+2. Passar de 12 bits per a l'operand immediat a 6 bits.
+
+Per a cadascuna d'elles contesteu:
+
+a) Quin impacte tindria en la mida total d'una instrucció de tipus R?
+b) I en la mida total d'una instrucció de tipus I?
+:::
+
+## Representació de naturals i enters
+
+*Vegeu els problemes del [{{< var tema1 >}}](#sec-tema-introduccio-enunciats): complement a 2, complement a 1, signe i magnitud i excés.*
+
+## Declaracions i memòria
+
+*Vegeu @sec-variables-escalars i @sec-memoria-t2.*
+
+:::: {#exr-t2-immediats-contingut}
+Indiqueu quin és el contingut de memòria a partir de l'adreça `0x10010000`, per paraules, per a la declaració de variables globals del @lst-t2-immediats-contingut, amb les restriccions d'alineació de l'ABI (@nte-restriccions-alineacio; un `.dword` s'alinea a 8 bytes, encara que RARS 1.6 l'alinea a 4):
+
+::: {#lst-t2-immediats-contingut}
+```{.s filename="RV32I"}
+.data
+        .byte   0, 1, 2
+P:      .byte   5, -1
+Q:      .half   0x66
+R:      .word   4, 0x0FDF
+S:      .half   3
+T:      .byte   25
+U:      .byte   0x08
+V:      .dword  0x10010008
+```
+Declaració de bytes, mitges paraules, paraules i una doble paraula.
+:::
+::::
+
+:::: {#exr-t2-memoria-declaracio}
+Donada la declaració de dades del @lst-t2-memoria-declaracio, emmagatzemada a partir de l'adreça `0x10010000`:
+
+::: {#lst-t2-memoria-declaracio}
+```{.s filename="RV32I"}
+.data
+        .byte   1, 2, 3, 4
+        .word   -1, 1, -2, 2, -3, 3
+        .word   0x12345678
+```
+Declaració de bytes i paraules sense etiqueta.
+:::
+
+Indiqueu quin és el valor en hexadecimal del **byte** emmagatzemat a cada una de les adreces `0x1001000C` i `0x1001001C`. Si no es pot determinar a partir de la declaració, indiqueu-ho amb la sigla de no aplicable (NA).
+::::
+
 ## Operands en registre
 
 *Vegeu @sec-operands-registre.*
@@ -42,6 +121,18 @@ b)
 ## Constants i immediats
 
 *Vegeu @sec-operands-immediat i @nte-pseudoinstruccio-li.*
+
+::: {#exr-t2-immediats-luiaddi}
+En RISC-V, la pseudoinstrucció `li rd, imm` s'expandeix en una sola instrucció real (`addi`) si l'immediat cap en 12 bits amb extensió de signe, i en dues (`lui` + `addi`) si no hi cap.
+
+a) Quina seqüència d'instruccions genera l'assemblador per carregar el valor `0xDEADBEEF` al registre `t0`? Calculeu els valors exactes dels operands de cada instrucció.
+b) Per què cal ajustar el camp immediat d'`addi` quan el bit 11 del valor original és 1? Il·lustreu-ho amb el valor `0xDEADBEEF`.
+c) Quin és el rang de valors immediats que accepta `addi` (és a dir, el rang de constants que es pot carregar a un registre amb `addi rd, zero, imm`)? I quin és el rang de constants que es pot carregar a un registre amb la seqüència `lui` + `addi`?
+:::
+
+## Operands en memòria
+
+*Vegeu @sec-operands-base-desplacament.*
 
 :::: {#exr-t2-immediats-declaracio}
 Donades les declaracions de variables del @lst-t2-immediats-declaracio, emmagatzemades a partir de l'adreça `0x10010000`:
@@ -89,53 +180,6 @@ Fragment de l'apartat b).
 **Nota**: la sintaxi `la label+offset` és admesa a EC (teoria i exàmens), però a RARS cal substituir-la per `la` + `addi`.
 ::::
 
-:::: {#exr-t2-immediats-contingut}
-Indiqueu quin és el contingut de memòria a partir de l'adreça `0x10010000`, per paraules, per a la declaració de variables globals del @lst-t2-immediats-contingut, amb les restriccions d'alineació de l'ABI (@nte-restriccions-alineacio; un `.dword` s'alinea a 8 bytes, encara que RARS 1.6 l'alinea a 4):
-
-::: {#lst-t2-immediats-contingut}
-```{.s filename="RV32I"}
-.data
-        .byte   0, 1, 2
-P:      .byte   5, -1
-Q:      .half   0x66
-R:      .word   4, 0x0FDF
-S:      .half   3
-T:      .byte   25
-U:      .byte   0x08
-V:      .dword  0x10010008
-```
-Declaració de bytes, mitges paraules, paraules i una doble paraula.
-:::
-::::
-
-::: {#exr-t2-immediats-luiaddi}
-En RISC-V, la pseudoinstrucció `li rd, imm` s'expandeix en una sola instrucció real (`addi`) si l'immediat cap en 12 bits amb extensió de signe, i en dues (`lui` + `addi`) si no hi cap.
-
-a) Quina seqüència d'instruccions genera l'assemblador per carregar el valor `0xDEADBEEF` al registre `t0`? Calculeu els valors exactes dels operands de cada instrucció.
-b) Per què cal ajustar el camp immediat d'`addi` quan el bit 11 del valor original és 1? Il·lustreu-ho amb el valor `0xDEADBEEF`.
-c) Quin és el rang de valors immediats que accepta `addi` (és a dir, el rang de constants que es pot carregar a un registre amb `addi rd, zero, imm`)? I quin és el rang de constants que es pot carregar a un registre amb la seqüència `lui` + `addi`?
-:::
-
-## Operands en memòria
-
-*Vegeu @sec-operands-base-desplacament.*
-
-:::: {#exr-t2-memoria-declaracio}
-Donada la declaració de dades del @lst-t2-memoria-declaracio, emmagatzemada a partir de l'adreça `0x10010000`:
-
-::: {#lst-t2-memoria-declaracio}
-```{.s filename="RV32I"}
-.data
-        .byte   1, 2, 3, 4
-        .word   -1, 1, -2, 2, -3, 3
-        .word   0x12345678
-```
-Declaració de bytes i paraules sense etiqueta.
-:::
-
-Indiqueu quin és el valor en hexadecimal del **byte** emmagatzemat a cada una de les adreces `0x1001000C` i `0x1001001C`. Si no es pot determinar a partir de la declaració, indiqueu-ho amb la sigla de no aplicable (NA).
-::::
-
 ::: {#exr-t2-memoria-lw-sw}
 Donats els continguts inicials de registres i memòria següents (en hexadecimal):
 
@@ -170,26 +214,6 @@ Vector `A` de cinc bytes.
 :::
 
 Escriviu un fragment de no més de 12 línies de codi assemblador que guardi **el valor complet de `t1`** (32 bits) a partir de l'adreça `A+1`, sense produir cap excepció d'alineació. Podeu escriure valors temporals a la posició `A` de memòria si cal (és una adreça alineada a paraula).
-::::
-
-:::: {#exr-t2-memoria-contingut}
-Indiqueu quin és el contingut de memòria a partir de l'adreça `0x10010000`, byte a byte, per a la declaració de variables globals del @lst-t2-memoria-contingut, amb les restriccions d'alineació de l'ABI (@nte-restriccions-alineacio; un `.dword` s'alinea a 8 bytes, encara que RARS 1.6 l'alinea a 4):
-
-::: {#lst-t2-memoria-contingut}
-```{.s filename="RV32I"}
-.data
-        .byte   0x10
-P:      .half   -5
-Q:      .word   -1, 67
-R:      .byte   -4, '5', 6
-S:      .half   66, 67
-T:      .dword  0x5799
-U:      .byte   'C'
-V:      .half   0x66
-W:      .dword  579
-```
-Declaració de bytes, mitges paraules, paraules i dobles paraules, amb caràcters.
-:::
 ::::
 
 :::: {#exr-t2-memoria-endianness}
@@ -241,139 +265,6 @@ b) Determineu l'estat final de la memòria després d'executar les instruccions 
 Un `lb` i un `sb`.
 :::
 ::::
-
-## Representació de naturals i enters
-
-*Vegeu els problemes del [{{< var tema1 >}}](#sec-tema-introduccio-enunciats): complement a 2, complement a 1, signe i magnitud i excés.*
-
-## Representació de caràcters
-
-*Vegeu @sec-caracters-cadenes.*
-
-:::: {#exr-t2-ascii-suma}
-Donades les declaracions del @lst-t2-ascii-suma:
-
-::: {#lst-t2-ascii-suma}
-```{.s filename="RV32I"}
-.data
-u1:     .byte   '9'
-u2:     .byte   '3'
-d3:     .byte   0
-```
-Dos dígits en ASCII, `u1` i `u2`, i el byte del resultat, `d3`.
-:::
-
-Cadascuna de les dades `u1` i `u2` conté un caràcter ASCII que representa un **dígit decimal individual**. Escriviu un programa en assemblador que sumi els naturals representats per `u1` i `u2` i deixi el resultat en binari (natural) a `d3`. Com que cada operand és un sol dígit (rang $[0, 9]$), la suma màxima és $9+9=18$ i sempre cap en un sol byte.
-::::
-
-:::: {#exr-t2-ascii-contingut}
-Escriviu en hexadecimal el contingut de memòria ocupat per les declaracions del @lst-t2-ascii-contingut, suposant que comencen a emmagatzemar-se a partir de l'adreça `0x10010000`, amb les restriccions d'alineació de l'ABI (@nte-restriccions-alineacio):
-
-::: {#lst-t2-ascii-contingut}
-```{.s filename="RV32I"}
-.data
-p:      .half   54
-q:      .byte   'C'
-r:      .half   0xAAAA
-s:      .word   0x4F3C
-t:      .byte   -18
-u:      .dword  0x00000000FFFFEEEE
-```
-Declaració de mitges paraules, bytes, paraules i una doble paraula.
-:::
-
-Feu servir el format següent:
-
-| Adreça | Contingut (byte a byte, hex) |
-| :--- | :--- |
-| `0x10010000` | `__ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __` |
-| `0x10010010` | `__ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __` |
-::::
-
-:::: {#exr-t2-ascii-align}
-Escriviu en hexadecimal el contingut de memòria ocupat per les declaracions del @lst-t2-ascii-align, suposant que comencen a emmagatzemar-se a partir de l'adreça `0x10010000`. Recordeu que la directiva `.align 0` desactiva l'alineació automàtica fins al final del segment `.data` actual (cap `.align k` amb $k>0$ posterior no la reactiva):
-
-::: {#lst-t2-ascii-align}
-```{.s filename="RV32I"}
-.data
-        .align 0
-        .byte   24
-        .align 1
-Q:      .byte   'A', 'C', 'E'
-R:      .half   512, 0xAAAA
-S:      .word   0x43, 0xF3C, 'a'
-T:      .byte   -18, 'A'
-```
-Declaració amb `.align 0` i `.align 1`.
-:::
-
-Feu servir el format següent:
-
-| Adreça | Contingut (byte a byte, hex) |
-| :--- | :--- |
-| `0x10010000` | `__ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __` |
-| `0x10010010` | `__ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __` |
-::::
-
-:::: {#exr-t2-ascii-char-int}
-Donada la declaració en C:
-
-```{.c filename="C"}
-char X = 'C';
-int  Y = -1;
-```
-
-a) Traduïu la declaració a llenguatge assemblador RISC-V.
-b) Especifiqueu el valor hexadecimal de `t0` després d'executar el @lst-t2-ascii-char-int:
-
-::: {#lst-t2-ascii-char-int}
-```{.s filename="RV32I"}
-.text
-        la      t0, X
-        la      t1, Y
-        lb      t0, 0(t0)
-        lw      t1, 0(t1)
-        add     t0, t0, t1
-```
-Codi de l'apartat b).
-:::
-::::
-
-## Format de les instruccions
-
-*Vegeu @sec-format-instruccions.*
-
-::: {#exr-t2-format-ctom}
-Convertiu les instruccions d'assemblador RISC-V següents a llenguatge màquina (format binari i hexadecimal):
-
-| Assemblador RISC-V | Binari | Hexadecimal |
-| :--- | :--- | :--- |
-| `add  t4, t3, t5` | | |
-| `addi t6, t5, 25` | | |
-| `lw   t3, 0(t2)` | | |
-| `sw   t0, 0(t1)` | | |
-:::
-
-::: {#exr-t2-format-mtoc}
-Desassembleu els valors hexadecimals següents a les instruccions RISC-V corresponents:
-
-a) `0x00B50633`
-b) `0xFFC50413`
-c) `0x0062A023`
-d) `0x0062A2B3` (instrucció `slt`, presentada al [{{< var tema3 >}}](#sec-tema-traduccio); vegeu @sec-instruccions-comparacio-slt)
-:::
-
-::: {#exr-t2-format-modificacions}
-S'estudien dues modificacions possibles a l'arquitectura RISC-V:
-
-1. Passar de 32 registres a 8 registres.
-2. Passar de 12 bits per a l'operand immediat a 6 bits.
-
-Per a cadascuna d'elles contesteu:
-
-a) Quin impacte tindria en la mida total d'una instrucció de tipus R?
-b) I en la mida total d'una instrucció de tipus I?
-:::
 
 ## Punters
 
@@ -628,6 +519,119 @@ void main() {
 a) Escriviu en assemblador RISC-V la sentència `p = v + 3;` i expliqueu de quants bytes s'incrementa el punter.
 b) Escriviu el bucle que, usant el punter `p`, dobla el valor de cada element del vector.
 :::
+
+## Representació de caràcters
+
+*Vegeu @sec-caracters-cadenes.*
+
+:::: {#exr-t2-ascii-suma}
+Donades les declaracions del @lst-t2-ascii-suma:
+
+::: {#lst-t2-ascii-suma}
+```{.s filename="RV32I"}
+.data
+u1:     .byte   '9'
+u2:     .byte   '3'
+d3:     .byte   0
+```
+Dos dígits en ASCII, `u1` i `u2`, i el byte del resultat, `d3`.
+:::
+
+Cadascuna de les dades `u1` i `u2` conté un caràcter ASCII que representa un **dígit decimal individual**. Escriviu un programa en assemblador que sumi els naturals representats per `u1` i `u2` i deixi el resultat en binari (natural) a `d3`. Com que cada operand és un sol dígit (rang $[0, 9]$), la suma màxima és $9+9=18$ i sempre cap en un sol byte.
+::::
+
+:::: {#exr-t2-ascii-contingut}
+Escriviu en hexadecimal el contingut de memòria ocupat per les declaracions del @lst-t2-ascii-contingut, suposant que comencen a emmagatzemar-se a partir de l'adreça `0x10010000`, amb les restriccions d'alineació de l'ABI (@nte-restriccions-alineacio):
+
+::: {#lst-t2-ascii-contingut}
+```{.s filename="RV32I"}
+.data
+p:      .half   54
+q:      .byte   'C'
+r:      .half   0xAAAA
+s:      .word   0x4F3C
+t:      .byte   -18
+u:      .dword  0x00000000FFFFEEEE
+```
+Declaració de mitges paraules, bytes, paraules i una doble paraula.
+:::
+
+Feu servir el format següent:
+
+| Adreça | Contingut (byte a byte, hex) |
+| :--- | :--- |
+| `0x10010000` | `__ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __` |
+| `0x10010010` | `__ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __` |
+::::
+
+:::: {#exr-t2-ascii-align}
+Escriviu en hexadecimal el contingut de memòria ocupat per les declaracions del @lst-t2-ascii-align, suposant que comencen a emmagatzemar-se a partir de l'adreça `0x10010000`. Recordeu que la directiva `.align 0` desactiva l'alineació automàtica fins al final del segment `.data` actual (cap `.align k` amb $k>0$ posterior no la reactiva):
+
+::: {#lst-t2-ascii-align}
+```{.s filename="RV32I"}
+.data
+        .align 0
+        .byte   24
+        .align 1
+Q:      .byte   'A', 'C', 'E'
+R:      .half   512, 0xAAAA
+S:      .word   0x43, 0xF3C, 'a'
+T:      .byte   -18, 'A'
+```
+Declaració amb `.align 0` i `.align 1`.
+:::
+
+Feu servir el format següent:
+
+| Adreça | Contingut (byte a byte, hex) |
+| :--- | :--- |
+| `0x10010000` | `__ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __` |
+| `0x10010010` | `__ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __` |
+::::
+
+:::: {#exr-t2-ascii-char-int}
+Donada la declaració en C:
+
+```{.c filename="C"}
+char X = 'C';
+int  Y = -1;
+```
+
+a) Traduïu la declaració a llenguatge assemblador RISC-V.
+b) Especifiqueu el valor hexadecimal de `t0` després d'executar el @lst-t2-ascii-char-int:
+
+::: {#lst-t2-ascii-char-int}
+```{.s filename="RV32I"}
+.text
+        la      t0, X
+        la      t1, Y
+        lb      t0, 0(t0)
+        lw      t1, 0(t1)
+        add     t0, t0, t1
+```
+Codi de l'apartat b).
+:::
+::::
+
+:::: {#exr-t2-memoria-contingut}
+Indiqueu quin és el contingut de memòria a partir de l'adreça `0x10010000`, byte a byte, per a la declaració de variables globals del @lst-t2-memoria-contingut, amb les restriccions d'alineació de l'ABI (@nte-restriccions-alineacio; un `.dword` s'alinea a 8 bytes, encara que RARS 1.6 l'alinea a 4):
+
+::: {#lst-t2-memoria-contingut}
+```{.s filename="RV32I"}
+.data
+        .byte   0x10
+P:      .half   -5
+Q:      .word   -1, 67
+R:      .byte   -4, '5', 6
+S:      .half   66, 67
+T:      .dword  0x5799
+U:      .byte   'C'
+V:      .half   0x66
+W:      .dword  579
+```
+Declaració de bytes, mitges paraules, paraules i dobles paraules, amb caràcters.
+:::
+::::
 
 ## Cadenes de caràcters
 
