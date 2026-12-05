@@ -19,7 +19,7 @@ Un fitxer o directori de l'arrel per línia; `make comprova` comprova que la lli
 ├── .vscode/                    # VS Code: corrector ortogràfic i extensions recomanades
 ├── 01_apunts/                  # Teoria: `Ax.qmd`, tema x (x = 1–9)
 ├── 02_problemes/               # Enunciats dels problemes: `Px.qmd`
-├── 03_solucions/               # Solucions d'una selecció dels problemes: `Sx.qmd`
+├── 03_solucions/               # Solucions dels problemes: `Sx.qmd`
 ├── 04_laboratori/              # Laboratori: `Ly.qmd`, sessió y (y = 1–6), i el calendari
 ├── 05_diapositives/            # Reservat (encara sense contingut)
 ├── 21_riscv/                   # Fragments de taula del compendi RISC-V i dels callouts

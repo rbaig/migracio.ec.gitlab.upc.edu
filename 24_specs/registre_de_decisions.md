@@ -239,9 +239,9 @@ Decisió de l'usuari (2026-10-07), a proposta de Claude Code, per acabar amb un 
 
 ### D-73
 
-**Selecció de solucions, sense taula de criteris** · `13_contrib.qmd §Problemes i solucions` · 2026-10-08
+**Solucions a tots els problemes** · `13_contrib.qmd §Problemes i solucions` · 2026-10-08, 2026-12-05
 
-Decisió de l'usuari (2026-10-08), a proposta de Claude Code: es retira `03_solucions/S_criteris_seleccio.qmd`, una taula per tema dels problemes resolts amb la dificultat i el temari, i el criteri passa a la guia. Mantenir-la al dia era una feina sense lector: no era al dia, el criteri que donava («~1 resolt per cada 2–3») no es complia, i cap altre fitxer no feia servir l'escala de dificultat. Es recupera amb `git show 210e6de:03_solucions/S_criteris_seleccio.qmd`. Si es resolen tots els problemes (decisió de la reunió del 2 de novembre, `TODO.md`), aquesta regla canvia.
+Acord de la reunió de coordinació del 2-11-2026, que l'usuari dona per ferm (2026-12-05). Fins llavors, cada tema publicava la solució d'una selecció dels problemes, aproximadament un de cada dos o tres. Els motius de l'usuari són dos: el valor pedagògic d'un problema sense solució és limitat, i amb Claude Code es poden resoldre tots. Claude Code hi afegeix que cal una solució oficial i verificada, perquè la que l'estudiant obté d'un assistent pot fallar justament en el que EC ensenya: les convencions de RARS i d'EC, el sobreeiximent en Ca2 o les traces de memòria cau. La taula de criteris de selecció (`03_solucions/S_criteris_seleccio.qmd`) es va retirar el 2026-10-08 i ja no té objecte; es recupera amb `git show 210e6de:03_solucions/S_criteris_seleccio.qmd`.
 
 ### D-75
 
