@@ -57,6 +57,48 @@ Desplaçament lògic a la dreta de 3 posicions: els tres bits de menys pes es pe
 Resultat: **`0x0ECA`**.
 :::
 
+::: {#sol-t3-logica-condicions .callout-tip}
+## Solució: condicions sense salts
+
+**Enunciat**: @exr-t3-logica-condicions.
+
+Sense salts, cada condició s'ha de reduir a una operació que deixi un valor diferent de zero quan es compleix: un desplaçament que aïlla els bits que la decideixen, o una màscara seguida d'una comparació amb zero.
+
+**a) `t1` és un enter negatiu.** En Ca2, un enter és negatiu si i només si el bit de signe, el 31, val 1. Es porta aquest bit a la posició 0:
+
+```{.s filename="RV32I"}
+        srli    t1, t1, 31      # t1 = bit 31: 1 si és negatiu, 0 si no
+```
+
+**b) `t1` és múltiple de 4.** Un enter és múltiple de 4 si i només si els seus dos bits de menys pes valen 0; en Ca2 també val per als negatius (per exemple, $-4 = \texttt{0xFFFFFFFC}$). La màscara deixa aquests dos bits, i `seqz` (`sltiu t1, t1, 1`) en dona 1 si tots dos són 0:
+
+```{.s filename="RV32I"}
+        andi    t1, t1, 3       # t1 = dos bits de menys pes
+        seqz    t1, t1          # t1 = 1 si són 0 (múltiple de 4)
+```
+
+**c) El quadrat del natural `t1` no es pot escriure amb 32 bits.** $x^2 \geq 2^{32}$ si i només si $x \geq 2^{16}$, és a dir, si algun dels 16 bits de més pes de `t1` és 1 ($65535^2 = 4\,294\,836\,225 < 2^{32}$, però $65536^2 = 2^{32}$). No cal multiplicar:
+
+```{.s filename="RV32I"}
+        srli    t1, t1, 16      # t1 != 0 si x >= 2^16
+```
+
+**d) El doble del natural `t1` no es pot escriure amb 32 bits.** $2x \geq 2^{32}$ si i només si $x \geq 2^{31}$, és a dir, si el bit 31 és 1 (el que es perdria en desplaçar a l'esquerra):
+
+```{.s filename="RV32I"}
+        srli    t1, t1, 31      # t1 = bit 31
+```
+
+**e) Els bits 1, 3 i 5 de `t1` valen zero.** La màscara té a 1 només aquests bits: $0010\,1010_2 = \texttt{0x2A}$.
+
+```{.s filename="RV32I"}
+        andi    t1, t1, 0x2A    # t1 = bits 1, 3 i 5
+        seqz    t1, t1          # t1 = 1 si tots tres són 0
+```
+
+a) i d) fan la mateixa operació: el bit 31 és el signe si `t1` és un enter, i el que desborda en doblar-lo si és un natural.
+:::
+
 ::: {#sol-t3-logica-64bits .callout-tip}
 ## Solució: desplaçaments sobre 64 bits
 
@@ -548,6 +590,50 @@ fivi:
 ```
 
 **Anàlisi**: la funció recorre `vi` byte a byte fins al `'\0'`. Per a cada caràcter que no és un espai, en resta 32 (que és la diferència entre els codis ASCII de les minúscules i les majúscules corresponents, `'a' - 'A' = 32`) i el desa a `vo`, convertint-lo a majúscula. Els espais es copien sense modificar. El `'\0'` final s'escriu explícitament a `vo` després del bucle.
+:::
+
+::: {#sol-t3-subrutines-maxv .callout-tip}
+## Solució: subrutina recursiva `maxv`
+
+**Enunciat**: @exr-t3-subrutines-maxv.
+
+`maxv` és **multinivell**: es crida a si mateixa. Per tant, ha de desar `ra`.
+
+Els paràmetres arriben per `a0` (`vector`, l'adreça base) i `a1` (`length`), i el resultat (`temp`) es retorna per `a0`. Després de la crida recursiva cal tornar a fer servir `vector` i `length`, i `a0` i `a1` no es conserven a través d'una crida: es copien als registres segurs `s0` i `s1`, que s'han de desar al pròleg i restaurar a l'epíleg. `temp` es guarda directament a `a0`, que és on el deixa la crida i on s'ha de retornar.
+
+El bloc d'activació té 12 bytes: `s0`, `s1` i `ra`.
+
+```{.s filename="RV32I"}
+maxv:
+        addi    sp, sp, -12
+        sw      s0, 0(sp)           # desa els registres segurs
+        sw      s1, 4(sp)
+        sw      ra, 8(sp)           # desa ra (multinivell)
+        mv      s0, a0              # s0 = vector
+        mv      s1, a1              # s1 = length
+        li      t0, 1
+        bne     s1, t0, sino        # salta si length != 1
+        lw      a0, 0(s0)           # temp = vector[0]
+        j       fi
+sino:
+        mv      a0, s0              # 1r paràmetre: vector
+        addi    a1, s1, -1          # 2n paràmetre: length - 1
+        jal     ra, maxv            # a0 = temp = maxv(vector, length - 1)
+        addi    t0, s1, -1          # length - 1
+        slli    t0, t0, 2           # (length - 1) * 4
+        add     t0, s0, t0          # @vector[length - 1]
+        lw      t1, 0(t0)           # t1 = vector[length - 1]
+        ble     t1, a0, fi          # salta si vector[length - 1] <= temp
+        mv      a0, t1              # temp = vector[length - 1]
+fi:
+        lw      s0, 0(sp)           # restaura els registres segurs
+        lw      s1, 4(sp)
+        lw      ra, 8(sp)
+        addi    sp, sp, 12
+        ret                         # retorna temp a a0
+```
+
+**Anàlisi**: cada nivell de la recursió apila el seu bloc d'activació de 12 bytes; amb `length` = $n$, la pila arriba a $12n$ bytes. El cas base (`length == 1`) retorna `vector[0]`. A la tornada de cada crida, `t0` i `t1` es poden fer servir sense desar-los, perquè després ja no hi ha cap més crida. La condició del `if` s'inverteix per saltar-se l'assignació: `ble t1, a0` salta si `vector[length - 1] <= temp`.
 :::
 
 ::: {#sol-t3-memoria-jalr .callout-tip}
