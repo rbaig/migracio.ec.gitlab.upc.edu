@@ -66,7 +66,13 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
 
 ## Tasques transversals
 
-- **Canvis als materials per a les diapositives de la primavera del 2026-2027 (M1–M7)** (decisions de l'usuari, 2026-12-05; la llista és a `concurs-agregat/tmp/ec-slides-canvis-20261205-1255.md` §4, fora d'aquest repositori). Les diapositives no tindran en compte les retallades de contingut que la reescriptura va fer a A1–A3, però sí totes les esmenes d'errors i les millores; a `main` no es desfà res de la reescriptura. L'acord de resoldre tots els problemes (M7) és ferm: cal registrar-lo a D-73, a `13_contrib.qmd §Problemes i solucions` i al punt 2 de l'entrada de la reunió del 2 de novembre. M2 (P6) i M3 (P4, S4, P5, S5) esperen que es fusioni `temes456`, que toca P6, S4 i S5. Encara no s'ha fet cap dels set canvis; l'abast exacte d'M4 i d'M1–M6 depèn de les preguntes que l'usuari portarà a la sessió següent.
+- **Canvis als materials per a les diapositives de la primavera del 2026-2027 (M1–M7)** (decisions de l'usuari, 2026-12-05; la llista és a `concurs-agregat/tmp/ec-slides-canvis-20261205-1255.md` §4, fora d'aquest repositori). La base de les diapositives és [D-128](24_specs/registre_de_decisions.md#d-128). Tots els canvis van a `main` per `operacions`, un commit per canvi; l'equip de T1–T3 n'ha de rebre un avís pels que toquen el T3 (M1 i M5; D-65):
+  - **M1**: nota del CPI a P3, abans de l'apartat c) d'`exr-t3-bucles-for` i del d) d'`exr-t3-bucles-multiplicacio`.
+  - **M2** (remissió inversa des de P6) i **M3** (reordenar P4, S4, P5, S5, P7 i S7): esperen que es fusioni `temes456`, que toca P6, S4 i S5.
+  - **M4**: P2 i S2, en l'ordre de l'A2 de `27011d2` (format; declaracions i memòria; registre; immediats; operands en memòria; punters; vectors; caràcters; cadenes de caràcters).
+  - **M5**: solucions d'`exr-t2-immediats-contingut`, `exr-t2-format-mtoc`, `exr-t3-logica-condicions` i `exr-t3-subrutines-maxv`, verificades amb RARS 1.6.
+  - **M6**: un problema de vertader o fals del T9 (P9 i S9), d'uns 8 minuts de classe; l'usuari en revisa les afirmacions abans del commit.
+  - **M7**: l'acord ferm de resoldre tots els problemes, a D-73 i a `13_contrib.qmd §Problemes i solucions`.
 
   ```bash
   git diff --name-only origin/main...origin/temes456   # P6, S4, S5, S6 (6494cc2, 2026-12-05)
