@@ -48,6 +48,12 @@ Decisió de l'usuari (2026-10-09), en fixar les convencions de D-83 i D-84: no s
 
 Decisió de l'usuari: «Laboratori Y» i «LY» en lloc de «Sessió Y» i «SY», per simplificar la nomenclatura i perquè «S1» volia dir alhora la primera sessió del laboratori i les solucions del tema 1. Els títols curts de les parts són «A1», «P1», «S1» i «L1». Es queden com eren: «sessió» com a esdeveniment («abans de l'inici de la sessió»); els identificadors (`sessio1`, `#sec-sessio-*`), que no es veuen; els títols dels quaderns antics citats a `14_LICENSE.qmd` i al `.bib`; i els noms dels lliuraments (`s3_4_1.s`).
 
+### D-128
+
+**Diapositives d'A1–A3: la versió de `27011d2`, amb les esmenes i les millores de `main`** · `13_contrib.qmd §Diapositives` · 2026-12-05
+
+Decisió de l'usuari (2026-12-05). Entre el 4 i el 30-11-2026, l'equip de revisió de T1–T3 va reescriure A1–A3 (`!10`, `!11`). A la primavera del 2026-2027, l'usuari imparteix el contingut de `27011d2`, l'últim commit d'abans de la reescriptura. A `main` no es desfà res de l'equip: el que diverge són les diapositives. Hi entren totes les esmenes d'errors i totes les millores de la reescriptura i de les revisions posteriors. No hi entren les retallades de contingut, les reordenacions ni les figures passades a text: les diapositives conserven les figures de `27011d2`. Les reordenacions no compten com a millora perquè van contra dues regles del llibre, que el text sigui autocontingut i que les remissions cap endavant siguin les mínimes. Les subrutines, per exemple, ocupen un lloc concret de la memòria, i per això l'estructura de la memòria s'ha d'haver explicat abans; `f1beb4e` la va moure darrere de les subrutines. Alternativa descartada: partir de l'A1–A3 de `main` i afegir-hi el que es va retallar, perquè hereta l'ordre de la reescriptura. Conseqüència: P2 i S2 segueixen l'ordre de les classes, que és el de l'A2 de `27011d2`.
+
 ## Decisions per tema
 
 ### D-4
@@ -233,9 +239,9 @@ Decisió de l'usuari (2026-10-07), a proposta de Claude Code, per acabar amb un 
 
 ### D-73
 
-**Selecció de solucions, sense taula de criteris** · `13_contrib.qmd §Problemes i solucions` · 2026-10-08
+**Solucions a tots els problemes** · `13_contrib.qmd §Problemes i solucions` · 2026-10-08, 2026-12-05
 
-Decisió de l'usuari (2026-10-08), a proposta de Claude Code: es retira `03_solucions/S_criteris_seleccio.qmd`, una taula per tema dels problemes resolts amb la dificultat i el temari, i el criteri passa a la guia. Mantenir-la al dia era una feina sense lector: no era al dia, el criteri que donava («~1 resolt per cada 2–3») no es complia, i cap altre fitxer no feia servir l'escala de dificultat. Es recupera amb `git show 210e6de:03_solucions/S_criteris_seleccio.qmd`. Si es resolen tots els problemes (decisió de la reunió del 2 de novembre, `TODO.md`), aquesta regla canvia.
+Acord de la reunió de coordinació del 2-11-2026, que l'usuari dona per ferm (2026-12-05). Fins llavors, cada tema publicava la solució d'una selecció dels problemes, aproximadament un de cada dos o tres. Els motius de l'usuari són dos: el valor pedagògic d'un problema sense solució és limitat, i amb Claude Code es poden resoldre tots. Claude Code hi afegeix que cal una solució oficial i verificada, perquè la que l'estudiant obté d'un assistent pot fallar justament en el que EC ensenya: les convencions de RARS i d'EC, el sobreeiximent en Ca2 o les traces de memòria cau. La taula de criteris de selecció (`03_solucions/S_criteris_seleccio.qmd`) es va retirar el 2026-10-08 i ja no té objecte; es recupera amb `git show 210e6de:03_solucions/S_criteris_seleccio.qmd`.
 
 ### D-75
 

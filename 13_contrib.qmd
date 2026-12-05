@@ -168,18 +168,18 @@ El camp `filename` dels blocs de codi reflecteix les extensions actives: `RV32I`
     - **PDF**: és un sol document LaTeX, amb un sol `\newtheorem{exercise}`, i les metadades de cada fitxer no hi arriben. `_quarto.yml` (`format: pdf: language:`) hi posa «⁂» com a títol i prefix; `preamble.tex` fa que «⁂» s'expandeixi a `\exercisename`; i un bloc `{=latex}` amb `\renewcommand{\exercisename}{…}` a l'inici de `P1.qmd` («Problema») i d'`L1.qmd` («Exercici») el canvia a cada part. Una referència pren el nom de la part on és.
     - ⚠️ **No es pot fer** amb un bloc `crossref:` a la capçalera del fitxer ni escrivint `\exercisename` directament al prefix: totes dues formes s'han provat i no funcionen ([D-23]({{< var decisions >}}#d-23)).
 - **Detall de les solucions**: **pas a pas**, excepte els passos trivials.
-- **Selecció de solucions**: cada tema publica la solució d'una selecció dels problemes, aproximadament un de cada dos o tres, triats perquè cobreixin els continguts del tema i diversos nivells de dificultat ([D-73]({{< var decisions >}}#d-73)).
+- **Solucions a tots els problemes**: cada problema té la seva solució. Les que falten s'afegeixen tema per tema, i les que porten codi es verifiquen a RARS 1.6 (§Verificació empírica a RARS) ([D-73]({{< var decisions >}}#d-73)).
 - **Veu dels enunciats**: segona persona del plural (§Criteris generals → Veu impersonal).
 
 #### Convencions globals del laboratori
 
 - **Al laboratori, el punt d'entrada no porta etiqueta.** El primer bloc de `.text` comença directament amb la primera instrucció, sense cap etiqueta que l'anomeni —ni `_start`, ni `main`, ni cap altra—, i la prosa que se'n parla hi diu «el programa principal» o «el bloc principal» ([D-25]({{< var decisions >}}#d-25)).
-    - Quan el text esmenti l'excepció de RARS a l'assumpció *bare-metal* (`@imp-directe-sobre-processador`), ha de dir que és sobre els **serveis que el programa crida**, no sobre **qui crida el programa**.
+    - Quan el text esmenti l'excepció de RARS a l'assumpció *bare-metal*, ha de dir que és sobre els **serveis que el programa crida**, no sobre **qui crida el programa**.
     - **A la teoria, la primera instrucció pot portar l'etiqueta `main:`**, sense `.globl`: és només una etiqueta, sense cap efecte a RARS, i `@nte-punt-entrada-etiqueta` ho explica ([D-127]({{< var decisions >}}#d-127)).
     - El punt d'entrada **no ha de tenir pròleg ni epíleg**, perquè no és callee de ningú i acaba amb la sortida `li a7, 93` + `ecall`; sí que ha d'usar registres segurs per a les dades pròpies que travessen crides.
 - **Tres blocs del laboratori tenen `.text` sense punt d'entrada, i és legítim**: `s2_4_1.s` (`L2.qmd`) és un fragment d'accés a vector, **no un programa**; `s5_1_1.s` i `s5_2_1.s` (`L5.qmd`) són fitxers de **subrutina sola** (`abs` i `descompon`), que s'enllacen amb el fitxer que porta el programa principal. Cap dels tres no s'ha d'«arreglar» afegint-hi un punt d'entrada ([D-26]({{< var decisions >}}#d-26)).
 - **Sortida del programa**: `li a7, 93` + `ecall` (syscall `exit2`). No es fa servir `startup.s` ([D-125]({{< var decisions >}}#d-125)).
-- **Expressions aritmètiques als operands**: a la **teoria, els problemes i els exàmens** s'admeten (`.space NF*NC*4`, `li t0, NC*4`, `la t0, vec+8`), perquè fan visible l'estructura del càlcul. Al **laboratori** cal el **literal ja calculat**, amb l'expressió al comentari; i `la rd, etiqueta+desplaçament` se substitueix per la parella `la` + `addi`. Font única: `@imp-ec-operands-expressions` (el cas de `la`, a `@imp-ec-la-offset`).
+- **Expressions aritmètiques als operands**: a la **teoria, els problemes i els exàmens** s'admeten (`.space NF*NC*4`, `li t0, NC*4`, `la t0, vec+8`), perquè fan visible l'estructura del càlcul. Al **laboratori** cal el **literal ja calculat**, amb l'expressió al comentari; i `la rd, etiqueta+desplaçament` se substitueix per la parella `la` + `addi`. Als apunts, `@nte-rars-operands-literals` diu què no admet RARS, i `@imp-ec-la-offset`, el cas de `la`; la convenció general no té callout propi des de la reescriptura d'A1–A3 (`TODO.md`).
 - **Directives de segment**: vegeu §T2 i T3, `.section`. Al laboratori la regla és obligatòria per motiu tècnic, no d'estil.
 - **Codi dels exercicis**: integrat al `.qmd` (no hi ha fitxers `.s` separats). Els alumnes el copien i l'enganxen.
 - **Estructura de cada exercici**: enunciat en `{#exr-...}` + solució en `{#sol-...}`.
@@ -220,6 +220,12 @@ El títol de `{#exr-...}` és el nom del fitxer de lliurament. Si hi ha dos lliu
 ## `s3_4_2.md` i `s3_4_2.s`
 :::
 ```
+
+### Diapositives
+
+- Les diapositives de classe es fan a `05_diapositives/`, a la branca `contingut/diapositives`, i cada versió diu sobre quins commits dels materials es basa.
+- **A1–A3: la base és la versió de `27011d2`**, l'última d'abans de la reescriptura de novembre del 2026, amb totes les esmenes d'errors i les millores que `main` hi ha fet després. No hi entren les retallades de contingut, les reordenacions ni les figures passades a text de la reescriptura. A `main` no es desfà res de la reescriptura. La resta de temes segueix `main` ([D-128]({{< var decisions >}}#d-128)).
+- Les diapositives citen els problemes per l'identificador (`@exr-…`), no pel número.
 
 ## Llenguatge
 
