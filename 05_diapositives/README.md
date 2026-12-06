@@ -13,6 +13,10 @@ Les diapositives de teoria i problemes de la primavera del 2026-2027, en Quarto 
 
 Quan la branca incorpori un `main` més nou (`git merge main`), aquesta taula s'actualitza en el mateix commit. La fusió de `1f9608c` no canvia cap material (només `13_contrib.qmd`, el registre de decisions i el `TODO.md`): la base continua essent `530d904`.
 
+### A2 (sessions 3–6): sense les millores de `main`, de moment
+
+Decisió de l'usuari (2026-12-06): les diapositives de l'A2 parteixen de `27011d2` sense incorporar-hi cap millora de `main` fins que s'analitzin a fons els canvis dels revisors de T1–T3, en una sessió futura (la figura `A1_abstraccio_capes.svg` va resultar conceptualment errònia). Als apartats de la sessió 3 no hi ha cap error de `27011d2` que `main` esmeni. La figura dels formats és generada (`../auto_figs/compendi_registres__registre_light.svg`): cal haver renderitzat el llibre abans (`make`).
+
 ### Sessió 1 (T1): què s'ha agafat de `main`
 
 Comparats els apartats de la sessió 1 (capes i interfícies; cicle de vida del programa). Cap error de `27011d2` esmenat després (comprovat també `add a0, a0, a1` = `0x00B50533` i `ret` = `jalr zero, 0(ra)`).
@@ -97,4 +101,5 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 | Fitxer | Sessions fetes | Pendent |
 | :--- | :--- | :--- |
 | `prototip.qmd` | — | Revisió de l'usuari: el format de cada tipus de diapositiva |
+| `D2.qmd` | Sessió 3 | Sessions 4–6; inventari de l'A2 (sessió futura) |
 | `D1.qmd` | Sessions 1 i 2 | Revisió de l'usuari, amb l'anàlisi a fons dels canvis de T1–T3 (sessió futura) |

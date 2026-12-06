@@ -1,0 +1,598 @@
+---
+title: "Tema 2: Instruccions i tipus de dades bàsics"
+subtitle: "Estructura de Computadors"
+footer: "EC · Tema 2: Instruccions i tipus de dades bàsics"
+# Base: A2 de 27011d2, sense les millores de main fins que s'analitzin a fons els canvis de T1–T3 (decisió de l'usuari, 2026-12-06; README.md, «Base dels materials»).
+# Sessió 3: problemes 1.14 (exr-t1-aritm-multiplicacio) i 1.12 (exr-t1-aritm-suma) a l'inici; introducció a l'ISA de RISC-V, format de les instruccions RV32I, i estructura d'un programa en assemblador (segments, etiquetes, directives i constants simbòliques).
+# La figura dels formats és generada (auto_figs/, el pre-render del llibre): cal haver renderitzat el llibre abans.
+---
+
+# Sessió 3
+
+::: {.notes}
+- Pla de sessions (110 min): els problemes 1.14 i 1.12 a l'inici (23 min); teoria, 31 diapositives a 3 min (93 min), dues més que el pla.
+- Prescindibles si no hi ha temps: l'extensió F, l'abocament de memòria de RARS, l'exemple dels noms reservats.
+:::
+
+## Problema: multiplicacions en Ca2 {.problema}
+
+[`exr-t1-aritm-multiplicacio`]{.petit}
+
+Efectueu les multiplicacions següents en complement a 2 amb $n = 8$ bits, usant el mètode de magnituds i signe. Indiqueu si el resultat és representable en 8 bits o si hi ha desbordament.
+
+a) $6 \times 5$
+
+b) $(-6) \times 5$
+
+c) $(-6) \times (-5)$
+
+d) $20 \times 10$
+
+::: {.notes}
+- Recordar el mètode de la sessió 2: signe a part, producte de les magnituds, i després el Ca2.
+:::
+
+## Solució: a), b) i c) {.problema}
+
+Mètode: (1) el **signe** del resultat (positiu si els signes coincideixen); (2) el **producte de les magnituds**; (3) el signe aplicat, en **Ca2**.
+
+. . .
+
+a) $6 \times 5 = +30 = 0001\,1110_2 = \texttt{0x1E}$. $30 \in [-128, +127]$: **sense desbordament**.
+
+. . .
+
+b) $(-6) \times 5 = -30$. Ca2 de $-30$: $\overline{0001\,1110} + 1 = 1110\,0001 + 1 = 1110\,0010_2 = \texttt{0xE2}$. **Sense desbordament**.
+
+. . .
+
+c) $(-6) \times (-5) = +30$: com l'apartat a), $\texttt{0x1E}$. **Sense desbordament**.
+
+## Solució: d) {.problema}
+
+$20 \times 10 = +200$. Signe: $(+) \times (+) \rightarrow (+)$.
+
+. . .
+
+$200 > 127$: **desbordament**. El resultat no és representable en Ca2 de 8 bits: caldrien almenys 9 bits. En Ca2 de 16 bits, $200 = \texttt{0x00C8}$.
+
+::: {.clau}
+El producte de dos nombres de $n$ bits pot necessitar fins a $2n$ bits.
+:::
+
+::: {.notes}
+- On s'encallen: escriure els 8 bits de 200 (1100 1000) i no veure que, en Ca2, és un negatiu.
+:::
+
+## Problema: sumes en Ca2 {.problema}
+
+[`exr-t1-aritm-suma`]{.petit}
+
+Efectueu les sumes següents en complement a 2 amb $n = 8$ bits. Per a cada resultat, indiqueu si hi ha desbordament i justifiqueu-ho.
+
+a) $45 + 30$
+
+b) $100 + 80$
+
+c) $(-45) + (-30)$
+
+d) $(-100) + (-80)$
+
+e) $45 + (-30)$
+
+::: {.notes}
+- La regla del desbordament de la sessió 2: operands del mateix signe i resultat de signe contrari.
+:::
+
+## Solució: a) i b) {.problema}
+
+Rang de Ca2 de 8 bits: $[-128, +127]$. Hi ha desbordament si els dos operands tenen el mateix signe i el resultat té el signe contrari.
+
+. . .
+
+a) $\underbrace{0010\,1101}_{+45} + \underbrace{0001\,1110}_{+30} = \underbrace{0100\,1011}_{+75}$. **Sense desbordament**.
+
+. . .
+
+b) $\underbrace{0110\,0100}_{+100} + \underbrace{0101\,0000}_{+80} = \underbrace{1011\,0100}_{?}$
+
+$1011\,0100_2$ s'interpreta com a $-76$. Operands positius i resultat negatiu: **desbordament** ($180 > 127$).
+
+## Solució: c) i d) {.problema}
+
+c) $-45 \rightarrow 1101\,0011$; $-30 \rightarrow 1110\,0010$.
+
+$\underbrace{1101\,0011}_{-45} + \underbrace{1110\,0010}_{-30} = \underbrace{1011\,0101}_{-75}$. El ròssec de sortida (*carry-out*) es descarta. **Sense desbordament**.
+
+. . .
+
+d) $-100 \rightarrow 1001\,1100$; $-80 \rightarrow 1011\,0000$.
+
+$\underbrace{1001\,1100}_{-100} + \underbrace{1011\,0000}_{-80} = \underbrace{0100\,1100}_{?}$
+
+$0100\,1100_2 = +76$. Operands negatius i resultat positiu: **desbordament** ($-180 < -128$).
+
+::: {.notes}
+- Error típic: prendre el ròssec de sortida per desbordament. A c) n'hi ha i el resultat és correcte.
+:::
+
+## Solució: e) {.problema}
+
+$-30 \rightarrow 1110\,0010$.
+
+$\underbrace{0010\,1101}_{+45} + \underbrace{1110\,0010}_{-30} = \underbrace{0000\,1111}_{+15}$. El ròssec final es descarta.
+
+. . .
+
+::: {.clau}
+Quan els operands tenen signes contraris, **no hi pot haver desbordament**.
+:::
+
+## Introducció a l'ISA de RISC-V
+
+[A IC s'estudia la relació entre el llenguatge màquina i els circuits lògics digitals. A EC, la relació entre el **llenguatge d'assemblador** i un **llenguatge d'alt nivell**.]{.petit}
+
+L'**arquitectura del repertori d'instruccions** (*instruction set architecture*, ISA), també dita **conjunt**, **repertori** o **joc** d'instruccions, és l'especificació de la **interfície** entre el maquinari i el programari d'un processador.
+
+- És un **contracte** entre els fabricants del maquinari i els del programari.
+- El fabricant pot millorar el disseny per augmentar-ne el **rendiment**, però ha de mantenir la **compatibilitat** amb els programes existents: el disseny nou ha de respectar punt per punt l'ISA.
+
+## Què descriu l'ISA
+
+Tots els aspectes del processador visibles al programador d'assemblador:
+
+- el format de les **instruccions**;
+- com afecta l'execució de cada instrucció l'**estat del processador**;
+- els **tipus de dades**;
+- els **registres**;
+- l'**arquitectura i la gestió de la memòria**;
+- el model d'**excepcions** i **interrupcions**.
+
+És la matèria principal d'estudi d'**EC**.
+
+::: {.callout-caution title="Essencial"}
+El terme *Instruction Set* pot fer pensar que l'ISA es limita al conjunt d'instruccions. No és així: descriu **tots** els aspectes del processador visibles al programador d'assemblador.
+:::
+
+## Arquitectura i estructura de computadors
+
+::: {.callout-caution title="Essencial"}
+Sovint s'usen com a sinònims, però tenen matisos diferents:
+
+- **Arquitectura de computadors**: els aspectes visibles al programador (el conjunt d'instruccions, els tipus de dades, els modes d'adreçament, els registres i el model de memòria). El que defineix l'ISA: el **què**.
+- **Estructura de computadors**: la implementació interna que fa possible l'arquitectura (la unitat de control, l'ALU, la memòria cau, els busos, la microarquitectura): el **com**.
+
+Les decisions d'arquitectura condicionen l'estructura, i a l'inrevés: s'estudien juntes. El nom de l'assignatura posa l'èmfasi en la implementació, però el contingut cobreix tots dos nivells.
+:::
+
+## CISC: reduir la diferència semàntica
+
+Als anys setanta, la tecnologia d'integració (*very large scale integration*, VLSI) va permetre llenguatges d'assemblador cada cop més potents, per **acostar-los als llenguatges d'alt nivell**:
+
+- instruccions molt complexes: avaluar un polinomi en coma flotant, copiar una cadena traduint-la amb una taula;
+- un repertori amplíssim, amb un nombre variable d'operands: **format de mida variable**;
+- molts **modes d'adreçament** i indireccions de memòria complexes;
+- instruccions interpretades per un petit programa en **microcodi**, en una ROM interna.
+
+Més tard es van anomenar **CISC** (*complex instruction set computer*), per contraposició als RISC.
+
+## RISC: *make the common case fast*
+
+Estudis estadístics: les **instruccions complexes a penes es feien servir**, i la seva implementació alentia les simples.
+
+- La filosofia **RISC** (*reduced instruction set computer*, principis dels anys vuitanta) suprimeix les instruccions complexes: la mateixa tasca es fa amb una seqüència d'**instruccions simples**, i un maquinari més simple executa les altres més de pressa.
+- **Instruccions de mida fixa** (normalment 32 bits), pocs **modes d'adreçament**, i l'**accés a memòria** només amb instruccions de lectura i escriptura.
+- ARM, PowerPC, MIPS, RISC-V, Alpha, SPARC…
+
+. . .
+
+Avui les diferències s'han difuminat: els x86 (CISC) tradueixen internament cada instrucció en **microoperacions** de tipus RISC, i els RISC han anat ampliant el repertori. El criteri RISC no és la llargada del repertori, sinó la **millora del rendiment global**.
+
+## L'arquitectura RISC-V
+
+- Proposada el 2010 a la Universitat de Califòrnia a Berkeley (Krste Asanović i David Patterson). Inspirada en **MIPS**, l'arquitectura de referència d'EC fins al curs 2025/26.
+- **Estàndard obert** (*open standard*), gestionat per RISC-V International: qualsevol fabricant la pot implementar sense pagar llicències.
+- **Modular**: una **base** (el mínim per ser RISC-V), com **RV32I** o **RV64I** (registres de 32 o de 64 bits), i **extensions**.
+- Les extensions són lletres afegides a la base: **RV32IMF** és la base RV32I amb les extensions M i F. L'ordre és fix: RV32IMAC és vàlid; RV32ICAM, no.
+
+[A RISC-V, *word* designa sempre 32 bits, també a RV64, on una dada de 64 bits és una *doubleword*.]{.petit}
+
+## La paraula nativa
+
+::: {.callout-caution title="Essencial"}
+La **paraula nativa** (*word*) és la mida en bits de dada que el processador maneja de manera més natural i eficient:
+
+- la mida dels registres;
+- la mida de l'operand directe de les instruccions aritmètiques;
+- la mida per defecte de les lectures i escriptures de memòria.
+
+És una de les característiques determinants de qualsevol arquitectura.
+:::
+
+## Extensions més comunes (G)
+
+::: {.callout-note title="RISC-V"}
+**G** (*General-purpose*, **RV32G**): el conjunt estàndard **IMAFD + Zicsr + Zifencei**, suficient per executar sistemes operatius i aplicacions modernes.
+
+- **M**: multiplicació i divisió per maquinari.
+- **A** (*Atomic*): sincronització i memòria atòmica.
+- **F**, **D**: coma flotant de precisió simple i doble.
+- **Zicsr**: accés als registres de control i estat (*control and status registers*, CSR).
+- **Zifencei**: sincronització d'instruccions.
+:::
+
+Sovint s'hi afegeix la **C** (*Compressed*), que redueix la mida del codi: **RV32GC**/**RV64GC**. A GCC, el paràmetre `-march` tria la combinació d'extensions.
+
+## Perfils (*profiles*)
+
+La flexibilitat té un preu: dos processadors RISC-V poden tenir extensions tan diferents que el programari d'un no funcioni a l'altre. RISC-V International defineix **perfils**: conjunts estandarditzats d'extensions obligatòries.
+
+::: {.callout-caution title="Essencial"}
+No s'ha de confondre la lletra G amb els perfils oficials:
+
+- **G**: una abreviatura històrica per a I + M + A + F + D, amb Zicsr i Zifencei. Diu al compilador que activi aquest paquet d'extensions.
+- **Perfils** (RVA20, RVA22, RVA23…): fulls de ruta estandarditzats i versionats per a la portabilitat del programari d'aplicació. A més de les extensions, defineixen models de memòria, nivells de privilegi, gestió de la memòria cau, etc.
+:::
+
+## Base i extensions de l'assignatura
+
+::: {.callout-important title="Criteri EC"}
+A **EC**, s'estudien la base i les extensions següents:
+
+- la base **RV32I**: el T2 i el T3;
+- l'extensió **M**: el T4;
+- l'extensió **F**: el T5;
+- l'extensió **Zicsr**: el T9.
+:::
+
+::: {.notes}
+- Per què RV32 i no RV64 (aprofundiment dels apunts): a RV32I, els registres, les adreces i l'`int` són tots de 32 bits. Menys confusió en aprendre.
+:::
+
+## La base RV32I: característiques
+
+::: {.callout-note title="RISC-V"}
+- Tot processador RISC-V implementa una base entera: RV32I, RV64I o les variants reduïdes RV32E i RV64E.
+- **Paraula nativa** de **32 bits**.
+- **32 registres** de **32 bits** (`x0` fins a `x31`, segons l'ISA).
+- El registre `x0` (també `zero`) val sempre 0, fixat pel maquinari: no es pot modificar.
+- **Espai d'adreces** de **32 bits**: $2^{32}$ adreces (`0x00000000`–`0xFFFFFFFF`), una per **byte**: 4 GiB.
+- Espai de memòria **unificat**: instruccions i dades comparteixen l'espai d'adreces.
+- **Model de lectura/escriptura** (*load/store*): la memòria només s'accedeix amb instruccions de lectura i escriptura (`lw`/`sw` i variants).
+:::
+
+## La base RV32I: les 40 instruccions
+
+::: {.callout-note title="RISC-V"}
+- **Aritmètiques i lògiques**:
+    - **mode registre**: `add`, `sub`, `and`, `or`, `xor`, `sll`, `srl`, `sra`, `slt`, `sltu`;
+    - **mode immediat**: `addi`, `andi`, `ori`, `xori`, `slli`, `srli`, `srai`, `slti`, `sltiu`.
+- **Càrrega d'immediats**: `lui`, `auipc`.
+- **Lectura/escriptura**: `lw`, `lh`, `lb`, `lhu`, `lbu`, `sw`, `sh`, `sb`.
+- **Salts condicionals**: `beq`, `bne`, `blt`, `bge`, `bltu`, `bgeu`.
+- **Salts incondicionals**: `jal`, `jalr`.
+- **Sistema**: `ecall`, `ebreak`, `fence`.
+:::
+
+A **EC** s'estudien totes, excepte les de sistema: només `ecall` (T9).
+
+::: {.notes}
+- Només 40: a final de curs les hauran fet servir totes. Comparar-ho amb els centenars de x86.
+:::
+
+## Prefixos de mida: KiB o KB
+
+::: {.callout-caution title="Essencial"}
+| Prefix | Símbol | Valor |
+| :--- | :---: | :--- |
+| Kilo / Kibi | `kB` (sovint `KB`) / `KiB` | $10^3 = 1000$ / $2^{10} = 1024$ bytes |
+| Mega / Mebi | `MB` / `MiB` | $10^6$ / $2^{20} = 1\,048\,576$ bytes |
+| Giga / Gibi | `GB` / `GiB` | $10^9$ / $2^{30}$ bytes |
+| Tera / Tebi | `TB` / `TiB` | $10^{12}$ / $2^{40}$ bytes |
+
+: {tbl-colwidths="[22,33,45]"}
+
+**Amb `i`** (IEC): sempre una potència de **2**. **Sense `i`** (Sistema Internacional, SI): una potència de **10**. A **EC**, gairebé totes les mides són potències de 2 (espais d'adreces, pàgines, memòries cau, TLB): es fan servir els prefixos **amb `i`**.
+:::
+
+::: {.notes}
+- Sense `i`, només les mides genuïnament decimals, com les capacitats comercials dels discos.
+:::
+
+## L'extensió M
+
+::: {.callout-note title="RISC-V"}
+- Afegeix **multiplicació i divisió entera** per **maquinari**. Sense l'extensió M, s'han de fer per programari, amb seqüències d'instruccions RV32I, molt més lentes.
+- Operands i resultat de **32 bits**, als registres de propòsit general.
+- Una multiplicació de 32 bits pot donar un resultat de **64 bits**: `mulh`, `mulhsu` i `mulhu` en donen els **32 bits superiors**.
+- 8 instruccions:
+    - **multiplicació**: `mul`, `mulh`, `mulhsu`, `mulhu`;
+    - **divisió**: `div`, `divu`, `rem`, `remu`.
+:::
+
+::: {.notes}
+- Enllaç amb el problema 1.14: el producte de dos nombres de 32 bits pot necessitar 64 bits. Es veu al T4.
+:::
+
+## L'extensió F {.prescindible}
+
+::: {.callout-note title="RISC-V"}
+- **Coma flotant** de **precisió simple** (32 bits), segons l'estàndard **IEEE 754**.
+- **32 registres de coma flotant** de 32 bits, `f0`–`f31`, independents dels registres enters.
+- 26 instruccions:
+    - **lectura/escriptura**: `flw`, `fsw`;
+    - **aritmètica**: `fadd.s`, `fsub.s`, `fmul.s`, `fdiv.s`, `fsqrt.s`;
+    - **fusionades**: `fmadd.s`, `fmsub.s`, `fnmadd.s`, `fnmsub.s`;
+    - **signe**: `fsgnj.s`, `fsgnjn.s`, `fsgnjx.s`;
+    - **comparació, mínim i màxim**: `feq.s`, `flt.s`, `fle.s`, `fmin.s`, `fmax.s`;
+    - **conversió**: `fcvt.w.s`, `fcvt.wu.s`, `fcvt.s.w`, `fcvt.s.wu`;
+    - **moviment i classificació**: `fmv.x.w`, `fmv.w.x`, `fclass.s`.
+:::
+
+::: {.notes}
+- Només com a mapa: tot això és del T5.
+:::
+
+## Format de les instruccions
+
+Les **instruccions** són **cadenes de bits** emmagatzemades a la **memòria**, com les dades (model de memòria unificat), i es codifiquen segons uns patrons: els **formats**.
+
+Un **format** divideix la instrucció (aquí, de **32 bits**) en **camps** (*fields*): el **codi d'operació** (`opcode`) i els **operands**.
+
+. . .
+
+L'ideal (**regularitat** i **simplicitat**) seria un únic format, però xoca amb mantenir totes les instruccions de la mateixa mida. **Principi de disseny 3**: «un bon disseny requereix compromisos» (*good design demands good compromises*).
+
+::: {.clau}
+El compromís de RISC-V: totes les instruccions fan un *word* (a RV32I, 32 bits, 4 bytes), amb **quatre formats nuclears**.
+:::
+
+[Amb l'extensió C (*Compressed*), les instruccions més comunes tenen una versió de 16 bits.]{.petit}
+
+## Els formats de RV32I
+
+- Quatre formats nuclears: **R** (*Register*), **I** (*Immediate*), **S** (*Store*) i **U** (*Upper*).
+- Dos formats més, **B** (*Branch*) i **J** (*Jump*), són variants de S i U: reorganitzen els bits de l'immediat per codificar desplaçaments sempre parells (el bit 0 és implícit).
+
+. . .
+
+| Format | Quan |
+| :--- | :--- |
+| R, I, S | En aquest tema |
+| U | Més endavant, amb `lui` |
+| B, J | T3, amb els salts |
+| R4 | T5: coma flotant amb tres registres font |
+
+: {tbl-colwidths="[25,75]"}
+
+::: {.notes}
+- Harris & Harris i l'especificació diuen B i J; algunes edicions de Patterson & Hennessy, SB i UJ. A EC, B i J.
+:::
+
+## Els camps de cada format
+
+![](../auto_figs/compendi_registres__registre_light.svg){fig-align="center" width="100%"}
+
+[La mateixa figura és al compendi de referència tècnica dels apunts.]{.petit}
+
+## Els camps: què codifiquen
+
+- `funct3` i `funct7` **estenen l'`opcode`**: especifiquen l'operació concreta dins d'una mateixa categoria.
+- `rs1` i `rs2` (registres font, *source registers*) i `rd` (registre destinació, *destination register*) codifiquen els operands en **mode registre**.
+- `imm` codifica els operands en **mode immediat**.
+
+::: {.clau}
+A RV32I, els bits dels immediats es reparteixen de manera que els registres font i destinació sempre ocupen les mateixes posicions: el maquinari els descodifica més fàcilment.
+:::
+
+::: {.notes}
+- Per això l'immediat de `sw` està partit en dos trossos (diapositiva següent): `rd` no hi és, i el seu lloc el pren una part de l'immediat.
+:::
+
+## Exemple: mnemònics i codi màquina
+
+```s
+        add     t0, s2, zero
+        sub     t1, s3, s4
+        addi    t2, s5, 10
+        lw      t3, 4(s6)
+        sw      s7, 8(s8)
+        jal     ra, label
+```
+
+| Instr. | Operands | Format | `opcode` | `rd` | `funct3` | `rs1` | `rs2` | `funct7` / `imm` |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| `add` | `rd, rs1, rs2` | R | `0x33` | `rd` | `0x0` | `rs1` | `rs2` | `0x00` |
+| `sub` | `rd, rs1, rs2` | R | `0x33` | `rd` | `0x0` | `rs1` | `rs2` | `0x20` |
+| `addi` | `rd, rs1, imm12` | I | `0x13` | `rd` | `0x0` | `rs1` | – | `imm[11:0]` |
+| `lw` | `rd, offset(rs1)` | I | `0x03` | `rd` | `0x2` | `rs1` | – | `offset[11:0]` |
+| `sw` | `rs2, offset(rs1)` | S | `0x23` | – | `0x2` | `rs1` | `rs2` | `offset[11:0]` |
+| `jal` | `rd, label` | J | `0x6F` | `rd` | – | – | – | `offset[20:1]` |
+
+: {tbl-colwidths="[9,18,8,9,7,9,8,8,24]"}
+
+::: {.notes}
+- Només per il·lustrar la correspondència: la sintaxi i la semàntica de cada instrucció vindran durant el curs.
+- L'última columna és l'immediat sencer, encara que ocupi altres posicions: a `sw`, els bits 31–25 i 11–7 (on hi hauria `rd`).
+:::
+
+## RARS: l'abocament de memòria {.prescindible}
+
+A RARS, *File → Dump Memory* (*Text/Data Segment Window*) bolca el `.text` o el `.data`:
+
+```
+Address     Code        Basic                 Source
+0x00400000  0x000902b3  add x5,x18,x0         add     t0, s2, zero
+0x00400004  0x41498333  sub x6,x19,x20        sub     t1, s3, s4
+0x00400008  0x00aa8393  addi x7,x21,10        addi    t2, s5, 10
+0x0040000c  0x004b2e03  lw x28,4(x22)         lw      t3, 4(s6)
+0x00400010  0x017c2423  sw x23,8(x24)         sw      s7, 8(s8)
+0x00400014  0x004000ef  jal x1,0x00000004     jal     ra, label
+```
+
+::: {.notes}
+- Cada instrucció ocupa 4 bytes: les adreces van de 4 en 4 des de `0x00400000`, l'inici del `.text`.
+:::
+
+## Es codifica en mnemònics
+
+::: {.callout-important title="Criteri EC"}
+A **EC**, es codifica sempre en mnemònics, si no s'especifica el contrari.
+
+**Recomanació**: aprendre's de memòria el significat dels mnemònics i fer-los servir en llegir codi d'assemblador.
+:::
+
+## Exemple: `add t0, s2, zero` en binari i en hexadecimal
+
+Registres: `t0` = `x5` = `00101`$_2$; `s2` = `x18` = `10010`$_2$; `zero` = `x0` = `00000`$_2$.
+
+Format **R**: `opcode` `0x33` = `0110011`$_2$; `funct3` = `000`$_2$; `funct7` = `0000000`$_2$.
+
+. . .
+
+| `funct7` | `rs2` | `rs1` | `funct3` | `rd` | `opcode` |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| `0000000` | `00000` | `10010` | `000` | `00101` | `0110011` |
+
+: {tbl-colwidths="[18,16,16,16,16,18]"}
+
+. . .
+
+**Hexadecimal**: `0000 0000 0000 1001 0000 0010 1011 0011` = `0x000902B3`.
+
+Comprovació a RARS: *Execute* (F3), o un abocament de memòria del `.text`.
+
+::: {.notes}
+- Error típic: posar els camps en l'ordre de l'assemblador (`rd`, `rs1`, `rs2`). A la codificació, `rd` és a la dreta, al costat de l'`opcode`.
+:::
+
+## Estructura d'un programa en assemblador
+
+- **Segments**: regions del programa que agrupen contingut del mateix tipus.
+- **Etiquetes**: noms simbòlics que representen adreces de memòria.
+- **Directives**: instruccions per a l'assemblador, que no generen codi màquina.
+- **Constants simbòliques**: noms associats a valors literals constants, que l'assemblador substitueix abans de generar el codi.
+- **Instruccions, pseudoinstruccions i macros**: les operacions que el processador executa, o que l'assemblador expandeix en operacions reals.
+- **Comentaris**: anotacions per al programador, que l'assemblador ignora.
+
+::: {.notes}
+- Avui, fins a les constants simbòliques. Les instruccions i els comentaris, a la sessió següent.
+:::
+
+## Segments: `.text` i `.data`
+
+`.text` (instruccions) i `.data` (variables globals). Es declaren amb una **directiva de segment**, i tot el que la segueix fins al segment següent hi pertany.
+
+::: {.callout-note title="RISC-V"}
+Les directives `.text` i `.data` són estàndard de l'assemblador de GNU i del format *Executable and Linkable Format* (ELF). Les **adreces inicials** depenen de la configuració de **RARS**:
+
+| Segment | Directiva | Adreça inicial | Contingut |
+| :--- | :--- | :--- | :--- |
+| Codi | `.text` | `0x00400000` | Instruccions executables |
+| Dades | `.data` | `0x10010000` | Variables globals |
+
+: {tbl-colwidths="[18,18,27,37]"}
+:::
+
+## On comença l'execució
+
+**L'execució comença a la primera instrucció del segment `.text`** (`0x00400000`): RARS hi posa el comptador de programa (PC) en començar, i, amb la configuració per defecte, no busca cap etiqueta d'entrada.
+
+- Als programes dels apunts, el punt d'entrada **no porta etiqueta**.
+- El `.text` del programa principal va **abans** de qualsevol subrutina.
+
+. . .
+
+**A EC s'usa sempre la forma curta** (`.data`, `.text`). L'assemblador de GNU admet també `.section .data` i `.section .text`, que és el que genera `gcc`; RARS no l'accepta (`.section must be followed by a section name`) o, en les variants que assembla, no canvia de segment.
+
+::: {.notes}
+- El motiu de fons, que a EC es programa sense sistema operatiu (entorn autònom), és del T3.
+- En un sistema real hi ha també `.rodata` i `.bss`; a RARS, tot va a `.data`.
+:::
+
+## Etiquetes
+
+Una **etiqueta** (*label*) és un nom simbòlic que representa una adreça de memòria. Es declara amb el nom seguit de dos punts (`:`), sense sagnat.
+
+L'assemblador la substitueix per l'adreça definitiva durant l'assemblatge o, si és d'un altre mòdul, durant l'enllaçament (T3).
+
+. . .
+
+::: {.callout-note title="RISC-V"}
+**RARS: noms reservats.** Una constant simbòlica (`.eqv`) no pot tenir el nom de cap mnemònic (`add`, `b`, `j`, `li`…) ni de cap registre (`t0`, `a0`, `zero`…); una etiqueta no pot tenir el nom d'un registre. **El missatge d'error no ho diu**:
+
+| On | Nom | Missatge |
+| :--- | :--- | :--- |
+| `.eqv` | mnemònic o registre | `Malformed .eqv directive` |
+| Etiqueta a `.text` | registre en minúscules | `"t0" is not a recognized operator` |
+
+: {tbl-colwidths="[30,31,39]"}
+:::
+
+## Noms reservats: un exemple {.prescindible}
+
+```s
+.eqv    B, 16           # ✗ Malformed .eqv directive
+```
+
+Falla perquè `B` és el salt incondicional `b`, i **els mnemònics no distingeixen majúscules de minúscules**. Un nom més descriptiu ho resol i es llegeix millor:
+
+```s
+.eqv    BLK, 16         # ✓
+```
+
+- Una *etiqueta* sí que es pot dir `add` o `b`; un nom de *registre* com a etiqueta només falla al `.text`.
+- Al `.data`, una etiqueta `t0` assembla, però l'error surt on es fa servir (`la t1, t0` → `"t0": operand is of incorrect type`).
+- `T0` o `ZERO` no xoquen (els registres sí que distingeixen majúscules), però confonen el lector.
+
+## Directives
+
+::: {.callout-caution title="Essencial"}
+Les **directives** són instruccions per a l'**assemblador** (o el simulador): no generen codi màquina ni afegeixen codi d'execució.
+:::
+
+Cobreixen funcions molt diverses: reservar espai a la memòria, inicialitzar dades, declarar constants simbòliques, especificar la visibilitat dels símbols… Es van presentant a mesura que surten al curs.
+
+::: {.notes}
+- Error típic: pensar que `.word 5` és una instrucció que s'executa. És una ordre a l'assemblador perquè posi un 5 a la memòria abans d'executar res.
+:::
+
+## Constants simbòliques
+
+Donen un **nom significatiu** a un valor que pot aparèixer en molts llocs: una sola modificació els actualitza tots.
+
+A **RARS**, es declaren amb la directiva `.eqv` (GNU `as` hi afegeix `.equ` i `.set`).
+
+:::: {.columns}
+::: {.column width="40%"}
+```c
+#define N 10
+```
+:::
+::: {.column width="60%"}
+```s
+        .eqv    N, 10
+.text
+        li      t0, N    # equival a li t0, 10
+```
+:::
+::::
+
+## Operands amb expressions aritmètiques
+
+::: {.callout-note title="RISC-V"}
+**RARS no avalua expressions aritmètiques** en cap operand, ni de directives ni d'instruccions: `.space N*4`, `li t0, N*4` o `la t0, vec + 4` donen un error d'assemblatge. Cal el **literal ja calculat**, amb l'expressió al comentari:
+
+```s
+mat:    .space  120      # int mat[NF][NC]: NF*NC*4 = 120 bytes
+```
+:::
+
+::: {.callout-important title="Criteri EC"}
+A la **teoria**, als **problemes** i als **exàmens**, si no s'indica el contrari, **s'admeten expressions aritmètiques als operands** (`.space NF*NC*4`, `li t0, NC*4`): fan visible l'estructura del càlcul. Al **laboratori**, cal el literal ja calculat, amb l'expressió al comentari.
+:::
+
+::: {.notes}
+- Un `NC*4` diu què és el valor; un `24`, no.
+- `la rd, etiqueta+desplaçament` té una substitució pròpia al laboratori (`la` + `addi`): a la sessió de les pseudoinstruccions.
+:::
