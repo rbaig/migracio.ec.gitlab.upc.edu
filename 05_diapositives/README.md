@@ -19,7 +19,6 @@ Comparats els apartats de la sessió 1 (capes i interfícies; cicle de vida del 
 
 | Incorporat | On (diapositiva) |
 | :--- | :--- |
-| La figura `A1_abstraccio_capes.svg`, tal com és (decisió de l'usuari, 2026-12-06: «L'original està molt pensada i validada») | Capes i interfícies |
 | «Les excepcions i les interrupcions» entre el que defineix l'ISA, i «què, no com» | L'ISA com a interfície |
 | «Cada nivell fa servir els serveis del nivell inferior i en proporciona al superior» | Nivells d'abstracció: el programari |
 | El codi objecte encara té parts sense resoldre, que resol l'enllaçament | El flux de generació (2/2) |
@@ -27,12 +26,12 @@ Comparats els apartats de la sessió 1 (capes i interfícies; cicle de vida del 
 
 | No incorporat | Per què |
 | :--- | :--- |
+| La figura `A1_abstraccio_capes.svg` | Conceptualment errònia: s'hi va arribar en redactar l'A1 (l'usuari, 2026-12-06). Revisió de D1 i dels canvis de T1–T3, en una sessió futura |
 | L'apartat RISC-V al T1 | Reordenació (D-128): a `27011d2` és a l'A2 (sessió 3) |
 | *bare-metal* en lloc d'«entorn autònom» | Contra `24_specs/termes.toml` |
 | La retallada del preprocessament i de l'explicació de `#tip-traduccio-c-asm` | Retallada (D-128) |
 | «Un executable format exclusivament per instruccions» | Inexacte: també porta dades |
 
-El peu de la figura a `main` parla d'un automòbil, i la figura mostra les capes i les interfícies (UI, ABI i ISA): és per a l'equip de T1–T3.
 
 ### Sessió 2 (T1): què s'ha agafat de `main`
 
@@ -98,4 +97,4 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 | Fitxer | Sessions fetes | Pendent |
 | :--- | :--- | :--- |
 | `prototip.qmd` | — | Revisió de l'usuari: el format de cada tipus de diapositiva |
-| `D1.qmd` | Sessions 1 i 2 | — |
+| `D1.qmd` | Sessions 1 i 2 | Revisió de l'usuari, amb l'anàlisi a fons dels canvis de T1–T3 (sessió futura) |
