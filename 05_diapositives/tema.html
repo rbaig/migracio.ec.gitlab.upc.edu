@@ -1,0 +1,33 @@
+<!-- Botó del tema clar/fosc de les diapositives (estil.scss, «Tema clar i fosc»).
+     Sense tria, el tema és el que demana el navegador (prefers-color-scheme).
+     El botó, o la tecla T, el canvia i el recorda en aquest navegador (localStorage). -->
+<button id="ec-tema" type="button" title="Tema clar/fosc (T)" aria-label="Canvia el tema: clar o fosc">◐</button>
+<script>
+(function () {
+  var arrel = document.documentElement;
+  var clau = 'ec-diapositives-tema';
+  try {
+    var desat = localStorage.getItem(clau);
+    if (desat === 'clar' || desat === 'fosc') arrel.setAttribute('data-tema', desat);
+  } catch (e) { /* sense localStorage: el tema del navegador */ }
+
+  function actual() {
+    var t = arrel.getAttribute('data-tema');
+    if (t) return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'fosc' : 'clar';
+  }
+  function canvia() {
+    var nou = actual() === 'fosc' ? 'clar' : 'fosc';
+    arrel.setAttribute('data-tema', nou);
+    try { localStorage.setItem(clau, nou); } catch (e) { /* no es recorda */ }
+  }
+  document.getElementById('ec-tema').addEventListener('click', canvia);
+
+  function tecla() {
+    if (window.Reveal && Reveal.addKeyBinding) {
+      Reveal.addKeyBinding({ keyCode: 84, key: 'T', description: 'Tema clar/fosc' }, canvia);
+    }
+  }
+  if (document.readyState === 'complete') tecla(); else window.addEventListener('load', tecla);
+})();
+</script>

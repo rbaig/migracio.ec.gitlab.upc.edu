@@ -44,7 +44,9 @@ quarto preview D1.qmd    # obre el navegador i refresca en desar
 quarto render            # tots els .qmd: un .html autocontingut al costat de cada un
 ```
 
-Cada `.html` porta a dins les figures i l'estil, i es pot passar com un sol fitxer. Les fórmules (MathJax) es carreguen de la xarxa en obrir-lo. Els `.html` no es versionen.
+Cada `.html` porta a dins les figures i l'estil, i es pot passar com un sol fitxer. Les fórmules (MathJax) es carreguen de la xarxa en obrir-lo. Els `.html` no es versionen; l'única excepció és `tema.html`, que no és una sortida sinó el botó del tema.
+
+**Tema clar i fosc.** Sense cap tria, les diapositives fan servir el tema que demana el navegador (`prefers-color-scheme`). El botó ◐ (a dalt a la dreta) o la tecla **T** el canvien, i el navegador ho recorda. Els colors són a `estil.scss` («Tema clar i fosc»): la paleta fosca és la de les figures del llibre (`24_specs/svg.md §13`), i el codi fa servir `a11y-dark`, com el llibre en fosc. Les figures, en fosc, s'inverteixen conservant el to (un filtre CSS), en lloc de fer-ne una variant per `gen_dark.py`, perquè aquest projecte no té pre-render.
 
 Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el render del llibre no el llegeix. Quarto no veu cap fitxer d'entrada si la ruta passa per un directori ocult: des d'un *worktree* de `.claude/worktrees/`, cal renderitzar-ne una còpia de fora.
 

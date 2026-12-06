@@ -2,6 +2,8 @@
 
 // Estil únic de les diapositives d'EC. Els colors són els de la paleta de les figures
 // (24_specs/svg.md §10), perquè les figures i les diapositives es vegin com un sol material.
+// Els valors d'aquí són els del tema clar; els colors que canvien amb el tema van a les
+// variables --ec-* de més avall, que són les que fan servir les regles.
 
 $body-bg: #ffffff;
 $body-color: #212529;
@@ -23,6 +25,141 @@ $callout-color-important: #0539f6;
 
 /*-- scss:rules --*/
 
+// ---------------------------------------------------------------------------
+// Tema clar i fosc
+//
+// Clar per defecte. Fosc quan el navegador el demana (prefers-color-scheme) i no s'ha triat
+// el clar amb el botó, o quan s'ha triat el fosc: el botó (o la tecla T) posa data-tema="clar"
+// o "fosc" a <html> (tema.html). Cada tema declara el seu color-scheme, perquè el navegador
+// no hi apliqui els colors de sistema de l'altre.
+// Paleta fosca: la de la taula de substitució de les figures (24_specs/svg.md §13) i, per al
+// codi, la del tema a11y-dark del llibre.
+// ---------------------------------------------------------------------------
+
+:root {
+  color-scheme: light;
+  --ec-fons: #ffffff;
+  --ec-text: #212529;
+  --ec-text-suau: #6c757d;
+  --ec-titol: #084298;
+  --ec-codi: #842029;
+  --ec-codi-fons: #ffffff;
+  --ec-vora: #b7bec5;
+  --ec-taula-cap: #f8f9fa;
+  --ec-problema: #0a3622;
+  --ec-problema-vora: #198754;
+  --ec-prescindible: #adb5bd;
+  --ec-clau-fons: #cfe2ff;
+  --ec-clau-text: #084298;
+
+  // Les variables del revealjs (fons, text, títols, enllaços, barra de progrés) en surten.
+  --r-background-color: var(--ec-fons);
+  --r-main-color: var(--ec-text);
+  --r-heading-color: var(--ec-titol);
+  --r-link-color: var(--ec-titol);
+  --r-link-color-hover: var(--ec-titol);
+}
+
+@mixin tema-fosc {
+  color-scheme: dark;
+  --ec-fons: #222222;
+  --ec-text: #e8e6e3;
+  --ec-text-suau: #adb5bd;
+  --ec-titol: #90bfff;
+  --ec-codi: #f1a8ae;
+  --ec-codi-fons: #2b2b2b;
+  --ec-vora: #495057;
+  --ec-taula-cap: #3d3d3d;
+  --ec-problema: #90d4aa;
+  --ec-problema-vora: #70c898;
+  --ec-prescindible: #888888;
+  --ec-clau-fons: #1a3a5c;
+  --ec-clau-text: #90bfff;
+
+  // Les figures (SVG de fons blanc) s'inverteixen conservant el to: el blau clar passa a blau
+  // fosc i el text fosc, a clar, com fa gen_dark.py al llibre. 0.88 deixa el blanc en #1e1e1e.
+  .reveal .slides img {
+    filter: invert(0.88) hue-rotate(180deg);
+  }
+
+  // La icona del menú (quarto.scss) porta el color dels enllaços fixat en compilar: la mateixa, en --ec-titol.
+  .reveal .slide-menu-button .fa-bars::before {
+    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(144,191,255)" class="bi bi-list" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/></svg>');
+  }
+
+  // Capçalera dels callouts: el color del tipus, transparent sobre el fons fosc.
+  .reveal div.callout.callout-note.callout-style-default .callout-title { background-color: rgba(25, 135, 84, 0.22); }
+  .reveal div.callout.callout-tip.callout-style-default .callout-title { background-color: rgba(235, 202, 17, 0.18); }
+  .reveal div.callout.callout-caution.callout-style-default .callout-title { background-color: rgba(192, 57, 43, 0.25); }
+  .reveal div.callout.callout-warning.callout-style-default .callout-title { background-color: rgba(142, 68, 173, 0.25); }
+  .reveal div.callout.callout-important.callout-style-default .callout-title { background-color: rgba(5, 57, 246, 0.25); }
+
+  // Ressaltat del codi: a11y-dark (/opt/quarto/share/pandoc/highlight-styles/a11y-dark.theme).
+  code span, code.sourceCode > span, pre > code.sourceCode > span, div.sourceCode pre.sourceCode { color: #f8f8f2; }
+  code span.kw, code span.cf, code span.cn, code span.ot { color: #ffa07a; }
+  code span.dt, code span.dv, code span.bn, code span.al, code span.er, code span.pp { color: #dcc6e0; }
+  code span.fl, code span.va, code span.bu { color: #f5ab35; }
+  code span.st, code span.ch, code span.vs, code span.ss { color: #abe338; }
+  code span.co, code span.cv, code span.do, code span.an, code span.in, code span.wa { color: #d4d0ab; }
+  code span.fu, code span.at, code span.ex { color: #ffd700; }
+  code span.op, code span.sc { color: #00e0e0; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) {
+    @include tema-fosc;
+  }
+}
+
+:root[data-tema="fosc"] {
+  @include tema-fosc;
+}
+
+// Les regles del tema compilat que porten colors literals, passades a les variables.
+.reveal-viewport {
+  background: var(--ec-fons);
+}
+.reveal code {
+  color: var(--ec-codi);
+}
+.reveal pre,
+.reveal pre code {
+  background-color: var(--ec-codi-fons);
+}
+.reveal div.sourceCode {
+  border-color: var(--ec-vora);
+}
+.reveal div.callout.callout-style-default {
+  border-right-color: var(--ec-vora);
+  border-top-color: var(--ec-vora);
+  border-bottom-color: var(--ec-vora);
+}
+.reveal .footer,
+.reveal .slide-number {
+  color: var(--ec-text-suau);
+  background-color: transparent;
+}
+
+// El botó del tema (tema.html), a dalt a la dreta, discret: no ha de distreure a classe.
+#ec-tema {
+  position: fixed;
+  top: 8px;
+  right: 10px;
+  z-index: 30;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--ec-text-suau);
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0.35;
+  cursor: pointer;
+}
+#ec-tema:hover,
+#ec-tema:focus-visible {
+  opacity: 1;
+}
+
 // Les diapositives no tenen títols en majúscules (revealjs, per defecte, en té els h1).
 .reveal h1,
 .reveal h2 {
@@ -34,7 +171,7 @@ $callout-color-important: #0539f6;
   font-size: 0.85em;
 }
 .reveal table th {
-  background: #f8f9fa;
+  background: var(--ec-taula-cap);
 }
 
 // ---------------------------------------------------------------------------
@@ -45,8 +182,8 @@ $callout-color-important: #0539f6;
 // 1. `## Títol {.problema}`: diapositiva d'un problema de la col·lecció (enunciat o solució).
 //    Títol verd amb una banda verda a l'esquerra, perquè es distingeixi de la teoria d'un cop d'ull.
 .reveal .slides section.problema h2 {
-  color: #0a3622;
-  border-left: 0.3em solid #198754;
+  color: var(--ec-problema);
+  border-left: 0.3em solid var(--ec-problema-vora);
   padding-left: 0.4em;
 }
 
@@ -54,7 +191,7 @@ $callout-color-important: #0539f6;
 //    Un rombe gris al costat del títol; l'estudiantat no hi veu cap missatge.
 .reveal .slides section.prescindible h2::after {
   content: " ◇";
-  color: #adb5bd;
+  color: var(--ec-prescindible);
   font-size: 0.7em;
   vertical-align: middle;
 }
@@ -68,8 +205,8 @@ $callout-color-important: #0539f6;
 .reveal .clau {
   margin-top: 0.6em;
   padding: 0.3em 0.6em;
-  border-left: 0.25em solid #084298;
-  background: #cfe2ff;
-  color: #084298;
+  border-left: 0.25em solid var(--ec-clau-text);
+  background: var(--ec-clau-fons);
+  color: var(--ec-clau-text);
   font-weight: 600;
 }
