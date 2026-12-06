@@ -3,9 +3,490 @@ title: "Tema 1: Introducció"
 subtitle: "Estructura de Computadors"
 footer: "EC · Tema 1: Introducció"
 # Base: A1 de 27011d2, amb les millores de main (README.md, «Base dels materials»).
-# Sessió 1 (presentació de l'assignatura; capes i interfícies; cicle de vida del programa): pendent.
+# Sessió 1: presentació de l'assignatura (index.qmd i el pla de sessions; dades del grup, només amb URL genèriques); capes i interfícies; cicle de vida del programa. Sense problemes.
 # Sessió 2: problema 1.2 a l'inici (exr-t1-jerarquia-c); von Neumann, naturals, enters i aritmètica en Ca2; problema 1.7 al final (exr-t1-enters-conversio8).
 ---
+
+# Sessió 1
+
+::: {.notes}
+- Pla de sessions (110 min): presentació, 12 diapositives (30 min); teoria, 27 diapositives a 3 min (81 min), una més que el pla. Sense problemes.
+- Prescindibles si no hi ha temps: si canvia una interfície, compilació i depuració creuades, C vs. C++.
+:::
+
+## Estructura de Computadors (EC)
+
+Assignatura **obligatòria** de 7,5 crèdits del Grau en Enginyeria Informàtica (GEI) de la Facultat d'Informàtica de Barcelona (FIB), impartida pel Departament d'Arquitectura de Computadors (DAC) de la UPC.
+
+- Tracta de l'organització bàsica d'un computador per donar suport als llenguatges d'alt nivell: els **tipus de dades** dels programes i les **sentències de control** més habituals.
+- L'eix vertebrador és la relació entre el **maquinari** i el **programari** a través de l'**arquitectura del repertori d'instruccions** (ISA).
+
+::: {.clau}
+L'objectiu: comprendre com s'organitza i funciona un computador, des dels components físics fins a l'execució dels programes.
+:::
+
+[Arquitectura de referència: **RISC-V** (RV32I, la base entera de 32 bits, i les extensions M, F i Zicsr), des del curs 2025/26. Abans, MIPS.]{.petit}
+
+::: {.notes}
+- Arriben de PRO1 (C++, alt nivell) i d'IC (lògica digital): EC és el que hi ha entre totes dues.
+:::
+
+## Temari i hores
+
+| Tema | Hores totals | Problemes (h) | Setmanes |
+| :--- | :---: | :---: | :---: |
+| T1. Introducció | 4,5 | 1 | 1 |
+| T2. Instruccions i tipus de dades bàsics | 8 | 1,5 | 2–3 |
+| T3. Traducció de programes | 8 | 2,5 | 4–5 |
+| T4. Aritmètica entera i matrius | 5,5 | 2 | 6–7 |
+| T5. Coma flotant | 5 | 1,5 | 7–8 |
+| T6. Rendiment i potència | 3 | 1,5 | 9 |
+| T7. Memòria cau | 7 | 2 | 9–11 |
+| T8. Memòria virtual | 5 | 1,5 | 11–12 |
+| T9. Excepcions i interrupcions | 3 | 0,5 | 12–13 |
+| Resolució d'exàmens anteriors | 3 | 3 | 8 i 13 |
+| **Total** | **52** | **17** | 13 |
+
+: {tbl-colwidths="[52,16,16,16]"}
+
+[Hores de classe de teoria i problemes; les del T1 inclouen aquesta presentació. Són estimacions.]{.petit}
+
+::: {.notes}
+- Setmana 8: un parcial d'un curs anterior i dubtes, abans de l'examen parcial. Setmana 13: preparació de l'examen final.
+:::
+
+## Organització
+
+- **Teoria i problemes**: dues sessions de 2 hores per setmana, durant 13 setmanes. A partir de la segona, cada sessió comença amb problemes de la teoria ja vista.
+- **Laboratori**: 6 sessions (L1–L6), amb el simulador RARS.
+
+. . .
+
+- Horaris i aules: [horaris de la FIB](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/horaris).
+- Grups, professorat i dates de laboratori: [pàgina de l'assignatura](https://docencia.ac.upc.edu/FIB/grau/EC/).
+
+## Qualificació
+
+$$\text{NF} = 0{,}20 \cdot \max\{\text{EP}, \text{EF}\} + 0{,}60 \cdot \text{EF} + 0{,}20 \cdot \text{NL}$$
+
+- **Teoria i problemes** (80 % de la NF): examen parcial (EP), 20 %, i examen final (EF), 60 %.
+- **Laboratori** (NL, 20 % de la NF): $\text{NL} = 0{,}85 \cdot \text{EL} + 0{,}15 \cdot \text{AC}$, amb l'examen de laboratori (EL) i l'avaluació continuada (AC).
+
+::: {.notes}
+- El màxim: el parcial només pot pujar la nota. Si l'EF és millor que l'EP, l'EF compta per totes dues parts.
+:::
+
+## Exàmens
+
+- **Examen parcial** (EP): T1–T5 i L1–L3.
+- **Examen final** (EF): tot el temari i tot el laboratori.
+- Hi ha un **test** amb preguntes de tots els temes. El **T9** només s'avalua al test.
+
+. . .
+
+Dates: [exàmens de la FIB](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/examens).
+
+## Laboratori: avaluació
+
+- **Avaluació continuada** (AC, 15 % de la NL): la mitjana de les 6 sessions.
+    - **Treball previ**: es lliura al [Racó](https://raco.fib.upc.edu/) **abans** de la sessió, per **poder ser avaluat** a la pràctica. No cal que sigui del tot correcte, però sí prou complet.
+    - **Nota de la sessió**: individual, **durant la pràctica**: la validesa de les respostes i les preguntes del professor. Cal avisar el professor amb temps perquè avaluï.
+- **Examen de laboratori** (EL, 85 % de la NL): individual, en un ordinador dels laboratoris docents. Cal tenir 10 MB lliures al disc. Els fitxers es lliuren dins del termini; no hi ha límit de lliuraments, i s'avalua la darrera versió.
+
+## Competència transversal
+
+**Sostenibilitat i compromís social** (G2), amb èmfasi en la relació entre el **rendiment** i el **consum elèctric** dels computadors.
+
+- S'avalua amb un problema específic de l'examen final.
+- La nota d'aquest problema també compta per a la nota de l'EF.
+
+::: {.notes}
+- El contingut és del T6 (rendiment i potència).
+:::
+
+## Material docent
+
+- Per a cada tema, T1–T9: **apunts** (A1–A9), **problemes** (P1–P9) i **solucions** (S1–S9).
+- **Laboratori** (L1–L6): els enunciats i les solucions de cada sessió.
+- Al [Racó](https://raco.fib.upc.edu/): les diapositives, problemes addicionals i els exàmens d'anys anteriors, amb les solucions.
+
+## Els requadres dels apunts
+
+| Requadre | Avaluable | Contingut |
+| :--- | :---: | :--- |
+| RISC-V | Sí | Referències tècniques |
+| Criteri EC | Sí | Criteris de l'assignatura |
+| Essencial | Sí | Contingut indispensable |
+| Exemple | Sí | Exemples il·lustratius |
+| Aprofundiment | **No** | Contingut opcional |
+
+: {tbl-colwidths="[30,20,50]"}
+
+::: {.callout-important title="Criteri EC"}
+Els requadres **Criteri EC** recullen els **criteris i les convencions de l'assignatura**: la notació, el format del codi i els termes. **No seguir una convenció no penalitza l'avaluació**, tret que l'enunciat ho indiqui explícitament.
+:::
+
+## Referències tècniques
+
+Són els criteris tècnics amb què s'avalua.
+
+| Ítem | Referència |
+| :--- | :--- |
+| Llenguatge d'alt nivell | C23 (ISO/IEC 9899:2024) |
+| Compilador C | GCC 16 |
+| Llenguatge d'assemblador | RISC-V de 32 bits: RV32I, M, F i Zicsr |
+| Simulador | RARS 1.6 (32 bits) |
+| Cadena d'eines | `riscv32-unknown-elf-gcc` (RISC-V GNU Compiler Toolchain) |
+| Sistema operatiu | GNU/Linux |
+
+: {tbl-colwidths="[35,65]"}
+
+[En cas de conflicte, RARS preval sobre el compilador.]{.petit}
+
+## Eines: RARS i GCC
+
+- **RARS 1.6**, el simulador: **indispensable** per al laboratori i **recomanat** per a tota l'assignatura.
+    - Cal el fitxer [`rars1_6.jar`](https://github.com/TheThirdOne/rars/releases/download/v1.6/rars1_6.jar) i Java (JRE 8.0 o superior): `java -jar rars1_6.jar`.
+- **GCC**, el compilador de C de referència: **recomanat**.
+
+::: {.clau}
+Davant d'un dubte d'assemblador o de C: un exemple mínim, i experimentar-hi.
+:::
+
+::: {.notes}
+- Treballar amb codi de manera habitual és la manera més efectiva d'aclarir i consolidar els conceptes.
+:::
+
+## On és cada cosa
+
+- [Racó](https://raco.fib.upc.edu/): avisos, convocatòria d'exàmens, material, laboratori (estudis previs i examen) i exàmens d'anys anteriors.
+- [Pàgina de l'assignatura](https://docencia.ac.upc.edu/FIB/grau/EC/): grups, professorat i dates de laboratori.
+- [Guia docent](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/pla-destudis/assignatures/EC): competències, objectius i rol de l'assignatura dins del pla d'estudis.
+- [Horaris](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/horaris) i [exàmens](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/examens) de la FIB.
+
+Bibliografia complementària: [*RISC-V Reader: An Open Architecture Atlas*](https://riscvbook.com/) (David Patterson i Andrew Waterman, 2017); [versió en castellà](http://www.riscvbook.com/spanish/).
+
+## La gestió de la complexitat
+
+Un **computador**, en el nivell més fonamental, només executa **operacions elementals**: aritmètiques, lògiques i de control.
+
+La distància fins a les aplicacions actuals és tan gran que és impossible dissenyar un sistema operatiu (SO) o un programa modern que interactuï directament amb els components físics del processador.
+
+. . .
+
+::: {.clau}
+La solució és l'**abstracció**: una **jerarquia de nivells**, cadascun amb una descripció simplificada del nivell inferior, i **interfícies** precises entre ells.
+:::
+
+::: {.notes}
+- Exemple quotidià: es condueix un cotxe sense saber com funciona el motor. Els pedals i el volant en són la interfície.
+:::
+
+## Nivells d'abstracció: el maquinari
+
+- **Components físics**: transistors, resistències, condensadors, díodes, interconnexions.
+- **Unitats funcionals i lògica digital**: portes lògiques, descodificadors, sumadors, comparadors, busos. És l'objecte d'Introducció als computadors (IC).
+- **Microarquitectura**: la implementació concreta de l'ISA. Com s'organitzen les unitats funcionals (l'ALU, els busos, les memòries cau) i el camí de dades (*datapath*).
+- **Arquitectura del repertori d'instruccions** (*instruction set architecture*, ISA): la **frontera** entre el maquinari i el programari. A EC, **RISC-V**.
+
+[Dos processadors amb la mateixa ISA i microarquitectures diferents es comporten igual per al programador: Intel i AMD, amb x86.]{.petit}
+
+## Nivells d'abstracció: el programari
+
+- **Sistema (baix nivell)**: l'àmbit principal d'**EC**. El programari controla directament els recursos que defineix l'ISA.
+    - **Llenguatge màquina**: les instruccions codificades en binari que la unitat de control interpreta i executa.
+    - **Llenguatge d'assemblador**: la representació simbòlica, amb **mnemònics**. L'**assemblador** la tradueix directament a binari.
+- **Aplicació (alt nivell)**: **C** (el de referència a EC), C++, Rust. El **compilador** tradueix el codi font a assemblador.
+- **Usuari**: les aplicacions i la interfície d'usuari (*user interface*, UI).
+
+::: {.clau}
+Cada nivell fa servir els serveis del nivell inferior i en proporciona al nivell superior.
+:::
+
+::: {.notes}
+- Pregunta per a la classe: en quin nivell treballaven a PRO1? (aplicació) I a IC? (lògica digital).
+:::
+
+## Capes i interfícies
+
+![](../22_figs_originals/A1_abstraccio_capes.svg){fig-align="center" width="72%"}
+
+[Cada capa només veu la interfície de la capa inferior: l'ISA, entre el maquinari i el programari de sistema; l'ABI, entre aquest i les aplicacions; la UI, entre les aplicacions i l'usuari.]{.petit}
+
+::: {.notes}
+- L'API no hi surt: és el contracte del codi font (diapositiva següent).
+:::
+
+## Interfícies: els contractes del sistema
+
+Una interfície només és efectiva si és un **contracte** que cap de les parts no pot violar. En un entorn **allotjat** (*hosted*), amb SO (el cas de PRO1), n'hi ha tres:
+
+- **API** (*application programming interface*): el contracte del **codi font** (ISO C, POSIX). Defineix **com s'ha d'escriure el codi**.
+- **ABI** (*application binary interface*): el contracte del **binari**. Les convencions de crida (els paràmetres en registres), la pila (*stack*) i el format dels executables. Depèn del binomi processador-SO. Defineix **com parlen els binaris**.
+- **ISA**: el contracte del **maquinari**. Defineix **què sap fer el processador**.
+
+## L'ISA com a interfície
+
+L'ISA defineix **què** sap fer el processador, no **com** ho fa:
+
+- les instruccions disponibles i el seu comportament;
+- els registres visibles per al programador;
+- el model de memòria;
+- les excepcions i les interrupcions.
+
+::: {.clau}
+Dues implementacions diferents executen exactament els mateixos programes si implementen la mateixa ISA.
+:::
+
+::: {.notes}
+- Les excepcions i les interrupcions són el T9.
+:::
+
+## Directament sobre el processador
+
+::: {.callout-important title="Criteri EC"}
+A **EC**, es **treballa directament sobre el processador**, tret que s'indiqui el contrari. Per tant, els recursos d'aquest tema com les API o l'SO no estan disponibles per defecte.
+
+El **RARS** és una **excepció important**: simula les **crides al sistema** (*syscalls*), un recurs bàsic de qualsevol SO, que es fan servir en algunes sessions de laboratori.
+:::
+
+::: {.notes}
+- Conseqüència pràctica: a l'assemblador d'EC no hi ha `printf` ni `malloc`. Per escriure a la consola, les crides al sistema de RARS (`ecall`).
+:::
+
+## El cicle de vida del programa
+
+Per entendre la relació entre l'API, l'ABI i l'ISA, cal distingir dues etapes, separades en el temps i, sovint, en l'espai (màquines diferents, o fins i tot arquitectures diferents):
+
+- la **generació**: del codi font al binari executable (la visió del programador);
+- l'**execució**: el processador executa el binari (la visió del processador).
+
+::: {.notes}
+- La generació es fa una vegada; l'execució, cada vegada que es fa servir el programa.
+:::
+
+## El flux de generació (1/2)
+
+Una **cadena d'eines** (*toolchain*) en quatre etapes, més una:
+
+0. **Desenvolupament**: el programador escriu el codi font (`.c`, `.h`) d'acord amb l'**API**.
+1. **Preprocessament** (`cpp`): resol les directives (`#include`, `#define`) i genera el codi expandit (`.i`), encara d'alt nivell.
+2. **Compilació** (`cc1`): tradueix l'alt nivell a **assemblador** (`.s`). Ha d'entendre l'**API** i comença a aplicar l'**ABI**: com s'estructuraran les dades a la memòria.
+
+## El flux de generació (2/2)
+
+3. **Assemblatge** (`as`): converteix el `.s` en **codi objecte** (`.o`), en el llenguatge màquina de l'**ISA** del processador diana (x86, ARM, RISC-V…), amb l'estructura binària que dicta l'**ABI**. Algunes parts encara queden **sense resoldre**.
+4. **Enllaçament** (`ld`, *linking*): combina el codi objecte amb les **biblioteques**, estàtiques (`.a`) i dinàmiques (`.so`), i resol el que quedava pendent. Ha de conèixer l'**ISA** (per resoldre els salts i les adreces) i l'**ABI** (perquè totes les peces parlin el mateix binari). Produeix l'**executable**.
+
+::: {.notes}
+- El que queda sense resoldre a l'assemblatge: les adreces dels símbols d'altres fitxers i de les biblioteques. Es veu al T3.
+:::
+
+## El flux de generació: la figura
+
+![](../22_figs_originals/conservats/A1_flux_compilacio.svg){fig-align="center" width="100%"}
+
+[Les quatre etapes de la cadena d'eines de la *GNU Compiler Collection* (GCC). Una alternativa moderna és Clang (LLVM), amb missatges de diagnòstic més clars.]{.petit}
+
+## El flux d'execució: entorn allotjat (*hosted*)
+
+El model d'un ordinador personal convencional: el binari **no és autònom**.
+
+1. El **sistema operatiu** carrega el binari a la memòria.
+2. El binari s'executa i, quan ha d'interactuar amb l'exterior, fa una **crida al sistema** (`ecall`, *environment call*), seguint les convencions de l'**ABI**.
+3. L'**SO** rep la petició i fa servir l'**ISA** (instruccions privilegiades) per gestionar el maquinari.
+
+## El flux d'execució: entorn autònom (*bare-metal*)
+
+El model dels **sistemes encastats** simples, i el d'**EC**:
+
+1. El binari es carrega directament a la memòria del processador (o al simulador).
+2. El programa té el **control total** i executa les instruccions de l'**ISA** sense intermediaris.
+3. L'**ABI** no serveix per parlar amb un SO, sinó per garantir la compatibilitat amb les biblioteques i per interactuar amb el **simulador** (per exemple, amb `ecall` per imprimir a la consola).
+
+::: {.notes}
+- A EC, l'entorn autònom és simulat: el RARS. És el Criteri EC d'abans.
+:::
+
+## Les interfícies en la generació
+
+Des del punt de vista del programador, les interfícies són **normes de construcció**:
+
+- **API**: el programador escriu `printf()`. El compilador sap què vol dir perquè l'API ho defineix.
+- **ABI**: el compilador posa el primer argument a `a0` perquè l'ABI de RISC-V ho mana.
+- **ISA**: l'assemblador codifica la suma `add a0, a0, a1` com a `0x00B50533` perquè l'ISA ho especifica.
+
+::: {.notes}
+- Com es construeix aquest `0x00B50533`, camp a camp, es veu al T2 (format de les instruccions).
+:::
+
+## Les interfícies en l'execució
+
+Al processador, les interfícies són el **protocol de funcionament real**:
+
+- **L'ABI en execució**: amb `ecall`, el processador cedeix el control a l'entorn d'execució (l'SO o, a EC, el simulador), que llegeix el codi del servei del registre `a7` i l'interpreta segons la convenció de crides al sistema. A RARS, el codi `1` és «imprimir un enter».
+- **L'ISA en execució**: la unitat de control llegeix els bits del binari. Si no corresponen a l'**ISA** del maquinari, el processador no sap què ha de fer: **instrucció il·legal**.
+
+## Si canvia una interfície {.prescindible}
+
+| Si canvia… | El codi s'ha de… | Perquè… |
+| :--- | :--- | :--- |
+| **API** | Modificar i recompilar | Han canviat les interfícies de les funcions d'alguna biblioteca |
+| **ABI** | Recompilar | El binari ha de canviar com gestiona els registres o les crides al sistema |
+| **ISA** | Recompilar | El processador nou no entén els «zeros i uns» de l'antic |
+
+: {tbl-colwidths="[15,25,60]"}
+
+## Amfitrió i *target*
+
+En el desenvolupament de baix nivell, i sobretot en els sistemes encastats, el dispositiu que executa el codi no sol tenir recursos per a les eines de programació. Hi ha dues màquines:
+
+:::: {.columns}
+::: {.column width="50%"}
+**Màquina amfitriona** (*host*)
+
+- L'ordinador del programador: habitualment, **x86-64** o **ARM**.
+- Executa l'editor i el **compilador**, que «fabrica» el binari.
+:::
+::: {.column width="50%"}
+***Target*** (la màquina destí)
+
+- On s'executa el programa. A EC, l'ISA de destí és **RISC-V**.
+- No és una placa, sinó un **simulador** (el RARS) que reprodueix una CPU RISC-V a l'amfitrió.
+:::
+::::
+
+## Per què cal separar-les
+
+- **Binaris incompatibles**: un binari RISC-V és inintel·ligible per a un processador Intel o AMD. Si s'executa directament a l'amfitrió, l'SO avisa que el format de l'executable és invàlid (tret que hi hagi configurat un emulador, com `qemu-user`).
+- **El simulador** és una «bombolla» de l'arquitectura de destí: s'executa a l'amfitrió, però a dins entén l'**ISA** i l'**ABI** de RISC-V.
+- **El codi font en C és l'únic element portable**: el mateix `.c` es pot compilar per a l'amfitrió (per provar-ne la lògica) o per al *target*.
+
+## Compilació i depuració creuades {.prescindible}
+
+- **Compilació creuada** (*cross-compilation*): el compilador s'executa a l'amfitrió (per exemple, x86 amb GNU/Linux), però genera codi per al *target* (RISC-V). Per exemple, la RISC-V GNU Compiler Toolchain. El binari es carrega al *target* per un cable, amb el protocol apropiat.
+- **Depuració creuada** (*cross-debugging*), a l'entorn del *target*:
+    - **amb simulador**: un programa recrea els registres i la memòria de la CPU de destí i en mostra els efectes. És el cas del RARS;
+    - **amb *target* real**: el binari s'envia al xip per una sonda de depuració (*debug probe*), i s'executa amb els temps de resposta i els perifèrics reals.
+
+::: {.notes}
+- L'aprofundiment dels apunts (Raspberry Pi Pico 2 i la sonda de depuració) en mostra un cas real.
+:::
+
+## El llenguatge C: el pont de l'abstracció
+
+A **EC**, el **C** és el llenguatge de referència: prou «alt» per ser llegible, però prou «baix» per reflectir fidelment el que passa a l'**ISA**.
+
+Dennis Ritchie el va crear als laboratoris Bell, als anys setanta, per reescriure **UNIX**, amb una missió: **substituir el llenguatge d'assemblador**.
+
+- **Com a llenguatge d'alt nivell** (API): estructures de control (`if`, `while`) i tipus de dades, per programar sense pensar en un processador concret.
+- **Com a «assemblador portàtil»** (ABI/ISA): els **punters** manipulen adreces de memòria. Una variable correspon gairebé directament a una posició de memòria o a un registre.
+
+## C i el maquinari
+
+A diferència de Java o Python, el C arriba a capes molt pròximes al maquinari:
+
+1. **Gestió de memòria**: amb els punters, el programador decideix on són les dades. En els sistemes autònoms, així s'accedeix als registres de control «mapats» en memòria (*memory-mapped I/O*).
+2. **Alineament i estructures** (`struct`): l'**ABI** determina com s'ordenen els bytes a la memòria, i el C té les eines per respectar-ho.
+3. **Eficiència**: un bon compilador en fa instruccions de l'**ISA** molt eficients.
+
+. . .
+
+Però el comportament final depèn de l'**ABI**: la mida d'un `int` (16, 32 o 64 bits) no la fixa el llenguatge, sinó l'ABI. I el pas de paràmetres, també: cal conèixer-lo quan el C interactua amb codi d'assemblador.
+
+## Traducció: de C al llenguatge màquina
+
+Una cadena de transformacions, cadascuna més a prop del maquinari (el flux de generació). **El compilador de referència a EC és el GCC**: `cpp`, `cc1`, `as` i `ld`.
+
+**El llenguatge d'assemblador és la representació textual de l'ISA**: cada instrucció d'assemblador correspon a una instrucció de llenguatge màquina, llevat de les **pseudoinstruccions**, que l'assemblador expandeix.
+
+::: {.clau}
+Per això a EC importen l'assemblador (la visió de l'ISA) i la compilació (el pas del C a l'assemblador).
+:::
+
+## Exemple: de C a assemblador RISC-V
+
+:::: {.columns}
+::: {.column width="40%"}
+```c
+int suma(int a, int b) {
+    return a + b;
+}
+```
+:::
+::: {.column width="60%"}
+```s
+# L'ABI de RISC-V diu que els arguments van a a0 i a1
+suma:
+        add     a0, a0, a1  # a0 <- a0 + a1
+        ret                 # retorna al cridant
+```
+:::
+::::
+
+. . .
+
+- **ABI**: els paràmetres `a` i `b` arriben als registres d'argument `a0` i `a1`, i el resultat es retorna a `a0`.
+- **ISA**: `add` és una instrucció de RISC-V: fa la suma i en deixa el resultat a `a0`.
+- `ret` és una **pseudoinstrucció**: s'expandeix a `jalr zero, 0(ra)`, un salt a l'adreça de retorn, que és al registre `ra`.
+
+::: {.notes}
+- No cal entendre-ho tot ara: les pseudoinstruccions són del T2, i les subrutines (`ra`, `ret`), del T3.
+:::
+
+## C vs. C++: què es perd {.prescindible}
+
+La majoria arriben a EC havent après **C++** (PRO1). El pas a C és una **simplificació**:
+
+- **Sense classes ni objectes**: el C és **procedimental**. Les dades s'agrupen en `struct`, i les funcions hi operen des de fora.
+- **Sense la STL** (*Standard Template Library*): ni `std::vector` ni `std::map`. Una llista enllaçada es programa amb punters.
+- **Entrada/sortida amb funcions** (`scanf`, `printf`), no amb fluxos (`cin >>`, `cout <<`): cal especificar el **format** de les dades (`%d`).
+- **Memòria explícita**: cada `malloc()` demana el seu `free()`.
+
+## Per què C i no C++ a EC
+
+1. **Correspondència directa amb l'ISA**: el C++ genera molt «codi ocult» (polimorfisme, constructors i destructors). En C, gairebé cada línia té una traducció directa i previsible a instruccions de l'ISA.
+2. **L'ABI de C és l'estàndard universal**. La del C++ és molt més complexa (sobretot pels noms de les funcions).
+3. **Determinisme**: en els sistemes encastats o autònoms cal saber quant triga una operació i quanta memòria ocupa. El C no té «sorpreses» en temps d'execució.
+4. **Accés al maquinari**: una adreça de memòria es tracta com una variable. Així es parla amb els perifèrics del simulador.
+
+## Exemple: l'abstracció vs. la transparència
+
+:::: {.columns}
+::: {.column width="50%"}
+```cpp
+int n = 42;
+std::cout << n;
+```
+
+`cout` «endevina» que `n` és un enter (sobrecàrrega d'operadors) i decideix com convertir-ne els bits en caràcters ASCII. El pas de paràmetres i els tipus als registres queden ocults.
+:::
+::: {.column width="50%"}
+```c
+int n = 42;
+printf("%d", n);
+```
+
+`"%d"` diu exactament com s'han d'interpretar els bits (o `%x`, en hexadecimal). Es tradueix gairebé directament a l'ABI: el punter a la cadena de format va a `a0`, i el valor de `n`, a `a1`.
+:::
+::::
+
+::: {.clau}
+No hi ha màgia, hi ha registres.
+:::
+
+## Llenguatges interpretats
+
+- El C es **compila**: tot el codi font es tradueix abans d'executar-lo.
+- Python s'**interpreta**: un programa, l'**intèrpret**, llegeix el codi font (o una forma intermèdia, com el codi de bytes, *bytecode*) i l'executa sentència a sentència, sense generar cap binari per a l'ISA.
+
+::: {.clau}
+Els llenguatges interpretats no són apropiats per a EC: amaguen els detalls d'arquitectura, que són precisament el que interessa.
+:::
+
+::: {.notes}
+- Enllaç amb el problema de l'inici de la sessió 2: un intèrpret de Python, un compilador escrit en Python i un traductor de binaris.
+:::
 
 # Sessió 2
 

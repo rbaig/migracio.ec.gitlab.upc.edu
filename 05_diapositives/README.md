@@ -11,7 +11,28 @@ Les diapositives de teoria i problemes de la primavera del 2026-2027, en Quarto 
 | Problemes i solucions (`02_problemes/`, `03_solucions/`) | `main` a **`530d904`**, amb P2 i S2 en l'ordre de les classes (M4) i les solucions de M5. Les diapositives citen cada problema per l'identificador (`exr-…`), no pel número |
 | Figures | Les del llibre. Les de `27011d2` que el llibre ja no fa servir són a `22_figs_originals/conservats/` |
 
-Quan la branca incorpori un `main` més nou (`git merge main`), aquesta taula s'actualitza en el mateix commit.
+Quan la branca incorpori un `main` més nou (`git merge main`), aquesta taula s'actualitza en el mateix commit. La fusió de `1f9608c` no canvia cap material (només `13_contrib.qmd`, el registre de decisions i el `TODO.md`): la base continua essent `530d904`.
+
+### Sessió 1 (T1): què s'ha agafat de `main`
+
+Comparats els apartats de la sessió 1 (capes i interfícies; cicle de vida del programa). Cap error de `27011d2` esmenat després (comprovat també `add a0, a0, a1` = `0x00B50533` i `ret` = `jalr zero, 0(ra)`).
+
+| Incorporat | On (diapositiva) |
+| :--- | :--- |
+| La figura `A1_abstraccio_capes.svg`, tal com és (decisió de l'usuari, 2026-12-06: «L'original està molt pensada i validada») | Capes i interfícies |
+| «Les excepcions i les interrupcions» entre el que defineix l'ISA, i «què, no com» | L'ISA com a interfície |
+| «Cada nivell fa servir els serveis del nivell inferior i en proporciona al superior» | Nivells d'abstracció: el programari |
+| El codi objecte encara té parts sense resoldre, que resol l'enllaçament | El flux de generació (2/2) |
+| L'objectiu de l'assignatura (`#sec-introduccio-t1`) | Estructura de Computadors (EC) |
+
+| No incorporat | Per què |
+| :--- | :--- |
+| L'apartat RISC-V al T1 | Reordenació (D-128): a `27011d2` és a l'A2 (sessió 3) |
+| *bare-metal* en lloc d'«entorn autònom» | Contra `24_specs/termes.toml` |
+| La retallada del preprocessament i de l'explicació de `#tip-traduccio-c-asm` | Retallada (D-128) |
+| «Un executable format exclusivament per instruccions» | Inexacte: també porta dades |
+
+El peu de la figura a `main` parla d'un automòbil, i la figura mostra les capes i les interfícies (UI, ABI i ISA): és per a l'equip de T1–T3.
 
 ### Sessió 2 (T1): què s'ha agafat de `main`
 
@@ -44,9 +65,11 @@ quarto preview D1.qmd    # obre el navegador i refresca en desar
 quarto render            # tots els .qmd: un .html autocontingut al costat de cada un
 ```
 
+**Versió PDF**: `./pdf.sh` (o `./pdf.sh D1.html`), després del render, fa un `.pdf` al costat de cada `.html` amb Chrome o Chromium sense interfície i el mode d'impressió de revealjs (`?print-pdf`): una pàgina per diapositiva, les aparicions progressives ja fetes, el tema clar i sense notes. Cal connexió (MathJax). Els `.pdf` no es versionen. El botó de baixada (a dalt a la dreta, com a la web del llibre) enllaça el `.pdf` del mateix nom, al mateix directori.
+
 Cada `.html` porta a dins les figures i l'estil, i es pot passar com un sol fitxer. Les fórmules (MathJax) es carreguen de la xarxa en obrir-lo. Els `.html` no es versionen; l'única excepció és `tema.html`, que no és una sortida sinó el botó del tema.
 
-**Tema clar i fosc.** Sense cap tria, les diapositives fan servir el tema que demana el navegador (`prefers-color-scheme`). El botó ◐ (a dalt a la dreta) o la tecla **T** el canvien, i el navegador ho recorda. Els colors són a `estil.scss` («Tema clar i fosc»): la paleta fosca és la de les figures del llibre (`24_specs/svg.md §13`), i el codi fa servir `a11y-dark`, com el llibre en fosc. Les figures, en fosc, s'inverteixen conservant el to (un filtre CSS), en lloc de fer-ne una variant per `gen_dark.py`, perquè aquest projecte no té pre-render.
+**Tema clar i fosc.** Sense cap tria, les diapositives fan servir el tema que demana el navegador (`prefers-color-scheme`). L'interruptor (a dalt a la dreta, el mateix de la web del llibre) o la tecla **T** el canvien, i el navegador ho recorda. Els colors són a `estil.scss` («Tema clar i fosc»): la paleta fosca és la de les figures del llibre (`24_specs/svg.md §13`), i el codi fa servir `a11y-dark`, com el llibre en fosc. Les figures, en fosc, s'inverteixen conservant el to (un filtre CSS), en lloc de fer-ne una variant per `gen_dark.py`, perquè aquest projecte no té pre-render.
 
 Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el render del llibre no el llegeix. Quarto no veu cap fitxer d'entrada si la ruta passa per un directori ocult: des d'un *worktree* de `.claude/worktrees/`, cal renderitzar-ne una còpia de fora.
 
@@ -56,6 +79,7 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 - **Res abans del primer `#` o `##`**, ni un comentari HTML: revealjs en faria una diapositiva en blanc. Els comentaris generals del fitxer van a la capçalera YAML, amb `#`.
 - **Blocs `:::`**: només els callouts, les columnes (`.columns` amb `.column` a dins), les notes de l'orador i les classes de sota. Cap bloc més imbricat.
 - **Notes de l'orador**: `::: {.notes}` al final de la diapositiva, en una llista d'una a quatre línies, i només on aporten alguna cosa: el que cal dir i no és escrit (el perquè, l'enllaç amb el que ve), l'error típic o la pregunta per a la classe i, als problemes, on s'encallen. A la diapositiva de títol de cada sessió, el pla de temps (pla de sessions) i les prescindibles. No és un guió per llegir. La tecla **S** obre la vista de l'orador. Qualsevol que tingui l'`.html` les pot veure: no hi va res que l'estudiantat no pugui llegir.
+- **Dades del grup**: només URL genèriques: [horaris](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/horaris), [professorat](https://docencia.ac.upc.edu/FIB/grau/EC/) i [exàmens](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/examens). Cap nom, horari, aula ni data (regla de l'usuari, 2026-12-06).
 - **Callouts**: els tipus i els colors del llibre, sense etiqueta i amb el títol escrit: `callout-note` «RISC-V», `callout-important` «Criteri EC», `callout-caution` «Essencial», `callout-tip` «Exemple». L'aprofundiment (`callout-warning`) no es fa a classe.
 - **Codi**: ` ```c ` i ` ```s ` (amb el ressaltat de RISC-V i RARS del llibre, `24_specs/riscv.xml`); les operacions bit a bit, en un bloc sense llengua.
 - **Aparicions progressives**: `. . .` en una línia sola. No compten com a diapositiva.
@@ -74,4 +98,4 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 | Fitxer | Sessions fetes | Pendent |
 | :--- | :--- | :--- |
 | `prototip.qmd` | — | Revisió de l'usuari: el format de cada tipus de diapositiva |
-| `D1.qmd` | Sessió 2 | Sessió 1 |
+| `D1.qmd` | Sessions 1 i 2 | — |

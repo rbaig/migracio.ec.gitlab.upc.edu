@@ -1,31 +1,60 @@
-<!-- Botó del tema clar/fosc de les diapositives (estil.scss, «Tema clar i fosc»).
-     Sense tria, el tema és el que demana el navegador (prefers-color-scheme).
-     El botó, o la tecla T, el canvia i el recorda en aquest navegador (localStorage). -->
-<button id="ec-tema" type="button" title="Tema clar/fosc (T)" aria-label="Canvia el tema: clar o fosc">◐</button>
+<!-- Eines de les diapositives, a dalt a la dreta, com a la web del llibre (estil.scss, «Eines»):
+     - Descarrega PDF: l'enllaç al .pdf del mateix nom, al costat de l'.html (README.md, «Versió PDF»).
+     - Commuta el mode fosc: sense tria, el tema és el que demana el navegador (prefers-color-scheme);
+       el botó, o la tecla T, el canvia i el recorda en aquest navegador (localStorage).
+     Les icones són les de la web (Bootstrap Icons: filetype-pdf, toggle-off i toggle-on), en SVG.
+     En imprimir (?print-pdf, pdf.sh) les eines no surten i el tema és el clar. -->
+<div id="ec-eines">
+  <a id="ec-pdf" href="#" title="Descarrega PDF" aria-label="Descarrega PDF"><svg viewBox="0 0 300 300" aria-hidden="true"><path transform="matrix(1 0 0 -1 0 300)" d="M263 216V38Q263 22 252.0 11.0Q241 0 225 0H206V19H225Q233 19 238.5 24.5Q244 30 244 38V216H206Q195 216 186.5 224.0Q178 232 178 244V281H75Q67 281 61.5 275.5Q56 270 56 263V94H38V263Q38 278 48.5 289.0Q59 300 75 300H178ZM30 78H0V3H15V28H30Q38 28 43.5 31.5Q49 35 52.0 40.5Q55 46 55.0 53.0Q55 60 52.0 65.5Q49 71 43.5 74.5Q38 78 30 78ZM40 53Q40 49 38.5 46.0Q37 43 34.0 41.5Q31 40 27 40H15V66H27Q33 66 36.5 62.5Q40 59 40 53ZM63 78V3H90Q102 3 109.5 7.5Q117 12 120.5 20.5Q124 29 124.0 40.5Q124 52 120.5 60.5Q117 69 109.5 73.5Q102 78 90 78ZM78 66H88Q95 66 100.0 63.0Q105 60 107.0 54.5Q109 49 109 40Q109 35 107.5 30.0Q106 25 103.5 21.5Q101 18 97.0 16.5Q93 15 88 15H78ZM148 33V3H133V78H181V66H148V45H178V33Z"/></svg></a>
+  <button id="ec-tema" type="button" title="Commuta el mode fosc (T)" aria-label="Commuta el mode fosc"><svg viewBox="0 0 300 300" aria-hidden="true"><path class="ec-tema-off" transform="matrix(1 0 0 -1 0 300)" d="M206 225Q227 225 244.0 215.0Q261 205 271.0 187.5Q281 170 281.0 150.0Q281 130 271.0 112.5Q261 95 244.0 85.0Q227 75 206 75H150Q168 88 178.0 108.0Q188 128 188.0 150.0Q188 172 178.0 192.0Q168 212 150 225ZM94 75Q73 75 56.0 85.0Q39 95 29.0 112.5Q19 130 19.0 150.0Q19 170 29.0 187.5Q39 205 56.0 215.0Q73 225 93.5 225.0Q114 225 131.5 215.0Q149 205 159.0 187.5Q169 170 169.0 150.0Q169 130 159.0 112.5Q149 95 131.5 85.0Q114 75 94 75ZM0 150Q0 125 12.5 103.0Q25 81 46.5 68.5Q68 56 94 56H206Q232 56 253.5 68.5Q275 81 287.5 103.0Q300 125 300.0 150.0Q300 175 287.5 197.0Q275 219 253.5 231.5Q232 244 206 244H94Q68 244 46.5 231.5Q25 219 12.5 197.0Q0 175 0 150Z"/><path class="ec-tema-on" transform="matrix(1 0 0 -1 0 300)" d="M94 244Q68 244 46.5 231.5Q25 219 12.5 197.0Q0 175 0.0 150.0Q0 125 12.5 103.0Q25 81 46.5 68.5Q68 56 94 56H206Q232 56 253.5 68.5Q275 81 287.5 103.0Q300 125 300.0 150.0Q300 175 287.5 197.0Q275 219 253.5 231.5Q232 244 206 244ZM206 75Q186 75 168.5 85.0Q151 95 141.0 112.5Q131 130 131.0 150.0Q131 170 141.0 187.5Q151 205 168.5 215.0Q186 225 206.5 225.0Q227 225 244.0 215.0Q261 205 271.0 187.5Q281 170 281.0 150.0Q281 130 271.0 112.5Q261 95 244.0 85.0Q227 75 206 75Z"/></svg></button>
+</div>
 <script>
 (function () {
   var arrel = document.documentElement;
   var clau = 'ec-diapositives-tema';
-  try {
-    var desat = localStorage.getItem(clau);
-    if (desat === 'clar' || desat === 'fosc') arrel.setAttribute('data-tema', desat);
-  } catch (e) { /* sense localStorage: el tema del navegador */ }
+  var fosc = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  // Impressió (?print-pdf): sempre el tema clar, sense eines i sense desar res.
+  var imprimeix = /print-pdf/i.test(window.location.search);
+  if (imprimeix) {
+    arrel.setAttribute('data-imprimeix', '');
+    arrel.setAttribute('data-tema', 'clar');
+  } else {
+    try {
+      var desat = localStorage.getItem(clau);
+      if (desat === 'clar' || desat === 'fosc') arrel.setAttribute('data-tema', desat);
+    } catch (e) { /* sense localStorage: el tema del navegador */ }
+  }
 
   function actual() {
     var t = arrel.getAttribute('data-tema');
     if (t) return t;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'fosc' : 'clar';
+    return fosc && fosc.matches ? 'fosc' : 'clar';
+  }
+  // L'interruptor, com a la web: apagat (toggle-off) en clar, encès (toggle-on) en fosc.
+  var boto = document.getElementById('ec-tema');
+  function pinta() {
+    var esFosc = actual() === 'fosc';
+    arrel.setAttribute('data-tema-actiu', esFosc ? 'fosc' : 'clar');
+    boto.setAttribute('aria-pressed', esFosc ? 'true' : 'false');
   }
   function canvia() {
     var nou = actual() === 'fosc' ? 'clar' : 'fosc';
     arrel.setAttribute('data-tema', nou);
     try { localStorage.setItem(clau, nou); } catch (e) { /* no es recorda */ }
+    pinta();
   }
-  document.getElementById('ec-tema').addEventListener('click', canvia);
+  boto.addEventListener('click', canvia);
+  if (fosc && fosc.addEventListener) fosc.addEventListener('change', pinta);
+  pinta();
+
+  // El PDF és el fitxer del mateix nom que l'.html, al mateix directori (pdf.sh).
+  var nom = window.location.pathname.split('/').pop() || '';
+  document.getElementById('ec-pdf').setAttribute('href', nom.replace(/\.html?$/i, '') + '.pdf');
 
   function tecla() {
     if (window.Reveal && Reveal.addKeyBinding) {
-      Reveal.addKeyBinding({ keyCode: 84, key: 'T', description: 'Tema clar/fosc' }, canvia);
+      Reveal.addKeyBinding({ keyCode: 84, key: 'T', description: 'Commuta el mode fosc' }, canvia);
     }
   }
   if (document.readyState === 'complete') tecla(); else window.addEventListener('load', tecla);
