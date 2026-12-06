@@ -54,7 +54,8 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 
 - **Un `.qmd` per tema, amb el prefix D** (`D1.qmd`, `D2.qmd`…, decisió de l'usuari, 2026-12-06), amb un `#` per sessió («Sessió 2»). Cada `##` és una diapositiva, en Markdown pla. `prototip.qmd` té un exemple de cada tipus, amb un comentari que explica com s'escriu.
 - **Res abans del primer `#` o `##`**, ni un comentari HTML: revealjs en faria una diapositiva en blanc. Els comentaris generals del fitxer van a la capçalera YAML, amb `#`.
-- **Blocs `:::`**: només els callouts, les columnes (`.columns` amb `.column` a dins) i les classes de sota. Cap bloc més imbricat.
+- **Blocs `:::`**: només els callouts, les columnes (`.columns` amb `.column` a dins), les notes de l'orador i les classes de sota. Cap bloc més imbricat.
+- **Notes de l'orador**: `::: {.notes}` al final de la diapositiva, en una llista d'una a quatre línies, i només on aporten alguna cosa: el que cal dir i no és escrit (el perquè, l'enllaç amb el que ve), l'error típic o la pregunta per a la classe i, als problemes, on s'encallen. A la diapositiva de títol de cada sessió, el pla de temps (pla de sessions) i les prescindibles. No és un guió per llegir. La tecla **S** obre la vista de l'orador. Qualsevol que tingui l'`.html` les pot veure: no hi va res que l'estudiantat no pugui llegir.
 - **Callouts**: els tipus i els colors del llibre, sense etiqueta i amb el títol escrit: `callout-note` «RISC-V», `callout-important` «Criteri EC», `callout-caution` «Essencial», `callout-tip` «Exemple». L'aprofundiment (`callout-warning`) no es fa a classe.
 - **Codi**: ` ```c ` i ` ```s ` (amb el ressaltat de RISC-V i RARS del llibre, `24_specs/riscv.xml`); les operacions bit a bit, en un bloc sense llengua.
 - **Aparicions progressives**: `. . .` en una línia sola. No compten com a diapositiva.

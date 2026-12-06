@@ -9,6 +9,11 @@ footer: "EC · Tema 1: Introducció"
 
 # Sessió 2
 
+::: {.notes}
+- Pla de sessions (110 min): els problemes 1.2 (inici) i 1.7 (final), 23 min entre tots dos; teoria, 30 diapositives a 3 min (una més que el pla, pel cas límit).
+- Prescindibles si no hi ha temps: extensió de zeros, Ca1, suma de dos negatius.
+:::
+
 ## Problema: executar C en x86-64 {.problema}
 
 [`exr-t1-jerarquia-c`]{.petit}
@@ -22,6 +27,11 @@ Es vol executar un programa escrit en **C** en un ordinador **x86-64**, però no
 a) Quins passos cal fer per executar el programa en C a l'ordinador x86-64, usant només aquests elements?
 
 b) Quins passos caldria fer per tornar a executar el mateix programa?
+
+::: {.notes}
+- Deixar 2-3 minuts perquè ho pensin per parelles abans de passar a la solució.
+- La clau és adonar-se que tot s'ha d'acabar executant en x86-64: cal saber en quina màquina s'executa cada eina.
+:::
 
 ## Solució, a): tres passos a la màquina x86-64 {.problema}
 
@@ -48,6 +58,10 @@ Tot s'executa a la màquina **x86-64**: el traductor (3) ja és un binari x86-64
 Traduir (compilar) es fa una vegada; el binari s'executa tantes vegades com calgui.
 :::
 
+::: {.notes}
+- Enllaç amb la sessió 1: compilar és generació (una vegada); executar és execució (cada vegada).
+:::
+
 ## Arquitectura física: el model de von Neumann
 
 La pràctica totalitat dels computadors actuals segueixen el model de programa emmagatzemat que va proposar **John von Neumann** el 1945.
@@ -63,6 +77,11 @@ Abans de von Neumann, per «reprogramar» una màquina calia canviar cables i in
 L'aportació conceptual del model és el **programa emmagatzemat**.
 :::
 
+::: {.notes}
+- Insistir en el programa emmagatzemat: les instruccions són dades a la memòria. Tot el curs (T2-T3) en depèn.
+- Harvard: només com a contrast.
+:::
+
 ## Els components del model
 
 1. **Unitat central de processament** (*central processing unit*, CPU):
@@ -73,11 +92,19 @@ L'aportació conceptual del model és el **programa emmagatzemat**.
 3. **Sistema d'entrada/sortida** (E/S): la comunicació amb el món exterior (teclat, pantalla, disc).
 4. **Busos**: connecten tots els components.
 
+::: {.notes}
+- El PC és un registre més, però especial: diu quina és la instrucció següent. Sortirà a cada tema.
+:::
+
 ## Arquitectura de von Neumann
 
 ![](../22_figs_originals/conservats/A1_von_neumann.svg){fig-align="center" width="78%"}
 
 [Sovint se'n representa una versió simplificada, amb un únic bus bidireccional que connecta la CPU, la memòria i el sistema d'E/S.]{.petit}
+
+::: {.notes}
+- Recórrer la figura: tres busos (adreces, dades, control). L'adreça va de la CPU a la memòria; les dades, en tots dos sentits.
+:::
 
 ## El cicle d'instrucció
 
@@ -89,6 +116,11 @@ La unitat de control repeteix indefinidament quatre passos:
 4. **Escriptura del resultat** (***write-back***): es modifiquen els registres o la memòria amb el resultat, si cal.
 
 Tot programa, per complex que sigui, s'executa com una successió d'aquests passos.
+
+::: {.notes}
+- El pas 4 (*write-back*) és el que es fa amb el resultat: escriure'l en un registre o a la memòria.
+- Pregunta per a la classe: en quin pas canvia el PC? (a la captura, per apuntar a la següent; un salt el torna a canviar a l'execució).
+:::
 
 ## Naturals: interpretació (bits → natural)
 
@@ -102,6 +134,10 @@ $$x_u = \sum_{i=0}^{n-1} X_i \cdot 2^i$$
 $X = 0001\,1001_2$ (8 bits):
 
 $$x_u = 1{\cdot}2^4 + 1{\cdot}2^3 + 1{\cdot}2^0 = 16 + 8 + 1 = 25$$
+:::
+
+::: {.notes}
+- Notació: x_u és el valor (u, de *unsigned*); X, la cadena de bits. Es manté tot el curs.
 :::
 
 ## Naturals: representació (natural → bits)
@@ -126,6 +162,10 @@ $$X = 0001\,1001_2$$
 Un cop el quocient és zero, les divisions restants només afegeixen zeros a l'esquerra ($X_5 = X_6 = X_7 = 0$).
 :::
 ::::
+
+::: {.notes}
+- Error típic: llegir els residus de dalt a baix. El primer residu és X_0, el bit de menys pes.
+:::
 
 ## Naturals: rang de representació
 
@@ -157,6 +197,10 @@ El binari és llarg i propens a errors de transcripció. La **notació hexadecim
 $X = 0001\,1001_2$: $0001_2 = 1$ i $1001_2 = 9$, per tant $X = \texttt{0x19}$.
 :::
 
+::: {.notes}
+- Fer-los practicar amb un parell de valors a mà: 0xA5, 0x3F. En RISC-V les adreces i les constants surten en hexadecimal.
+:::
+
 ## L'hexadecimal no interpreta
 
 ::: {.callout-caution title="Essencial"}
@@ -164,6 +208,10 @@ La notació hexadecimal és només una manera d'**escriure** un patró de bits d
 :::
 
 Un mateix patró, com `0x19`, pot representar un natural, un enter en complement a 2 o qualsevol altra codificació, segons el context.
+
+::: {.notes}
+- És la idea de la sessió: el mateix patró de bits, interpretacions diferents. El problema final ho torna a mostrar.
+:::
 
 ## Enters en complement a 2 (Ca2)
 
@@ -174,6 +222,10 @@ El **Ca2** és la codificació estàndard dels enters als processadors moderns, 
 $$x_s \in [-2^{n-1},\ 2^{n-1} - 1]$$
 
 Amb 8 bits: $x_s \in [-128, +127]$. A diferència del signe i magnitud i del Ca1, el **zero té una única representació**.
+
+::: {.notes}
+- Rang asimètric: hi ha un negatiu més que positius. D'aquí surt el cas límit de més endavant.
+:::
 
 ## Ca2: interpretació (bits → enter)
 
@@ -191,6 +243,11 @@ $X = 1100\,1101_2$ (8 bits): $x_s = -128 + 64 + 8 + 4 + 1 = -51$
 $1100\,1101_2 = 205$ com a natural, i $205 - 256 = -51$.
 :::
 
+::: {.notes}
+- El bit de més pes pesa -2^(n-1): és l'única diferència amb els naturals.
+- La drecera és la manera ràpida de fer-ho a l'examen.
+:::
+
 ## Ca2: representació (enter → bits)
 
 - Enters **positius**: igual que els naturals.
@@ -205,6 +262,10 @@ $x_s = -51$ amb 8 bits: $+51 = 0011\,0011_2$; complement: $1100\,1100_2$; $+1$: 
 Recíprocament a la drecera: un enter negatiu es representa com el natural de $n$ bits $x_u = x_s + 2^n$.
 
 [$-51 + 256 = 205 = 1100\,1101_2$]{.petit}
+
+::: {.notes}
+- Error típic: complementar sense sumar 1 (això és Ca1).
+:::
 
 ## Extensió de signe
 
@@ -222,6 +283,10 @@ Per representar un enter en Ca2 de $n$ bits amb $m > n$ bits, es **replica el bi
 Si el bit de signe és 0, l'extensió de signe afegeix zeros, com l'extensió de zeros.
 :::
 
+::: {.notes}
+- Ho farà el maquinari en carregar un byte o una mitja paraula amb signe (`lb`, `lh`, T2). Ara només la idea.
+:::
+
 ## Enters en excés
 
 L'excés assigna $000\ldots0_2$ al valor més negatiu i $111\ldots1_2$ al més positiu: l'ordre de les representacions coincideix amb l'ordre numèric. Així, els enters **es comparen amb el mateix circuit que els naturals**.
@@ -231,6 +296,10 @@ Donada una constant $K$ (l'**excés**):
 $$x_s = x_u - K \qquad\qquad x_u = x_s + K$$
 
 L'elecció habitual és $K = 2^{n-1} - 1$, amb el rang $x_s \in [-(2^{n-1}-1),\ 2^{n-1}]$; amb 8 bits, $[-127, +128]$.
+
+::: {.notes}
+- Avançar per què serveix: l'exponent de la coma flotant (T5), on interessa comparar com si fossin naturals.
+:::
 
 ## Excés: exemple
 
@@ -255,6 +324,10 @@ $$x_s = (-1)^{X_{n-1}} \cdot \sum_{i=0}^{n-2} X_i \cdot 2^i \qquad\quad x_s \in 
 ```
 
 **Inconvenients**: doble representació del zero, i un circuit de suma diferent del dels naturals. No s'usa per als enters als processadors moderns; sí, en canvi, a la coma flotant.
+
+::: {.notes}
+- Sortirà a la coma flotant: el signe de la mantissa és signe i magnitud.
+:::
 
 ## Enters en complement a 1 (Ca1) {.prescindible}
 
@@ -286,6 +359,10 @@ Ròssec:   0 1 1 1 1 0 0 0
         -----------------
           0 1 0 0 1 0 1 1   (+75)
 ```
+
+::: {.notes}
+- El mateix sumador serveix per a naturals i enters: és l'argument per al Ca2.
+:::
 
 ## Suma de dos enters negatius {.prescindible}
 
@@ -322,6 +399,11 @@ Hi ha desbordament **si i només si els dos operands tenen el mateix signe i el 
 
 [El ròssec entra al bit de signe però no en surt: és la condició que detecta el maquinari.]{.petit}
 
+::: {.notes}
+- Error típic: confondre el ròssec de sortida amb el desbordament. En Ca2, el ròssec s'ignora; el desbordament es mira pels signes.
+- Pregunta per a la classe: pot desbordar la suma d'un positiu i un negatiu? (No.)
+:::
+
 ## Inversió de signe
 
 L'**oposat** d'un enter en Ca2: es complementen tots els bits i se suma 1. La regla és la seva pròpia inversa.
@@ -349,6 +431,10 @@ Resultat:   1101 0011   (-45)
 :::
 ::::
 
+::: {.notes}
+- La regla aplicada dues vegades torna l'original. El cas que falla és el de la diapositiva següent.
+:::
+
 ## Inversió de signe: el cas límit $-2^{n-1}$
 
 El valor mínim del Ca2, $-2^{n-1}$ ($1000\ldots0_2$), **no té oposat representable** amb $n$ bits.
@@ -366,6 +452,10 @@ Resultat:   1000 0000   (-128)  ← desbordament: el resultat és el mateix
 :::
 
 $+128$ necessitaria $n + 1$ bits per representar-se en Ca2. És l'única excepció de la regla.
+
+::: {.notes}
+- Connectar amb el rang asimètric. Torna a sortir a la divisió: -2^(n-1) / (-1) és l'única que desborda.
+:::
 
 ## Resta en Ca2
 
@@ -395,6 +485,10 @@ $20 - 45 = 20 + (-45)$
 ```
 :::
 ::::
+
+::: {.notes}
+- Un sol circuit per a la suma i la resta: el maquinari nega el subtrahend i suma.
+:::
 
 ## Desbordament en la resta
 
@@ -426,6 +520,10 @@ Préstec:  1 1 0 1 1 1 1 0
 
 En la resta directa, hi ha desbordament si i només si el minuend i el subtrahend tenen **signes contraris** i el resultat té el signe **contrari al del minuend**.
 
+::: {.notes}
+- La regla de la resta directa és la mateixa que la de la suma, aplicada a a + (-b).
+:::
+
 ## Multiplicació en Ca2
 
 Per al producte complet de $2n$ bits **no** es pot aplicar directament l'algorisme dels naturals: la codificació del signe interfereix amb els bits de més pes del producte.
@@ -436,6 +534,10 @@ Per al producte complet de $2n$ bits **no** es pot aplicar directament l'algoris
 4. Aplicar el **signe** al resultat i codificar-lo en Ca2.
 
 Amb $n$ bits, el rang del producte s'esgota ràpidament: calen $2n$ bits per garantir que no hi hagi desbordament.
+
+::: {.notes}
+- Aquí només l'algorisme a mà; les instruccions i el maquinari són al T4.
+:::
 
 ## Multiplicació en Ca2: exemple
 
@@ -460,6 +562,10 @@ El mateix esquema de signe i magnituds. El resultat té **quocient** i **residu*
 5. El **residu** pren el signe del **dividend**.
 
 L'única divisió que desborda és $-2^{n-1} \div (-1)$: $+2^{n-1}$ no és representable.
+
+::: {.notes}
+- Truncament cap a zero: el quocient s'arrodoneix cap al zero, i el residu té el signe del dividend.
+:::
 
 ## Divisió en Ca2: exemples
 
@@ -489,6 +595,10 @@ Convertiu els enters decimals següents als formats de representació binària p
 | $125$ | | | | |
 | $0$ | | | | |
 | $-1$ | | | | |
+
+::: {.notes}
+- Que en facin una fila (-78) abans de veure la solució; la resta es pot deixar per a casa.
+:::
 
 ## Solució: el procediment {.problema}
 
@@ -526,6 +636,10 @@ $125 = 0111\,1101_2$: en Ca2, Ca1 i signe i magnitud és el mateix, `0x7D`. En e
 - Signe i magnitud: $1000\,0001_2$, `0x81`
 - Excés: $-1 + 127 = 126 = 0111\,1110_2$, `0x7E`
 
+::: {.notes}
+- Fer notar que el -0 existeix en Ca1 i en signe i magnitud, però no en Ca2.
+:::
+
 ## Solució: resum {.problema}
 
 | Decimal | Ca1 | Ca2 | Signe i magnitud | Excés a 127 |
@@ -537,4 +651,8 @@ $125 = 0111\,1101_2$: en Ca2, Ca1 i signe i magnitud és el mateix, `0x7D`. En e
 
 ::: {.clau}
 El mateix enter té un patró de bits diferent a cada codificació: l'hexadecimal només l'escriu.
+:::
+
+::: {.notes}
+- Tancar amb la idea de la sessió: la codificació decideix el patró de bits; l'hexadecimal només l'escriu.
 :::
