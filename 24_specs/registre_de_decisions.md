@@ -60,6 +60,12 @@ Decisió de l'usuari (2026-12-05). Entre el 4 i el 30-11-2026, l'equip de revisi
 
 Decisió de l'usuari (2026-12-06): les diapositives d'un tema van en un sol `.qmd`, amb el prefix D (`D1.qmd`…), com els altres materials, que es nomenen per tipus i tema (`Ax`, `Px`, `Sx`, `Ly`). El primer, `T1.qmd`, es va reanomenar (`928e590`, a `contingut/diapositives`): el prefix T era el del tema mateix, no el del tipus de material.
 
+### D-130
+
+**Diapositives: de les dades del grup, només URL genèriques** · `13_contrib.qmd §Diapositives` · 2026-12-06
+
+Decisió de l'usuari (2026-12-06), en fer la presentació de l'assignatura (sessió 1 de `D1.qmd`): les diapositives no porten cap nom de professor, horari, aula ni data, sinó les URL genèriques on hi són: els [horaris](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/horaris) i els [exàmens](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/examens) de la FIB, i el professorat a la [pàgina de l'assignatura](https://docencia.ac.upc.edu/FIB/grau/EC/). Les diapositives són comunes a tots els grups i a tots els cursos; les dades de cada grup canvien i ja són en aquestes pàgines.
+
 ## Decisions per tema
 
 ### D-4
