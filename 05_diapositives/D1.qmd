@@ -4,7 +4,7 @@ subtitle: "Estructura de Computadors"
 footer: "EC · Tema 1: Introducció"
 # Base: A1 de 27011d2, amb les millores de main (README.md, «Base dels materials»).
 # Sessió 1 (presentació de l'assignatura; capes i interfícies; cicle de vida del programa): pendent.
-# Sessió 2: problema 1.2 a l'inici; von Neumann, naturals, enters i aritmètica en Ca2; problema 1.7 al final.
+# Sessió 2: problema 1.2 a l'inici (exr-t1-jerarquia-c); von Neumann, naturals, enters i aritmètica en Ca2; problema 1.7 al final (exr-t1-enters-conversio8).
 ---
 
 # Sessió 2
@@ -79,13 +79,16 @@ L'aportació conceptual del model és el **programa emmagatzemat**.
 
 [Sovint se'n representa una versió simplificada, amb un únic bus bidireccional que connecta la CPU, la memòria i el sistema d'E/S.]{.petit}
 
-## El cicle d'instrucció (*fetch-decode-execute*)
+## El cicle d'instrucció
 
-La unitat de control repeteix indefinidament tres passos:
+La unitat de control repeteix indefinidament quatre passos:
 
 1. **Captura** (***fetch***): es llegeix de la memòria la instrucció següent, la de l'adreça que guarda el **comptador de programa** (*program counter*, PC).
 2. **Descodificació** (***decode***): la unitat de control analitza els bits de la instrucció per saber què cal fer. És una suma? És un salt? Cal llegir dades de la memòria?
 3. **Execució** (***execute***): s'activen els circuits de l'ALU o es mouen dades entre els registres i la memòria.
+4. **Escriptura del resultat** (***write-back***): es modifiquen els registres o la memòria amb el resultat, si cal.
+
+Tot programa, per complex que sigui, s'executa com una successió d'aquests passos.
 
 ## Naturals: interpretació (bits → natural)
 
@@ -345,6 +348,24 @@ Resultat:   1101 0011   (-45)
 ```
 :::
 ::::
+
+## Inversió de signe: el cas límit $-2^{n-1}$
+
+El valor mínim del Ca2, $-2^{n-1}$ ($1000\ldots0_2$), **no té oposat representable** amb $n$ bits.
+
+::: {.callout-tip title="Exemple"}
+Amb 8 bits, aplicant la regla a $-128$:
+
+```
+Original:   1000 0000   (-128)
+Complement: 0111 1111
+          +         1
+          -----------
+Resultat:   1000 0000   (-128)  ← desbordament: el resultat és el mateix
+```
+:::
+
+$+128$ necessitaria $n + 1$ bits per representar-se en Ca2. És l'única excepció de la regla.
 
 ## Resta en Ca2
 

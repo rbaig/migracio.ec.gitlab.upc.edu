@@ -26,13 +26,13 @@ Comparat l'A1 de `27011d2` amb el de `530d904`, apartat per apartat (l'A1 no ha 
 | La suma de dos enters negatius, $(-20) + (-15)$ | Suma de dos enters negatius |
 | La resta amb resultat negatiu, $20 - 45$ | Resta en Ca2 |
 | La regla del desbordament en la resta directa | Desbordament en la resta |
+| El quart pas del cicle d'instrucció, l'escriptura del resultat (*write-back*) (decisió de l'usuari, 2026-12-06) | El cicle d'instrucció |
+| El cas límit $-2^{n-1}$, d'aprofundiment a exemple (decisió de l'usuari, 2026-12-06) | Inversió de signe: el cas límit $-2^{n-1}$ |
 
 | No incorporat | Per què |
 | :--- | :--- |
 | L'ordre nou dels enters (signe i magnitud i Ca1 abans de Ca2) i el desbordament en un apartat propi | Reordenació (D-128) |
 | La retallada de la multiplicació i la divisió en Ca2, i del model de von Neumann sense figura | Retallada (D-128) |
-| El quart pas del cicle d'instrucció, l'escriptura del resultat (*write-back*), que `main` hi afegeix | **Per decidir**: és contingut nou, no una esmena; el model de tres passos de `27011d2` ja inclou l'escriptura a l'execució |
-| El cas límit $-2^{n-1}$, que `main` passa d'aprofundiment a exemple | **Per decidir**: canvia què és avaluable. Les diapositives segueixen `27011d2` i deixen l'aprofundiment fora |
 | «Excés (o en desplaçament)» i «el rang simètric amb el de Ca2» en lloc del rang explícit | El rang explícit de `27011d2` diu més; el sinònim no és al lèxic (`24_specs/termes.toml`) |
 
 ## Com es fa servir
@@ -40,7 +40,7 @@ Comparat l'A1 de `27011d2` amb el de `530d904`, apartat per apartat (l'A1 no ha 
 Des d'aquest directori:
 
 ```bash
-quarto preview T1.qmd    # obre el navegador i refresca en desar
+quarto preview D1.qmd    # obre el navegador i refresca en desar
 quarto render            # tots els .qmd: un .html autocontingut al costat de cada un
 ```
 
@@ -50,7 +50,7 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 
 ## Convencions
 
-- **Un `.qmd` per tema** (`T1.qmd`, `T2.qmd`…), amb un `#` per sessió («Sessió 2»). Cada `##` és una diapositiva, en Markdown pla. `prototip.qmd` té un exemple de cada tipus, amb un comentari que explica com s'escriu.
+- **Un `.qmd` per tema, amb el prefix D** (`D1.qmd`, `D2.qmd`…, decisió de l'usuari, 2026-12-06), amb un `#` per sessió («Sessió 2»). Cada `##` és una diapositiva, en Markdown pla. `prototip.qmd` té un exemple de cada tipus, amb un comentari que explica com s'escriu.
 - **Res abans del primer `#` o `##`**, ni un comentari HTML: revealjs en faria una diapositiva en blanc. Els comentaris generals del fitxer van a la capçalera YAML, amb `#`.
 - **Blocs `:::`**: només els callouts, les columnes (`.columns` amb `.column` a dins) i les classes de sota. Cap bloc més imbricat.
 - **Callouts**: els tipus i els colors del llibre, sense etiqueta i amb el títol escrit: `callout-note` «RISC-V», `callout-important` «Criteri EC», `callout-caution` «Essencial», `callout-tip` «Exemple». L'aprofundiment (`callout-warning`) no es fa a classe.
@@ -71,4 +71,4 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 | Fitxer | Sessions fetes | Pendent |
 | :--- | :--- | :--- |
 | `prototip.qmd` | — | Revisió de l'usuari: el format de cada tipus de diapositiva |
-| `T1.qmd` | Sessió 2 | Sessió 1 |
+| `D1.qmd` | Sessió 2 | Sessió 1 |
