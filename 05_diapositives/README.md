@@ -65,7 +65,7 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
   | Classe | On | Què fa |
   | :--- | :--- | :--- |
   | `{.problema}` | títol de la diapositiva | títol verd amb una banda a l'esquerra: diapositiva d'un problema |
-  | `{.prescindible}` | títol de la diapositiva | un rombe gris al títol: es pot saltar si no hi ha temps (2 o 3 per sessió) |
+  | `{.prescindible}` | títol de la diapositiva | es pot saltar si no hi ha temps (2 o 3 per sessió); un rombe gris al títol, només a la vista de l'orador (tecla S), no al projector |
   | `.petit` | span o bloc | text més petit, per a una nota |
   | `.clau` | bloc | la idea que cal endur-se'n, en una línia |
 

@@ -29,5 +29,23 @@
     }
   }
   if (document.readyState === 'complete') tecla(); else window.addEventListener('load', tecla);
+
+  // La vista de l'orador (tecla S) carrega la presentació amb ?receiver: les marques només per a qui
+  // presenta (el rombe de les prescindibles, estil.scss) hi surten.
+  if (/receiver/i.test(window.location.search)) arrel.setAttribute('data-orador', '');
+
+  // Firefox, de vegades, no torna a pintar el text de les fonts incrustades (Source Sans, MathJax)
+  // quan s'acaben de carregar, i la diapositiva surt sense títol ni fórmules fins que es recarrega
+  // (observació de l'usuari, 2026-12-06). Es força un redibuixat quan les fonts estan llestes.
+  function redibuixa() {
+    if (window.Reveal && Reveal.isReady && Reveal.isReady()) Reveal.layout();
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redibuixa);
+  window.addEventListener('load', function () {
+    setTimeout(redibuixa, 300);
+    setTimeout(redibuixa, 1500);
+    // MathJax 2 (el connector mathjax2 del Quarto): quan acaba de compondre les fórmules.
+    if (window.MathJax && MathJax.Hub && MathJax.Hub.Queue) MathJax.Hub.Queue(redibuixa);
+  });
 })();
 </script>
