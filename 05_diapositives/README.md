@@ -6,16 +6,16 @@ Les diapositives de teoria i problemes de la primavera del 2026-2027, en Quarto 
 
 | Materials | Base |
 | :--- | :--- |
-| A1–A3 (teoria dels temes 1–3) | **`27011d2`**, l'última versió d'abans de la reescriptura de novembre del 2026, amb les esmenes d'errors i les millores que `main` hi ha fet després, fins a **`7d3984e`** (D-128). No hi entren les retallades de contingut, les reordenacions ni les figures passades a text |
-| A4–A9 | `main` a **`7d3984e`** |
-| Problemes i solucions (`02_problemes/`, `03_solucions/`) | `main` a **`7d3984e`**. Les diapositives citen cada problema per l'identificador (`exr-…`), no pel número, perquè P2 i S2 es reordenaran (M4) |
+| A1–A3 (teoria dels temes 1–3) | **`27011d2`**, l'última versió d'abans de la reescriptura de novembre del 2026, amb les esmenes d'errors i les millores que `main` hi ha fet després, fins a **`530d904`** (D-128). No hi entren les retallades de contingut, les reordenacions ni les figures passades a text |
+| A4–A9 | `main` a **`530d904`** |
+| Problemes i solucions (`02_problemes/`, `03_solucions/`) | `main` a **`530d904`**, amb P2 i S2 en l'ordre de les classes (M4) i les solucions de M5. Les diapositives citen cada problema per l'identificador (`exr-…`), no pel número |
 | Figures | Les del llibre. Les de `27011d2` que el llibre ja no fa servir són a `22_figs_originals/conservats/` |
 
 Quan la branca incorpori un `main` més nou (`git merge main`), aquesta taula s'actualitza en el mateix commit.
 
 ### Sessió 2 (T1): què s'ha agafat de `main`
 
-Comparat l'A1 de `27011d2` amb el de `7d3984e`, apartat per apartat. A l'A1 no hi ha cap error de `27011d2` esmenat després; tot el que entra són millores:
+Comparat l'A1 de `27011d2` amb el de `530d904`, apartat per apartat (l'A1 no ha canviat des de `7d3984e`). A l'A1 no hi ha cap error de `27011d2` esmenat després; tot el que entra són millores:
 
 | Incorporat | On (diapositiva) |
 | :--- | :--- |

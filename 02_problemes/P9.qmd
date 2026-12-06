@@ -50,6 +50,31 @@ c) El camp `MODE` de `mtvec` (bits 1:0) pot valer 0 (mode directe) o 1 (mode vec
 d) L'RSE ha d'incrementar `mepc` en 4 per a les crides al sistema (`ecall`). Per què? Escriviu les instruccions necessàries.
 :::
 
+::: {#exr-t9-exc-vertader-fals}
+Un programa s'executa en mode U amb les interrupcions habilitades (`MIE = 1`). El registre `mtvec` val `0x80000100`, en mode directe. Indiqueu si les afirmacions següents són vertaderes o falses, i justifiqueu-ho.
+
+En executar la instrucció de l'adreça `0x00400018`, amb `t1 = 0x10010000`:
+
+```{.s filename="RV32I"}
+        sw      t0, 2(t1)
+```
+
+a) Es produeix una excepció i el maquinari escriu 6 a `mcause`.
+b) `mepc` val `0x0040001C`, l'adreça de la instrucció següent.
+c) `mtval` val `0x10010002`.
+d) El processador salta a l'adreça `0x80000118` ($= \texttt{0x80000100} + 4 \times 6$).
+e) Si mentre s'executa l'RSE arriba una petició d'interrupció externa, no s'atén fins que l'RSE torna a habilitar les interrupcions o executa `mret`.
+
+Més endavant, el mateix programa executa una `ecall` a l'adreça `0x00400030`:
+
+f) El maquinari escriu 8 a `mcause`.
+g) Si l'RSE executa `mret` sense modificar `mepc`, el programa continua a `0x00400034`.
+
+Finalment, arriba una petició d'interrupció externa mentre s'executa la instrucció `add` de l'adreça `0x00400040`:
+
+h) `mcause` val `0x8000000B`, i `mepc`, `0x00400044`.
+:::
+
 ## Crides al sistema
 
 *Vegeu @sec-ei-ecall.*

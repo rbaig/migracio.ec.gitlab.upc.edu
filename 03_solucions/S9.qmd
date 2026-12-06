@@ -167,6 +167,30 @@ $$\text{adreça} = \texttt{BASE} + 4 \times 7 = \texttt{BASE} + 28$$
 ```
 :::
 
+::: {#sol-t9-exc-vertader-fals .callout-tip}
+## Solució: vertader o fals sobre el mecanisme d'excepcions
+
+**Enunciat**: @exr-t9-exc-vertader-fals.
+
+L'adreça d'accés del `sw` és `0x10010000 + 2 = 0x10010002`, que no és múltiple de 4: una escriptura de paraula a una adreça no alineada.
+
+a) **Vertader.** L'escriptura de dada mal alineada té el codi 6, amb el bit 31 a 0 perquè és una excepció (@nte-mcause-mes-rellevants).
+
+b) **Fals.** En una excepció, la instrucció causant s'avorta i `mepc` en guarda l'adreça: `0x00400018` (@sec-ei-csr-mepc).
+
+c) **Vertader.** En un accés no alineat, `mtval` conté l'adreça que ha causat l'excepció (@sec-ei-csr-mtval).
+
+d) **Fals.** En mode directe, totes les excepcions i interrupcions salten a `BASE`, `0x80000100`, i és l'RSE qui llegeix `mcause` (@imp-mtvec-ec). `BASE + 4 × causa` només s'aplica a les interrupcions, i només en mode vectoritzat.
+
+e) **Vertader.** En entrar a l'RSE, el maquinari copia `MIE` a `MPIE` i posa `MIE` a 0: les interrupcions queden inhibides. `mret` restaura `MIE` des de `MPIE` (@sec-ei-flux-hardware-accions, @sec-ei-rse-mret).
+
+f) **Vertader.** Una crida al sistema des del mode U té el codi 8.
+
+g) **Fals.** En una `ecall`, `mepc` apunta a la mateixa `ecall`. Si l'RSE no hi suma 4, `mret` hi torna i la crida es repeteix indefinidament (@cau-ajust-mepc).
+
+h) **Vertader.** És una interrupció, amb el bit 31 a 1, i l'externa en mode M té el codi 11: $2^{31} + 11 = \texttt{0x8000000B}$. Les interrupcions s'atenen quan la instrucció en curs ha finalitzat, de manera que `mepc` apunta a la instrucció següent, `0x00400044` (@sec-ei-flux-hardware-diferencies).
+:::
+
 ## Crides al sistema
 
 ::: {#sol-t9-syscall-basic .callout-tip}
