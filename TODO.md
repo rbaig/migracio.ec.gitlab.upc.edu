@@ -18,12 +18,14 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
   | `contingut/t3-traduccio` | `!5`, T3 | `ab48732`, port hunk a hunk (2026-10-01) | No n'és ancestre, perquè el port és un commit nou: `git merge-base --is-ancestor` hi dirà «fora» |
   | `contingut/diapositives` | — | No s'hi fusiona encara | Les diapositives (D-128, D-129), no és de revisió: **es manté**. Etiqueta de la reunió del 9-12: `diapositives/prototip-2026-12-09-v2` (`714bad4`) |
   | `tema8` | `!8`, T8 | `80f8946`, commit de fusió de l'usuari (2026-10-06) | **Revisió parcial**, fins a §8.7 exclosa. Ja no és a `origin` (2026-12-05) |
+  | `tema9` | — | No s'hi ha fusionat | **Nova** (2026-12-07): 9 commits d'A9 (`0dc1ac2`–`a961648`), que també toquen P9, S9, `11_riscv.qmd`, `13_contrib.qmd`, el registre de decisions, `21_riscv/`, `registres.toml`, `svg.md`, `comprova.py`, `figlib.py`, `gen_T9.py`, `gen_regs.py` i el `Makefile`; la fusió de prova és neta |
 
   Les reescriptures d'A1–A2 (`!10`, `b10e4f5`, 2026-11-04) i d'A3 (`!11`, `7d3984e`, 2026-11-30) es van fusionar i les seves branques ja no són a `origin`. `build` només és al mirall de GitHub (sortida de CI) i no s'ha de tocar. Les branques es mesuren amb `git ls-remote`, dient de quin remot (regla 13 de la skill `escombrada`). 🗓️ Opcions: (a) conservar-les totes; (b) arxivar `temes456` i `contingut/t3-traduccio` amb l'etiqueta d'arxiu de `13_contrib.qmd §Convenció de noms de branques` i esborrar-les, i mantenir `tema8` fins que el revisor de T8 acabi (recomanació de Claude Code); (c) arxivar-les i esborrar-les totes tres. Executar-ho, quan es decideixi, és feina de Claude Code.
 
   ```bash
-  git fetch --prune origin && git ls-remote --heads origin               # contingut/diapositives, contingut/t3-traduccio, main, operacions, temes456, worktree-fix-ci-auto-riscv (2026-12-06)
-  git rev-list --count origin/main..origin/temes456                      # 4 (2026-12-06)
+  git fetch --prune origin && git ls-remote --heads origin               # contingut/diapositives, contingut/t3-traduccio, main, operacions, tema9, temes456, worktree-fix-ci-auto-riscv (2026-12-07)
+  git rev-list --count origin/main..origin/temes456                      # 4 (2026-12-07)
+  git rev-list --count origin/main..origin/tema9                         # 9 (2026-12-07)
   git merge-tree --write-tree --name-only origin/main origin/<branca>    # fusió de prova abans de tocar un fitxer que la branca també toca (D-64)
   ```
 
@@ -63,13 +65,21 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
   git log --oneline -1 -- 24_specs/revisio_externa.md   # l'última versió
   ```
 
+- **Revisió de T1–T3: decisió sobre la reescriptura d'A1–A3 (`!10`, `!11`)** (decisió de l'usuari, 2026-12-07). La discussió amb l'equip de T1–T3 parteix de l'informe del 2026-12-07, `informe_revisio_A1-A3_2026-12-07.md`, que és fora del repositori: l'usuari el puja al Drive de l'assignatura. Els punts concrets que ja hi ha registrats són a l'entrada «Reescriptura d'A1–A3» de §Tasques transversals.
+
+- **D-127 i D-25: l'etiqueta `main:` al punt d'entrada dels programes de la teoria** (l'usuari, 2026-12-07: punt de l'ordre del dia de la reunió del grup del 9-12-2026). La D-127, que va afegir `8e067f7` en reescriure A3, admet `main:` a la teoria i restringeix la D-25 (el punt d'entrada no porta etiqueta) al laboratori.
+
+  ```bash
+  git show 8e067f7 -- 24_specs/registre_de_decisions.md 13_contrib.qmd   # la D-127 i el canvi de la D-25
+  ```
+
 ---
 
 ## Tasques transversals
 
 - **Diapositives de la primavera del 2026-2027** (`13_contrib.qmd §Diapositives`, [D-128](24_specs/registre_de_decisions.md#d-128), [D-129](24_specs/registre_de_decisions.md#d-129), [D-130](24_specs/registre_de_decisions.md#d-130)). Branca `contingut/diapositives`, a `05_diapositives/`: el prototip, `D1.qmd` (sessions 1 i 2) i `D2.qmd` (sessió 3) són fets, amb el tema clar i fosc, les notes de l'orador, els botons de la web (tema i PDF) i la versió PDF (`pdf.sh`). La versió de la reunió del grup del 9-12-2026 és l'etiqueta `diapositives/prototip-2026-12-09-v2` (`714bad4`); la primera, `diapositives/prototip-2026-12-09` (`ca60734`), es conserva. L'usuari dona per bones les notes de la sessió 2 (2026-12-06): la política de `05_diapositives/README.md`, «Convencions», s'aplica a totes les sessions. L'ordre de la feina el decideix Claude Code, que diu a l'usuari què ha de revisar a cada moment (l'usuari, 2026-12-06). Pendent:
   1. **El Firefox**: de vegades una diapositiva surt sense el text de les fonts incrustades (títols, text i fórmules), i es corregeix recarregant (observació de l'usuari, 2026-12-06). `714bad4` hi força un redibuixat quan les fonts i MathJax són llestos. No s'ha pogut reproduir: si torna a passar, cal una altra solució.
-  2. **Revisió de D1 i anàlisi a fons dels canvis dels revisors de T1–T3** (decisió de l'usuari, 2026-12-06), en una sessió a part (Opus, effort alt). L'usuari: `A1_abstraccio_capes.svg` «no hauria de ser-hi; durant la redacció d'A1.qmd havíem arribat a la conclusió que aquesta figura és conceptualment errònia» (`f601043` la va treure de D1). Fins llavors, les diapositives de l'A2 no incorporen cap millora de `main` (README, «A2»); l'inventari de l'A2 (`27011d2` contra `main`) va en aquesta sessió.
+  2. **Revisió de D1** (decisió de l'usuari, 2026-12-06), en una sessió a part (Opus, effort alt). L'anàlisi a fons dels canvis dels revisors de T1–T3 ja és feta: és l'informe del 2026-12-07 (entrada «Revisió de T1–T3» de §Decisions obertes). L'usuari: `A1_abstraccio_capes.svg` «no hauria de ser-hi; durant la redacció d'A1.qmd havíem arribat a la conclusió que aquesta figura és conceptualment errònia» (`f601043` la va treure de D1). Fins llavors, les diapositives de l'A2 no incorporen cap millora de `main` (README, «A2»); l'inventari de l'A2 (`27011d2` contra `main`) va en aquesta sessió.
   3. **La resta de sessions**, segons el pla de sessions del 5-12-2026 (fora del repositori), un `Dx.qmd` per tema; la següent, les sessions 4–6 de D2. Tots els problemes del pla tenen solució (punt 2 de l'entrada de la reunió del 2-11).
   4. **La part «Diapositives» de `_quarto.yml`** (l'usuari, 2026-12-06: «Quan ho creguis convenient»). Un llibre de Quarto no admet capítols revealjs; proposta de Claude Code: una pàgina del llibre que enllaci els `.html` i els `.pdf` de cada tema, fets pel projecte de `05_diapositives/`.
   5. **El test de l'examen**: el T9 només s'avalua al test, i al test hi ha preguntes de tots els temes (l'usuari, 2026-12-06). Cal revisar si les preguntes són de vertader o fals o amb més opcions, perquè amb vertader o fals surten notes molt baixes. Per a la reunió de coordinació.
