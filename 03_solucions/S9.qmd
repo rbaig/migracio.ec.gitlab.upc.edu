@@ -403,7 +403,8 @@ Cal recordar que, a RISC-V, la fallada de pàgina només es produeix quan la pà
 1. Llegir `mtval` per obtenir l'adreça virtual que ha causat la fallada.
 2. Extreure'n el VPN (els bits per sobre del desplaçament de pàgina) i localitzar la PTE corresponent a la taula de pàgines del procés actiu (a partir del registre de taula de pàgines; `satp` en mode S).
 3. Si l'adreça no pertany a cap regió vàlida del procés, avortar el programa (*segmentation fault*).
-4. Si la pàgina és vàlida però no present ($V = 0$): copiar-la del disc a un marc lliure (reemplaçant-ne un si cal, i escrivint-lo prèviament al disc si té $D = 1$) i actualitzar la PTE ($V \leftarrow 1$, $PPN \leftarrow$ marc assignat, $D \leftarrow 0$).
-5. Executar `sfence.vma` perquè el TLB no conservi cap còpia obsoleta de la PTE i el recorregut de la taula de pàgines la torni a llegir.
-6. No incrementar `mepc`: la instrucció causant s'ha de **reexecutar**; en la reexecució, el recorregut de la taula de pàgines trobarà la PTE vàlida i l'accés es completarà.
+4. Si la pàgina és a la memòria física ($V = 1$), la fallada és per permís (per exemple, una escriptura amb $E = 0$): avortar el programa, perquè reexecutar la instrucció repetiria l'excepció.
+5. Si la pàgina no és a la memòria física ($V = 0$): copiar-la del disc a un marc lliure (reemplaçant-ne un si cal, i escrivint la pàgina víctima prèviament al disc si té $D = 1$) i actualitzar la PTE ($V \leftarrow 1$, $PPN \leftarrow$ marc assignat, $D \leftarrow 0$).
+6. Si s'ha reemplaçat una pàgina, posar $V \leftarrow 0$ a la PTE de la pàgina víctima i executar `sfence.vma` per invalidar-ne l'entrada del TLB: altrament, el TLB en conservaria una còpia obsoleta, que traduiria cap a un marc que ja és d'una altra pàgina.
+7. No incrementar `mepc`: la instrucció causant s'ha de **reexecutar**; en la reexecució, el recorregut de la taula de pàgines trobarà la PTE vàlida i l'accés es completarà.
 :::

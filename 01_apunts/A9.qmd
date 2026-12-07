@@ -776,7 +776,7 @@ La **fallada de pàgina** és l'exemple més complet del mecanisme d'excepcions 
 
 Com s'ha vist a @sec-mv-tlb, el *translation lookaside buffer* (TLB) és una memòria cau de la taula de pàgines que guarda les traduccions d'adreces virtuals a físiques més recents. Quan la traducció d'una adreça no és al TLB, es produeix una **fallada de TLB** (*TLB miss*).
 
-A RISC-V, la fallada de TLB **no és una excepció**: la resol de manera transparent el recorregut de la taula de pàgines (*page-table walker*), un circuit de l'MMU que hi llegeix la PTE, la copia al TLB i deixa continuar l'accés sense interrompre el programa (@sec-mv-tlb-fallada). L'excepció apareix quan el walker troba que la pàgina **no és a la memòria física** (bit V = 0 a la PTE): aleshores es genera una **fallada de pàgina** (*page fault*), que el sistema operatiu tracta per programari. Amb la PTE ja al TLB, una escriptura en una pàgina amb E = 0 també genera una excepció, la de protecció (@sec-mv-proteccio-escriptura).
+A RISC-V, la fallada de TLB **no és una excepció**: la resol de manera transparent el recorregut de la taula de pàgines (*page-table walker*), un circuit de l'MMU que hi llegeix la PTE, la copia al TLB i deixa continuar l'accés sense interrompre el programa (@sec-mv-tlb-fallada). L'excepció apareix quan el walker troba que la pàgina **no és a la memòria física** (bit V = 0 a la PTE): aleshores es genera una **fallada de pàgina** (*page fault*), que el sistema operatiu tracta per programari. Amb la PTE ja al TLB, una escriptura en una pàgina amb E = 0 també genera una excepció, la de protecció, que a RISC-V és igualment una fallada de pàgina d'escriptura, amb el mateix codi de causa (@sec-mv-proteccio-escriptura).
 
 ::: {#cau-tlb-miss-excepcio .callout-caution}
 A RISC-V, la **fallada de TLB** la resol el maquinari (el recorregut de la taula de pàgines) de forma transparent. Només la **fallada de pàgina** (V = 0) és una excepció: la instrucció causant s'avorta, `sepc` (o `mepc`) hi apunta, i l'RSE l'ha de **reexecutar** en acabar (sense incrementar `sepc`). En la reexecució, el recorregut de la taula de pàgines troba la PTE vàlida i l'accés continua normalment.
@@ -824,7 +824,7 @@ El registre `satp` té el format següent en RV32:
 - **`PPN`** (bits 21:0): número de pàgina física (*Physical Page Number*) de la taula de pàgines de primer nivell.
 :::
 
-Quan l'RSE en mode S modifica la taula de pàgines en memòria, executa la instrucció **`sfence.vma`** per invalidar les entrades del TLB afectades i garantir que el recorregut de la taula de pàgines torni a llegir la PTE actualitzada.
+Quan l'RSE en mode S modifica una PTE de la taula de pàgines que pot tenir una còpia al TLB —per exemple, la d'una pàgina que reemplaça—, executa la instrucció **`sfence.vma`** per invalidar l'entrada del TLB afectada i garantir que el recorregut de la taula de pàgines torni a llegir la PTE actualitzada.
 
 ::: {#nte-sfence .callout-note}
 ## Supervisor ISA — `sfence.vma`
@@ -839,30 +839,42 @@ Quan l'RSE en mode S modifica la taula de pàgines en memòria, executa la instr
 
 #### La rutina de fallada de pàgina {#sec-ei-tlb-modes-rutina}
 
-L'RSE del nucli, en rebre una fallada de pàgina (codi 12, 13 o 15 a `scause`), llegeix `stval`, localitza la PTE corresponent a la taula de pàgines del procés actiu i actua segons el bit V:
+L'RSE del nucli, en rebre una fallada de pàgina (codi 12, 13 o 15 a `scause`), llegeix `stval`, localitza la PTE corresponent a la taula de pàgines del procés actiu i actua segons si l'adreça és vàlida i segons el bit V:
 
 ```{.s filename="RV32IZicsr"}
 page_fault_handler:
-        csrr    t0, stval               # t0 = adreça virtual que ha causat la fallada
+        csrr    a0, stval               # a0 = adreça virtual que ha causat la fallada
 
-        # Localitzar la PTE de t0 a la taula de pàgines del procés actiu (via satp).
+        # Localitzar la PTE d'a0 a la taula de pàgines del procés actiu (via satp).
         # L'SO coneix l'estructura de la seva taula; aquí se n'omet el recorregut.
-        call    locate_pte              # t1 = adreça de la PTE de t0
-        lw      t3, 0(t1)               # t3 = contingut de la PTE
+        call    locate_pte              # a0 = adreça de la PTE (0 si l'adreça no és del procés)
+        beqz    a0, avorta              # adreça invàlida
 
-        andi    t4, t3, 1               # t4 = bit V
-        bnez    t4, reexecuta           # V=1: la pàgina ja és a memòria física
+        lw      t0, 0(a0)               # t0 = contingut de la PTE
+        andi    t0, t0, 1               # t0 = bit V
+        bnez    t0, avorta              # V=1: la pàgina és a memòria; l'accés no té permís
 
-        # V=0: portar la pàgina del disc a un marc lliure (o reemplaçar-ne un;
-        #      si el marc víctima té D=1, escriure'l primer al disc).
-        call    load_page_from_disk     # actualitza la PTE: V←1, PPN←marc, D←0
+        # V=0: portar la pàgina del disc a un marc lliure. Si no n'hi ha cap, se'n
+        # reemplaça un: la pàgina víctima s'escriu al disc si té D=1, i la seva PTE
+        # passa a V=0. La PTE d'a0 queda amb V=1, D=0 i el PPN del marc.
+        call    load_page_from_disk     # a0 = adreça virtual de la pàgina víctima (0 si no n'hi ha)
+        beqz    a0, reexecuta           # hi havia un marc lliure: cap entrada per invalidar
+        sfence.vma a0, zero             # invalida l'entrada del TLB de la pàgina víctima
 
 reexecuta:
-        sfence.vma t0, zero             # sincronitza el TLB amb la PTE actualitzada
         sret                            # reexecuta la instrucció causant (sepc sense modificar)
+
+avorta:
+        j       abort_process           # l'SO avorta el procés i dona pas a un altre
 ```
 
-Quan la pàgina es carrega del disc, la còpia a memòria és idèntica a la del disc, de manera que la PTE s'inicialitza amb **D = 0**. Si l'adreça de `stval` no pertany a cap regió vàlida del procés, la rutina avorta el programa (*segmentation fault*) en lloc de carregar cap pàgina.
+La rutina distingeix tres casos, els mateixos de la zona del sistema operatiu de la @fig-mv-flux-traduccio:
+
+- **Adreça invàlida**: l'adreça de `stval` no pertany a cap regió vàlida del procés. L'SO avorta el procés (*segmentation fault*).
+- **V = 1**: la pàgina és a la memòria física, de manera que la fallada no és per absència sinó per permís, com una escriptura en una pàgina amb E = 0 (@sec-mv-proteccio-escriptura). L'SO també avorta el procés: si reexecutés la instrucció, tornaria a provocar la mateixa excepció indefinidament.
+- **V = 0**: la pàgina és al disc. L'SO la porta a un marc i n'inicialitza la PTE amb V = 1, el PPN del marc i **D = 0**, perquè la còpia a memòria és idèntica a la del disc. Si ha calgut reemplaçar una pàgina, n'invalida l'entrada del TLB amb `sfence.vma` (@sec-mv-tlb-invalidacio): altrament, el TLB continuaria traduint la pàgina víctima cap a un marc que ja no és seu.
+
+L'entrada de la pàgina que ha fallat, en canvi, no cal invalidar-la: al model d'EC, el TLB només conté PTE vàlides (@sec-mv-tlb-fallada) i, per tant, no en té cap còpia. L'especificació de RISC-V permet que una implementació hi desi també PTE amb V = 0, i per això un sistema operatiu real invalida també l'entrada de l'adreça de la fallada.
 
 #### El bit D en la fallada de pàgina {#sec-ei-tlb-bit-d}
 
