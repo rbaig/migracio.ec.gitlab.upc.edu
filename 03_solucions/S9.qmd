@@ -182,7 +182,7 @@ c) **Vertader.** En un accés no alineat, `mtval` conté l'adreça que ha causat
 
 d) **Fals.** En mode directe, totes les excepcions i interrupcions salten a `BASE`, `0x80000100`, i és l'RSE qui llegeix `mcause` (@imp-mtvec-ec). `BASE + 4 × causa` només s'aplica a les interrupcions, i només en mode vectoritzat.
 
-e) **Vertader.** En entrar a l'RSE, el maquinari copia `MIE` a `MPIE` i posa `MIE` a 0: les interrupcions queden inhibides. `mret` restaura `MIE` des de `MPIE` (@sec-ei-flux-hardware-accions, @sec-ei-rse-mret).
+e) **Vertader.** En entrar a l'RSE, el maquinari copia `MIE` a `MPIE`, posa `MIE` a 0 i passa a mode M: les interrupcions queden inhibides. `mret` restaura `MIE` des de `MPIE` i torna al mode U, on les interrupcions sempre estan habilitades globalment (@sec-ei-flux-hardware-accions, @sec-ei-rse-mret, @nte-mstatus).
 
 f) **Vertader.** Una crida al sistema des del mode U té el codi 8.
 
@@ -245,7 +245,7 @@ h) **Vertader.** És una interrupció, amb el bit 31 a 1, i l'externa en mode M 
 **b)** Per habilitar les interrupcions en RISC-V cal:
 
 1. Habilitar el permís específic del tipus d'interrupció al registre `mie` (per exemple, `MEIE` = bit 11 per a interrupcions externes).
-2. Habilitar el permís global `MIE` (bit 3 de `mstatus`).
+2. Habilitar el permís global `MIE` (bit 3 de `mstatus`). Cal si el codi que s'ha de poder interrompre s'executa en mode M; en mode U, les interrupcions sempre estan habilitades globalment (@nte-mstatus).
 
 ```{.s filename="RV32IZicsr"}
         # Habilitar interrupcions externes (MEIE = bit 11 de mie)
@@ -257,7 +257,7 @@ h) **Vertader.** És una interrupció, amb el bit 31 a 1, i l'externa en mode M 
         csrrs   x0, mstatus, t0
 ```
 
-**c)** El bit `MIE` (bit 3 de `mstatus`) és el **permís global**: si val 0, cap interrupció no s'atén, independentment de la resta de bits. El bit `MTIE` (bit 7 de `mie`) és la **màscara específica** de les interrupcions de temporitzador en mode M: si val 0, les interrupcions de temporitzador queden inhibides fins i tot quan `MIE = 1`. Cal que tots dos valguin 1 (i el bit corresponent de `mip` estigui actiu) perquè una interrupció de temporitzador sigui atesa.
+**c)** El bit `MIE` (bit 3 de `mstatus`) és el **permís global** del mode M: si val 0, cap interrupció no s'atén mentre el processador és en mode M, independentment de la resta de bits. El bit `MTIE` (bit 7 de `mie`) és la **màscara específica** de les interrupcions de temporitzador en mode M: si val 0, les interrupcions de temporitzador queden inhibides fins i tot quan `MIE = 1`. En mode M, cal que tots dos valguin 1 (i que el bit corresponent de `mip` estigui actiu) perquè una interrupció de temporitzador sigui atesa; en mode U, n'hi ha prou amb `MTIE` i la petició pendent, perquè el permís global hi és sempre.
 :::
 
 ::: {#sol-t9-exc-interrupcions-io .callout-tip}

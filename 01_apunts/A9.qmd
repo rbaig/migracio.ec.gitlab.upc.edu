@@ -178,7 +178,7 @@ El registre **`mstatus`** conté els bits d'estat global del processador. Per al
 ![](/auto_figs/A9_mstatus__registre_light.svg)
 :::
 
-- **`MIE`** (bit 3, *Machine Interrupt Enable*): permís global d'interrupcions. Si `MIE=1`, les interrupcions estan habilitades. Si `MIE=0`, totes les interrupcions queden inhibides. Les excepcions no es poden inhibir.
+- **`MIE`** (bit 3, *Machine Interrupt Enable*): permís global d'interrupcions del mode M. Mentre el processador és en mode M, les interrupcions estan habilitades si `MIE=1` i totes queden inhibides si `MIE=0`. En mode U, en canvi, sempre estan habilitades globalment, valgui el que valgui `MIE`: un programa d'usuari no les pot inhibir. Les excepcions no es poden inhibir en cap mode.
 - **`MPIE`** (bit 7, *Machine Previous Interrupt Enable*): guarda el valor de `MIE` en el moment en què s'ha produït l'excepció o interrupció. Permet restaurar-lo en retornar.
 - **`MPP`** (bits 12:11, *Machine Previous Privilege*): guarda el mode de privilegi anterior (M, S o U) per poder-lo restaurar en retornar amb `mret`.
 :::
@@ -265,10 +265,10 @@ Els registres **`mip`** (*Machine Interrupt Pending*) i **`mie`** (*Machine Inte
 - **`mie`**: cada bit és una màscara independent que habilita o deshabilita les interrupcions d'un tipus concret. És de **lectura/escriptura**.
 :::
 
-Perquè una interrupció sigui atesa cal que es compleixin simultàniament tres condicions: `MIE=1` (permís global), el bit corresponent de `mie` val 1 (permís específic) i el bit corresponent de `mip` val 1 (petició pendent).
+Perquè una interrupció sigui atesa cal que es compleixin simultàniament tres condicions: el permís global està habilitat (`MIE=1` si el processador és en mode M; en mode U ho està sempre, @nte-mstatus), el bit corresponent de `mie` val 1 (permís específic) i el bit corresponent de `mip` val 1 (petició pendent).
 
 ::: {#cau-mip-mie-combinat .callout-caution}
-`mip` i `mie` treballen conjuntament: `mip` indica *quines* peticions han arribat, i `mie` indica *quines* d'elles estan habilitades. El permís global `MIE` de `mstatus` les inhibeix totes alhora, independentment de `mie`.
+`mip` i `mie` treballen conjuntament: `mip` indica *quines* peticions han arribat, i `mie` indica *quines* d'elles estan habilitades. Mentre el processador és en mode M, el permís global `MIE` de `mstatus` les pot inhibir totes alhora (`MIE=0`), independentment de `mie`.
 :::
 
 ### Els registres equivalents en mode S {#sec-ei-csr-modes}
@@ -295,7 +295,7 @@ Quan el processador detecta una excepció o una petició d'interrupció, executa
 
 2. **Escriure la causa a `mcause`**: s'escriu el codi de la causa (bit 31 + codi) al registre `mcause`, per tal que l'RSE pugui identificar l'origen de l'excepció o interrupció.
 
-3. **Desar i desactivar el permís d'interrupcions**: el valor de `MIE` es copia a `MPIE` (per poder-lo restaurar més tard), i `MIE` es posa a 0. A partir d'aquest moment, totes les interrupcions queden inhibides mentre s'executa l'RSE.
+3. **Desar i desactivar el permís d'interrupcions**: el valor de `MIE` es copia a `MPIE` (per poder-lo restaurar més tard), i `MIE` es posa a 0. A partir d'aquest moment, totes les interrupcions queden inhibides mentre s'executa l'RSE, que ho fa en mode M (pas 4).
 
 4. **Desar el mode de privilegi**: el mode actual s'escriu a `MPP` de `mstatus`, i el processador passa a mode M.
 
@@ -710,7 +710,7 @@ El flux complet d'una interrupció, des de la petició fins al retorn, segueix l
 
 1. **Petició**: el dispositiu activa el seu senyal de petició d'interrupció. El bit corresponent de `mip` (per exemple, `MEIP` per a una interrupció externa) s'activa i es manté actiu mentre el dispositiu mantingui el senyal.
 
-2. **Detecció**: en acabar cada instrucció, la unitat de control comprova si hi ha algun bit actiu a `mip` amb el seu permís corresponent a `mie` habilitat i amb `MIE=1`. Si es compleixen les tres condicions, es genera una interrupció.
+2. **Detecció**: en acabar cada instrucció, la unitat de control comprova si hi ha algun bit actiu a `mip` amb el seu permís corresponent a `mie` habilitat i amb el permís global habilitat (`MIE=1`, o el processador en mode U). Si es compleixen les tres condicions, es genera una interrupció.
 
 3. **Acceptació**: el maquinari executa les accions de @sec-ei-flux-hardware-accions: guarda el PC a `mepc`, escriu `mcause` amb bit 31=1 i el codi de causa, desactiva `MIE` i salta a `mtvec`.
 
@@ -737,14 +737,14 @@ Cicle de vida d'una interrupció: el dispositiu fa la petició mentre s'executa 
 
 El sistema de permisos d'interrupcions té dos nivells independents:
 
-- **Permís global `MIE`** (bit 3 de `mstatus`): habilita o deshabilita totes les interrupcions alhora. El maquinari el posa a 0 automàticament en acceptar qualsevol excepció o interrupció, i `mret` el restaura al valor de `MPIE`.
+- **Permís global `MIE`** (bit 3 de `mstatus`): mentre el processador és en mode M, habilita o deshabilita totes les interrupcions alhora. El maquinari el posa a 0 automàticament en acceptar qualsevol excepció o interrupció, i `mret` el restaura al valor de `MPIE`. En mode U no té efecte: les interrupcions hi estan sempre habilitades globalment, de manera que l'SO pot inhibir-les mentre executa l'RSE, però un programa d'usuari no.
 
 - **Màscares individuals `mie`**: cada bit habilita o deshabilita independentment un tipus d'interrupció. L'SO els configura durant la inicialització per indicar quins dispositius poden interrompre el processador.
 
 ::: {#cau-permisos-interrupcions .callout-caution}
 Perquè una interrupció sigui atesa cal que es compleixin **simultàniament** les tres condicions de @sec-ei-csr-mip-mie:
 
-1. `MIE = 1` (permís global habilitat).
+1. El permís global està habilitat: `MIE = 1` si el processador és en mode M; en mode U ho està sempre.
 2. El bit corresponent de `mie` val 1 (permís específic habilitat).
 3. El bit corresponent de `mip` val 1 (petició pendent activa).
 
