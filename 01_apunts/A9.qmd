@@ -228,7 +228,7 @@ El registre **`mtval`** (*Machine Trap Value*) conté informació addicional sob
 
 ### `mip` / `mie` — Peticions i màscares d'interrupció {#sec-ei-csr-mip-mie}
 
-Els registres **`mip`** (*Machine Interrupt Pending*) i **`mie`** (*Machine Interrupt Enable*) gestionen les interrupcions bit a bit. Cada bit correspon a un tipus d'interrupció:
+Els registres **`mip`** (*Machine Interrupt Pending*) i **`mie`** (*Machine Interrupt Enable*) gestionen les interrupcions **per tipus**. Cada bit correspon a un tipus d'interrupció del mode M, no a un dispositiu concret:
 
 ::: {#nte-mip-mie .callout-note}
 ## RV32I ISA — `mip` i `mie`
@@ -261,9 +261,21 @@ Els registres **`mip`** (*Machine Interrupt Pending*) i **`mie`** (*Machine Inte
 {{< include ../21_riscv/RV32I_csr_mip_mie_taula.qmd >}}
 : {.striped}
 
-- **`mip`**: cada bit s'activa quan el dispositiu corresponent ha enviat una petició d'interrupció i la manté activa. Són de **només lectura** per al programari (els actualitza el maquinari).
+- **`mip`**: cada bit s'activa quan hi ha una petició d'interrupció del seu tipus, i es manté actiu mentre la petició ho estigui. Són de **només lectura** per al programari (els actualitza el maquinari).
 - **`mie`**: cada bit és una màscara independent que habilita o deshabilita les interrupcions d'un tipus concret. És de **lectura/escriptura**.
 :::
+
+El nom de cada bit té tres parts: el mode que atén la interrupció (M), el tipus (E, T o S) i el registre (`IP`, petició pendent, a `mip`; `IE`, permís, a `mie`). Així, `MTIE` és *Machine Timer Interrupt Enable*. Els tres tipus són:
+
+- **Externa** (E): la demana un dispositiu d'E/S, com un teclat o un disc. És la que es fa servir a la resta del tema.
+- **De temporitzador** (T): la genera un comptador del sistema quan arriba a un valor programat. L'SO la fa servir per recuperar el control periòdicament i repartir el processador entre els programes.
+- **De programari** (S): la demana el programari mateix. Serveix sobretot perquè un nucli n'avisi un altre.
+
+Cada bit val per a totes les interrupcions del seu tipus. `MEIP = 1` vol dir que almenys un dispositiu demana una interrupció externa, sense dir quin, i `MEIE = 0` les inhibeix totes alhora. Amb `mie` no es pot inhibir la interrupció d'un dispositiu concret: això es fa al controlador d'interrupcions (@wrn-interrupcions-plic) o al dispositiu mateix.
+
+La posició de cada bit coincideix amb el codi de causa: una interrupció externa en mode M, la del bit 11, escriu el codi 11 a `mcause` (@nte-mcause-mes-rellevants).
+
+Els bits en blanc són reservats o d'altres modes; entre ells hi ha els equivalents del mode S (@sec-ei-csr-modes), que no es tracten a EC.
 
 Perquè una interrupció sigui atesa cal que es compleixin simultàniament tres condicions: el permís global està habilitat (`MIE=1` si el processador és en mode M; en mode U ho està sempre, @nte-mstatus), el bit corresponent de `mie` val 1 (permís específic) i el bit corresponent de `mip` val 1 (petició pendent).
 
@@ -733,7 +745,7 @@ El flux complet d'una interrupció, des de la petició fins al retorn, segueix l
 
 3. **Acceptació**: el maquinari executa les accions de @sec-ei-flux-hardware-accions: guarda el PC a `mepc`, escriu `mcause` amb bit 31=1 i el codi de causa, desactiva `MIE` i salta a `mtvec`.
 
-4. **Servei**: l'RSE identifica el dispositiu (llegint `mcause` i `mip`) i crida la rutina específica d'aquell dispositiu, que en fa el servei (per exemple, llegir-ne les dades).
+4. **Servei**: l'RSE identifica el tipus d'interrupció i el dispositiu (@sec-ei-interrupcions-identificacio) i crida la rutina específica d'aquell dispositiu, que en fa el servei (per exemple, llegir-ne les dades).
 
 5. **Retorn**: l'RSE executa `mret`, que restaura `MIE` i retorna al programa interromput, que reprèn l'execució a la instrucció que hauria executat a continuació (ja guardada a `mepc`).
 
@@ -758,7 +770,7 @@ El sistema de permisos d'interrupcions té dos nivells independents:
 
 - **Permís global `MIE`** (bit 3 de `mstatus`): mentre el processador és en mode M, habilita o deshabilita totes les interrupcions alhora. El maquinari el posa a 0 automàticament en acceptar qualsevol excepció o interrupció, i `mret` el restaura al valor de `MPIE`. En mode U no té efecte: les interrupcions hi estan sempre habilitades globalment, de manera que l'SO pot inhibir-les mentre executa l'RSE, però un programa d'usuari no.
 
-- **Màscares individuals `mie`**: cada bit habilita o deshabilita independentment un tipus d'interrupció. L'SO els configura durant la inicialització per indicar quins dispositius poden interrompre el processador.
+- **Màscares individuals `mie`**: cada bit habilita o deshabilita independentment un tipus d'interrupció. L'SO els configura durant la inicialització per indicar quins tipus d'interrupció poden interrompre el processador; el permís de cada dispositiu concret és al controlador d'interrupcions (@wrn-interrupcions-plic).
 
 ::: {#cau-permisos-interrupcions .callout-caution}
 Perquè una interrupció sigui atesa cal que es compleixin **simultàniament** les tres condicions de @sec-ei-csr-mip-mie:
@@ -772,12 +784,11 @@ Si qualsevol d'aquestes tres condicions no es compleix, la interrupció queda pe
 
 ### Identificació del dispositiu a l'RSE {#sec-ei-interrupcions-identificacio}
 
-Quan l'RSE rep el control per una interrupció (bit 31 de `mcause` val 1), ha d'identificar quin dispositiu ha fet la petició i si té permís per ser atès:
+Quan l'RSE rep el control per una interrupció (bit 31 de `mcause` val 1), ha d'identificar quin dispositiu ha fet la petició:
 
 1. Llegir `mcause`: el codi de causa indica el tipus d'interrupció (per exemple, codi 11 = interrupció externa en mode M).
-2. Llegir `mip`: examinar quins bits de petició estan actius.
-3. Creuar amb `mie`: verificar quins d'aquests dispositius tenen el permís habilitat.
-4. Si n'hi ha més d'un, aplicar un criteri de **prioritat** per decidir quin s'atén primer.
+2. Si és una interrupció externa, identificar el dispositiu: `mip` només diu que n'hi ha alguna de pendent (`MEIP`), no de quin dispositiu és. En un sistema senzill, l'RSE consulta el registre d'estat de cada dispositiu; en general, ho pregunta al controlador d'interrupcions (@wrn-interrupcions-plic).
+3. Si n'hi ha més d'un amb una petició pendent, aplicar un criteri de **prioritat** per decidir quin s'atén primer.
 
 ::: {#wrn-interrupcions-plic .callout-warning collapse=true}
 ## El controlador d'interrupcions: el PLIC
@@ -796,7 +807,7 @@ Així, `mcause` diu que la interrupció és externa (codi 11), i el PLIC diu de 
 ::: {#wrn-interrupcions-multiples .callout-warning collapse=true}
 ## Múltiples peticions simultànies
 
-Pot succeir que mentre les interrupcions estaven inhibides (`MIE=0`) arribin peticions de diversos dispositius. En reprendre's el permís, tots els bits corresponents de `mip` estaran actius simultàniament. L'RSE ha d'establir un ordre de prioritat per atendre'ls. Entre els tipus d'interrupció, RISC-V fixa un ordre per maquinari (en mode M, externa, de programari i de temporitzador: `MEIP`, `MSIP`, `MTIP`), i `mcause` identifica la de més prioritat. Entre els dispositius que comparteixen la interrupció externa, en canvi, l'ordre és responsabilitat de l'SO, que implementa la política que consideri adequada (per exemple, prioritat fixa, *round-robin*, etc.).
+Pot succeir que mentre les interrupcions estaven inhibides (`MIE=0`) arribin peticions de diversos dispositius. En reprendre's el permís, tots els bits corresponents de `mip` estaran actius simultàniament. L'RSE ha d'establir un ordre de prioritat per atendre'ls. Entre els tipus d'interrupció, RISC-V fixa un ordre per maquinari (en mode M, externa, de programari i de temporitzador: `MEIP`, `MSIP`, `MTIP`), i `mcause` identifica la de més prioritat. Entre els dispositius que comparteixen la interrupció externa, en canvi, l'ordre és responsabilitat de l'SO, que implementa la política que consideri adequada (per exemple, prioritat fixa, *round-robin*, etc.), sovint amb les prioritats del controlador d'interrupcions (@wrn-interrupcions-plic).
 
 A més, pot succeir que un dispositiu hagi desactivat el senyal de petició abans que l'RSE l'atengui (per exemple, per expiració d'un temporitzador intern). En aquest cas, el bit de `mip` ja no estarà actiu quan l'RSE el comprovi, i la petició es perdrà.
 :::
