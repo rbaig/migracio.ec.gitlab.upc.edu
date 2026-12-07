@@ -401,7 +401,7 @@ Cal recordar que, a RISC-V, la fallada de pàgina només es produeix quan la pà
 **b)** El flux que ha de seguir l'RSE (la rutina completa és a @sec-ei-tlb-modes-rutina):
 
 1. Llegir `mtval` per obtenir l'adreça virtual que ha causat la fallada.
-2. Extreure'n el VPN (els bits per sobre del desplaçament de pàgina) i localitzar la PTE corresponent a la taula de pàgines del procés actiu (a partir del registre de taula de pàgines; `satp` en mode S).
+2. Extreure'n el VPN (els bits per sobre del desplaçament de pàgina) i localitzar la PTE corresponent a la taula de pàgines del procés actiu (a partir del registre de taula de pàgines, `satp`).
 3. Si l'adreça no pertany a cap regió vàlida del procés, avortar el programa (*segmentation fault*).
 4. Si la pàgina és a la memòria física ($V = 1$), la fallada és per permís (per exemple, una escriptura amb $E = 0$): avortar el programa, perquè reexecutar la instrucció repetiria l'excepció.
 5. Si la pàgina no és a la memòria física ($V = 0$): copiar-la del disc a un marc lliure (reemplaçant-ne un si cal, i escrivint la pàgina víctima prèviament al disc si té $D = 1$) i actualitzar la PTE ($V \leftarrow 1$, $PPN \leftarrow$ marc assignat, $D \leftarrow 0$).

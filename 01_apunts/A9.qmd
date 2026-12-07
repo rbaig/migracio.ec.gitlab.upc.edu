@@ -68,7 +68,7 @@ RISC-V defineix tres **modes de privilegi**, que determinen quines **instruccion
 :::
 
 ::: {#imp-mode-ec .callout-important}
-A **EC** s'estudia el mecanisme d'excepcions en **mode M**, que és el més directe i el que implementen tots els processadors RISC-V. El mode S s'introdueix a @sec-ei-csr-modes i s'aplica al tractament de fallades de pàgina a @sec-ei-tlb-modes.
+A **EC** s'estudia el mecanisme d'excepcions en **mode M**, que és el més directe i el que implementen tots els processadors RISC-V. El mode S, que és el del sistema operatiu en un sistema real amb memòria virtual, només es presenta a @sec-ei-csr-modes.
 :::
 
 El mode en què opera el processador en cada moment es controla mitjançant uns registres especials anomenats **registres de control i estat** (*control and status registers*, CSR). A aquests registres només s'hi pot accedir amb instruccions específiques.
@@ -296,6 +296,8 @@ Per al mode S, RISC-V defineix un conjunt de registres CSR paral·lel al de mode
 :::
 
 Quan el processador opera en mode S (per exemple, executant el nucli de Linux), les excepcions i interrupcions delegades pel mode M es gestionen amb els registres `s*`. La delegació s'especifica als registres `medeleg` (excepcions) i `mideleg` (interrupcions), que el microprogramari configura durant l'arrencada. L'equivalent de `mret` en mode S és la instrucció **`sret`**, amb la mateixa semàntica sobre els camps `S*` de `sstatus` i sobre `sepc`.
+
+En un sistema amb memòria virtual, com Linux, l'SO s'executa en mode S, i les fallades de pàgina (@sec-ei-tlb) són de les excepcions que el mode M li delega. A EC, però, també s'expliquen amb els registres de mode M.
 
 ## Flux de maquinari en detectar una excepció o interrupció {#sec-ei-flux-hardware}
 
@@ -823,29 +825,20 @@ Com s'ha vist a @sec-mv-tlb, el *translation lookaside buffer* (TLB) és una mem
 A RISC-V, la fallada de TLB **no és una excepció**: la resol de manera transparent el recorregut de la taula de pàgines (*page-table walker*), un circuit de l'MMU que hi llegeix la PTE, la copia al TLB i deixa continuar l'accés sense interrompre el programa (@sec-mv-tlb-fallada). L'excepció apareix quan el walker troba que la pàgina **no és a la memòria física** (bit V = 0 a la PTE): aleshores es genera una **fallada de pàgina** (*page fault*), que el sistema operatiu tracta per programari. Amb la PTE ja al TLB, una escriptura en una pàgina amb E = 0 també genera una excepció, la de protecció, que a RISC-V és igualment una fallada de pàgina d'escriptura, amb el mateix codi de causa (@sec-mv-proteccio-escriptura).
 
 ::: {#cau-tlb-miss-excepcio .callout-caution}
-A RISC-V, la **fallada de TLB** la resol el maquinari (el recorregut de la taula de pàgines) de forma transparent. Només la **fallada de pàgina** (V = 0) és una excepció: la instrucció causant s'avorta, `sepc` (o `mepc`) hi apunta, i l'RSE l'ha de **reexecutar** en acabar (sense incrementar `sepc`). En la reexecució, el recorregut de la taula de pàgines troba la PTE vàlida i l'accés continua normalment.
+A RISC-V, la **fallada de TLB** la resol el maquinari (el recorregut de la taula de pàgines) de forma transparent. Només la **fallada de pàgina** (V = 0) és una excepció: la instrucció causant s'avorta, `mepc` hi apunta, i l'RSE l'ha de **reexecutar** en acabar (sense incrementar `mepc`). En la reexecució, el recorregut de la taula de pàgines troba la PTE vàlida i l'accés continua normalment.
 :::
 
 El bit V de la PTE que desencadena la fallada és el que s'ha estudiat a @sec-mv-pte. Cal recordar que l'especificació RISC-V l'anomena `V` —no `P`—, tal com s'explica a @wrn-mv-notacio-v.
 
 ### Codi de causa i adreça de la fallada {#sec-ei-tlb-mecanisme}
 
-Una fallada de pàgina escriu a `scause` (o `mcause` en mode M) el codi 12, 13 o 15 segons si l'accés era una cerca d'instrucció, una lectura o una escriptura de dada (vegeu @nte-mcause-mes-rellevants). El registre `stval` (o `mtval`) conté l'**adreça virtual** que ha causat la fallada, que l'RSE necessita per localitzar la pàgina i la PTE corresponents a la taula de pàgines del procés.
+Una fallada de pàgina escriu a `mcause` el codi 12, 13 o 15 segons si l'accés era una cerca d'instrucció, una lectura o una escriptura de dada (vegeu @nte-mcause-mes-rellevants). El registre `mtval` conté l'**adreça virtual** que ha causat la fallada (@sec-ei-csr-mtval), que l'RSE necessita per localitzar la pàgina i la PTE corresponents a la taula de pàgines del procés.
 
-### Implementació en mode S {#sec-ei-tlb-modes}
+### Tractament de la fallada de pàgina {#sec-ei-tlb-modes}
 
-#### Registres CSR de memòria virtual {#sec-ei-tlb-modes-registres}
+#### El registre `satp` i la instrucció `sfence.vma` {#sec-ei-tlb-modes-registres}
 
-En un sistema amb Linux, la memòria virtual i les fallades de pàgina es gestionen en **mode S**. Els registres CSR específics de la traducció d'adreces són els que es mostren a @nte-csr-tlb; `sepc` i `scause` ja s'han presentat com a equivalents en mode S de `mepc` i `mcause` (@nte-csr-modes-s).
-
-::: {#nte-csr-tlb .callout-note}
-## RV32I ISA — Registres CSR de memòria virtual
-
-| Registre | Nom complet | Funció |
-| :--- | :--- | :--- |
-{{< include ../21_riscv/RV32I_csr_tlb_taula.qmd >}}
-: {.striped}
-:::
+L'RSE tracta la fallada de pàgina amb els mateixos registres que qualsevol altra excepció: `mcause`, `mepc` i `mtval`. La memòria virtual hi afegeix un registre i una instrucció: el registre **`satp`** (*Supervisor Address Translation and Protection*), que és el registre de taula de pàgines de @sec-mv-registre-tp, i la instrucció `sfence.vma`. Tots dos porten la `s` de *supervisor* perquè RISC-V defineix la memòria virtual per al mode S (@sec-ei-csr-modes), però el mode M també hi té accés.
 
 El registre `satp` té el format següent en RV32:
 
@@ -868,7 +861,7 @@ El registre `satp` té el format següent en RV32:
 - **`PPN`** (bits 21:0): número de pàgina física (*Physical Page Number*) de la taula de pàgines de primer nivell.
 :::
 
-Quan l'RSE en mode S modifica una PTE de la taula de pàgines que pot tenir una còpia al TLB —per exemple, la d'una pàgina que reemplaça—, executa la instrucció **`sfence.vma`** per invalidar l'entrada del TLB afectada i garantir que el recorregut de la taula de pàgines torni a llegir la PTE actualitzada.
+Quan l'RSE modifica una PTE de la taula de pàgines que pot tenir una còpia al TLB —per exemple, la d'una pàgina que reemplaça—, executa la instrucció **`sfence.vma`** per invalidar l'entrada del TLB afectada i garantir que el recorregut de la taula de pàgines torni a llegir la PTE actualitzada.
 
 ::: {#nte-sfence .callout-note}
 ## Supervisor ISA — `sfence.vma`
@@ -883,11 +876,11 @@ Quan l'RSE en mode S modifica una PTE de la taula de pàgines que pot tenir una 
 
 #### La rutina de fallada de pàgina {#sec-ei-tlb-modes-rutina}
 
-L'RSE del nucli, en rebre una fallada de pàgina (codi 12, 13 o 15 a `scause`), llegeix `stval`, localitza la PTE corresponent a la taula de pàgines del procés actiu i actua segons si l'adreça és vàlida i segons el bit V:
+L'RSE, en rebre una fallada de pàgina (codi 12, 13 o 15 a `mcause`), llegeix `mtval`, localitza la PTE corresponent a la taula de pàgines del procés actiu i actua segons si l'adreça és vàlida i segons el bit V:
 
 ```{.s filename="RV32IZicsr"}
 page_fault_handler:
-        csrr    a0, stval               # a0 = adreça virtual que ha causat la fallada
+        csrr    a0, mtval               # a0 = adreça virtual que ha causat la fallada
 
         # Localitzar la PTE d'a0 a la taula de pàgines del procés actiu (via satp).
         # L'SO coneix l'estructura de la seva taula; aquí se n'omet el recorregut.
@@ -906,7 +899,7 @@ page_fault_handler:
         sfence.vma a0, zero             # invalida l'entrada del TLB de la pàgina víctima
 
 reexecuta:
-        sret                            # reexecuta la instrucció causant (sepc sense modificar)
+        mret                            # reexecuta la instrucció causant (mepc sense modificar)
 
 avorta:
         j       abort_process           # l'SO avorta el procés i dona pas a un altre
@@ -914,11 +907,13 @@ avorta:
 
 La rutina distingeix tres casos, els mateixos de la zona del sistema operatiu de la @fig-mv-flux-traduccio:
 
-- **Adreça invàlida**: l'adreça de `stval` no pertany a cap regió vàlida del procés. L'SO avorta el procés (*segmentation fault*).
+- **Adreça invàlida**: l'adreça de `mtval` no pertany a cap regió vàlida del procés. L'SO avorta el procés (*segmentation fault*).
 - **V = 1**: la pàgina és a la memòria física, de manera que la fallada no és per absència sinó per permís, com una escriptura en una pàgina amb E = 0 (@sec-mv-proteccio-escriptura). L'SO també avorta el procés: si reexecutés la instrucció, tornaria a provocar la mateixa excepció indefinidament.
 - **V = 0**: la pàgina és al disc. L'SO la porta a un marc i n'inicialitza la PTE amb V = 1, el PPN del marc i **D = 0**, perquè la còpia a memòria és idèntica a la del disc. Si ha calgut reemplaçar una pàgina, n'invalida l'entrada del TLB amb `sfence.vma` (@sec-mv-tlb-invalidacio): altrament, el TLB continuaria traduint la pàgina víctima cap a un marc que ja no és seu.
 
 L'entrada de la pàgina que ha fallat, en canvi, no cal invalidar-la: al model d'EC, el TLB només conté PTE vàlides (@sec-mv-tlb-fallada) i, per tant, no en té cap còpia. L'especificació de RISC-V permet que una implementació hi desi també PTE amb V = 0, i per això un sistema operatiu real invalida també l'entrada de l'adreça de la fallada.
+
+En un sistema real, com Linux, l'SO s'executa en mode S i el mode M li delega les fallades de pàgina. La rutina és la mateixa, amb `scause`, `sepc`, `stval` i `sret` en lloc de `mcause`, `mepc`, `mtval` i `mret` (@sec-ei-csr-modes).
 
 #### El bit D en la fallada de pàgina {#sec-ei-tlb-bit-d}
 
@@ -932,5 +927,5 @@ En el context de la fallada de pàgina, el bit D té dos efectes:
 ::: {#wrn-tlb-bit-ad .callout-warning collapse=true}
 ## Actualització dels bits A i D
 
-L'especificació RISC-V permet que el maquinari actualitzi els bits A (*accessed*) i D de la PTE de forma autònoma (extensió Svadu). Les implementacions que no ho admeten generen una excepció de fallada de pàgina en el primer accés a una pàgina nova —o en la primera escriptura a una pàgina amb D = 0—, i l'RSE en mode S actualitza els bits A i D manualment abans de reexecutar la instrucció causant.
+L'especificació RISC-V permet que el maquinari actualitzi els bits A (*accessed*) i D de la PTE de forma autònoma (extensió Svadu). Les implementacions que no ho admeten generen una excepció de fallada de pàgina en el primer accés a una pàgina nova —o en la primera escriptura a una pàgina amb D = 0—, i l'RSE actualitza els bits A i D manualment abans de reexecutar la instrucció causant.
 :::

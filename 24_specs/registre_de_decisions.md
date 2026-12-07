@@ -225,9 +225,9 @@ Proposta de l'usuari (2026-10-14): *exception* i *interrupt* es presenten junts 
 
 ### D-21
 
-**Mode S a T9: la fallada de pàgina, no la de TLB** · `13_contrib.qmd §T9` · 2026-10-07 · `402ef7a`
+**Mode S a T9: només a `#sec-ei-csr-modes`; la fallada de pàgina, en mode M** · `13_contrib.qmd §T9` · 2026-12-07 · branca `tema9`
 
-Reformulada a proposta de Claude Code, acceptada per l'usuari. La regla anterior (2026-05-24) deia que el tractament de les fallades de TLB per programari requeria mode S, cobert per un aprofundiment, i era caducada per dues bandes: des del model de RISC-V del TLB ([D-19](#d-19)), la fallada de TLB la resol el maquinari i no és una excepció (`#cau-tlb-miss-excepcio`); i el mode S és al cos del text (`#sec-ei-tlb-modes`), no en cap aprofundiment.
+Decisió d'Adrià Armejach, a proposta de Claude. La fallada de pàgina s'explica amb els registres de mode M (`mcause`, `mepc`, `mtval` i `mret`), com la resta del tema: per defecte, totes les excepcions van al mode M, i canviar a `scause`, `sepc` i `stval` només en aquella secció afegia quatre noms sense cap concepte nou. De mode S només hi queden `satp` i `sfence.vma`, que no tenen equivalent en mode M, i una frase diu que un sistema real delega la fallada al mode S. Substitueix la regla del 2026-10-07 (`402ef7a`), que posava el mode S al cos del text per al tractament de la fallada de pàgina. La fallada de TLB no és una excepció des del model de RISC-V del TLB ([D-19](#d-19)): la resol el maquinari (`#cau-tlb-miss-excepcio`).
 
 ## Problemes i solucions
 
