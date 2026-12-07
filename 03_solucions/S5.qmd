@@ -9,6 +9,8 @@ language:
 
 ## Representació IEEE 754
 
+<!-- ============ Problema 1 (t5-ieee-interpretacio) ============ -->
+
 ::: {#sol-t5-ieee-interpretacio .callout-tip}
 ## Solució: interpretació de patrons de bits
 
@@ -97,6 +99,68 @@ $$\boxed{B: \texttt{addi a0, s0, -100}}$$
 **Atenció**: el mateix patró de 32 bits representa quatre coses completament diferents: un natural, un enter, un nombre en coma flotant i una instrucció de màquina. El maquinari no distingeix entre elles: és el programari (compilador, sistema operatiu) qui decideix com s'interpreta cada zona de memòria.
 :::
 
+<!-- ============ Problema 2 (t5-ieee-hex-a-decimal) ============ -->
+
+::: {#sol-t5-ieee-hex-a-decimal .callout-tip}
+## Solució: descodificació d'IEEE 754 a decimal
+
+**Enunciat**: @exr-t5-ieee-hex-a-decimal.
+
+Se segueix el procediment de @tip-ieee754-decodificacio: descompondre en camps $S$, $E_u$ i $F$; calcular $e = E_u - 127$; afegir el bit ocult i eliminar la potència.
+
+**a) `0x3FB08000`**
+
+```{.default filename="Càlcul"}
+0 | 0111 1111 | 011 0000 1000 0000 0000 0000
+S = 0  (positiu)
+Eu = 0111 1111b = 127  →  e = 127 - 127 = 0
+Valor = 1,0110 0001b × 2⁰ = 1 + 2⁻² + 2⁻³ + 2⁻⁸
+```
+
+$$\boxed{\texttt{0x3FB08000} = 1{,}37890625}$$
+
+**b) `0x80000000`**
+
+```{.default filename="Càlcul"}
+1 | 0000 0000 | 000 0000 0000 0000 0000 0000
+S = 1,  Eu = 0,  F = 0  →  zero amb signe negatiu
+```
+
+$E_u = 0$ i $F = 0$ és la codificació del zero (@sec-codificacio-zero-cf). Amb $S = 1$ és el **zero negatiu**:
+
+$$\boxed{\texttt{0x80000000} = -0}$$
+
+En les comparacions, $-0 = +0$; però és un patró de bits diferent de `0x00000000`.
+
+**c) `0xB0FC0000`**
+
+```{.default filename="Càlcul"}
+1 | 0110 0001 | 111 1100 0000 0000 0000 0000
+S = 1  (negatiu)
+Eu = 0110 0001b = 97  →  e = 97 - 127 = -30
+Mantissa = 1,11111b = 63/32
+Valor = -(63/32) × 2⁻³⁰ = -63 × 2⁻³⁵
+```
+
+$$\boxed{\texttt{0xB0FC0000} = -63 \times 2^{-35} \approx -1{,}8335 \times 10^{-9}}$$
+
+**d) `0xC2968000`**
+
+```{.default filename="Càlcul"}
+1 | 1000 0101 | 001 0110 1000 0000 0000 0000
+S = 1  (negatiu)
+Eu = 1000 0101b = 133  →  e = 133 - 127 = 6
+Valor = -1,0010 1101b × 2⁶ = -100 1011,01b
+```
+
+$100\,1011_2 = 75$ i $0{,}01_2 = 0{,}25$:
+
+$$\boxed{\texttt{0xC2968000} = -75{,}25}$$
+
+:::
+
+<!-- ============ Problema 3 (t5-ieee-tipus) ============ -->
+
 ::: {#sol-t5-ieee-tipus .callout-tip}
 ## Solució: classificació de patrons IEEE 754
 
@@ -132,6 +196,8 @@ Observacions:
 - Fila 6: el zero té signe: aquesta fila codifica $-0$.
 
 :::
+
+<!-- ============ Problema 4 (t5-ieee-rang) ============ -->
 
 ::: {#sol-t5-ieee-rang .callout-tip}
 ## Solució: rang del format IEEE 754 de precisió simple
@@ -184,6 +250,8 @@ F  = 000 0000 0000 0000 0000 0001b
 $$\boxed{v_{\min,\text{denorm}} = 2^{-23} \times 2^{-126} = 2^{-149} \approx 1{,}401 \times 10^{-45} = \texttt{0x00000001}}$$
 
 :::
+
+<!-- ============ Problema 5 (t5-ieee-decimal-a-hex) ============ -->
 
 ::: {#sol-t5-ieee-decimal-a-hex .callout-tip}
 ## Solució: codificació de decimal a IEEE 754
@@ -269,6 +337,8 @@ $$\varepsilon = \left|\frac{52\,429}{131\,072} - 0{,}4\right| = \frac{52\,429 - 
 | e) | $6{,}5$ | `0x40D00000` | exacte |
 
 :::
+
+<!-- ============ Problema 6 (t5-ieee-doble-precisio) ============ -->
 
 ::: {#sol-t5-ieee-doble-precisio .callout-tip}
 ## Solució: precisió simple i doble, error de representació
@@ -366,7 +436,175 @@ $$\boxed{B_{\text{doble}} = \texttt{0xC08D568000000000}, \quad \varepsilon_B = 0
 **Atenció**: en aquest problema, tant $A$ com $B$ resulten ser exactament representables en precisió simple i doble: les seves parts fraccionàries ($0{,}5$ i $0{,}8125$) són sumes de potències negatives de 2 amb un nombre finit de termes. En general, però, la majoria de decimals (per exemple, $0{,}1$ o $0{,}3$) **no** són representables exactament en cap format binari de precisió finita i introdueixen sempre un error de representació.
 :::
 
+<!-- ============ Problema 7 (t5-ieee-half-a) ============ -->
+
+::: {#sol-t5-ieee-half-a .callout-tip}
+## Solució: conversió de decimal a format *half* (I)
+
+**Enunciat**: @exr-t5-ieee-half-a.
+
+Format *half*: 1 bit de signe, 5 bits d'exponent esbiaixat ($E_u = e + 15$) i 10 bits de fracció (mantissa d'11 bits amb el bit ocult). Es fa el mateix procediment que a precisió simple (@tip-ieee754-codificacio). Tots els valors d'aquest problema són **exactament representables**: després de normalitzar, la fracció té 10 bits significatius o menys i no cal arrodonir.
+
+**a)** $A = -1278$, $B = -0{,}390625$
+
+```{.default filename="A = -1278"}
+1278 = 100 1111 1110b = 1,0011111110 × 2¹⁰
+e = 10  →  Eu = 25 = 11001b
+1 | 11001 | 0011111110  =  0xE4FE
+```
+
+```{.default filename="B = -0,390625"}
+0,390625 = 0,011001b = 1,1001 × 2⁻²
+e = -2  →  Eu = 13 = 01101b
+1 | 01101 | 1001000000  =  0xB640
+```
+
+**b)** $A = 23{,}109375$, $B = 0{,}63916015625$
+
+```{.default filename="A = 23,109375"}
+23 = 10111b     0,109375 = 0,000111b
+23,109375 = 1 0111,000111b = 1,0111000111 × 2⁴
+e = 4  →  Eu = 19 = 10011b
+0 | 10011 | 0111000111  =  0x4DC7
+```
+
+```{.default filename="B = 0,63916015625"}
+0,63916015625 = 0,10100011101b = 1,0100011101 × 2⁻¹
+e = -1  →  Eu = 14 = 01110b
+0 | 01110 | 0100011101  =  0x391D
+```
+
+**c)** $A = 618$, $B = 57{,}9375$
+
+```{.default filename="A = 618"}
+618 = 10 0110 1010b = 1,001101010 × 2⁹
+e = 9  →  Eu = 24 = 11000b
+0 | 11000 | 0011010100  =  0x60D4
+```
+
+```{.default filename="B = 57,9375"}
+57 = 11 1001b     0,9375 = 0,1111b
+57,9375 = 11 1001,1111b = 1,1100111111 × 2⁵
+e = 5  →  Eu = 20 = 10100b
+0 | 10100 | 1100111110  =  0x533E
+```
+
+**d)** $A = -16\,360$, $B = 16\,360$, $C = 1{,}0$
+
+```{.default filename="A = -16360,  B = +16360"}
+16360 = 2045 × 2³ = 11 1111 1110 1000b = 1,1111111101 000 × 2¹³
+e = 13  →  Eu = 28 = 11100b       (els 3 bits sobrants són 0: exacte)
+A:  1 | 11100 | 1111111101  =  0xF3FD
+B:  0 | 11100 | 1111111101  =  0x73FD
+```
+
+```{.default filename="C = 1,0"}
+1,0 = 1,0 × 2⁰
+e = 0  →  Eu = 15 = 01111b
+0 | 01111 | 0000000000  =  0x3C00
+```
+
+**Resum**:
+
+| Apartat | $A$ | $B$ | $C$ |
+| :---: | :--- | :--- | :--- |
+| a) | `0xE4FE` | `0xB640` | — |
+| b) | `0x4DC7` | `0x391D` | — |
+| c) | `0x60D4` | `0x533E` | — |
+| d) | `0xF3FD` | `0x73FD` | `0x3C00` |
+
+Aquests valors són els operands de @exr-t5-ops-half-suma (a i b), @exr-t5-ops-half-multiplicacio (c) i @exr-t5-assoc-suma (d).
+
+:::
+
+<!-- ============ Problema 8 (t5-ieee-half-b) ============ -->
+
+::: {#sol-t5-ieee-half-b .callout-tip}
+## Solució: conversió de decimal a format *half* (II)
+
+**Enunciat**: @exr-t5-ieee-half-b.
+
+Es fa el mateix procediment que a @exr-t5-ieee-half-a. Tots els valors són exactament representables.
+
+**a)** $A = 28{,}65625$, $B = 0{,}4140625$, $C = 12{,}140625$
+
+```{.default filename="A = 28,65625"}
+28 = 11100b     0,65625 = 0,10101b
+28,65625 = 1 1100,10101b = 1,110010101 × 2⁴
+e = 4  →  Eu = 19 = 10011b
+0 | 10011 | 1100101010  =  0x4F2A
+```
+
+```{.default filename="B = 0,4140625"}
+0,4140625 = 0,0110101b = 1,10101 × 2⁻²
+e = -2  →  Eu = 13 = 01101b
+0 | 01101 | 1010100000  =  0x36A0
+```
+
+```{.default filename="C = 12,140625"}
+12 = 1100b     0,140625 = 0,001001b
+12,140625 = 1100,001001b = 1,100001001 × 2³
+e = 3  →  Eu = 18 = 10010b
+0 | 10010 | 1000010010  =  0x4A12
+```
+
+**b)** $A = 0{,}15234375$, $B = 0{,}20703125$, $C = 99{,}6875$
+
+```{.default filename="A = 0,15234375"}
+0,15234375 = 0,00100111b = 1,00111 × 2⁻³
+e = -3  →  Eu = 12 = 01100b
+0 | 01100 | 0011100000  =  0x30E0
+```
+
+```{.default filename="B = 0,20703125"}
+0,20703125 = 0,00110101b = 1,10101 × 2⁻³
+e = -3  →  Eu = 12 = 01100b
+0 | 01100 | 1010100000  =  0x32A0
+```
+
+```{.default filename="C = 99,6875"}
+99 = 110 0011b     0,6875 = 0,1011b
+99,6875 = 110 0011,1011b = 1,1000111011 × 2⁶
+e = 6  →  Eu = 21 = 10101b
+0 | 10101 | 1000111011  =  0x563B
+```
+
+**c)** $A = -27{,}890625$, $B = -8088$, $C = 10\,216$
+
+```{.default filename="A = -27,890625"}
+27 = 11011b     0,890625 = 0,111001b
+27,890625 = 1 1011,111001b = 1,1011111001 × 2⁴
+e = 4  →  Eu = 19 = 10011b
+1 | 10011 | 1011111001  =  0xCEF9
+```
+
+```{.default filename="B = -8088"}
+8088 = 2022 × 2² = 1 1111 1001 1000b = 1,1111100110 00 × 2¹²
+e = 12  →  Eu = 27 = 11011b       (els 2 bits sobrants són 0: exacte)
+1 | 11011 | 1111100110  =  0xEFE6
+```
+
+```{.default filename="C = 10216"}
+10216 = 1277 × 2³ = 10 0111 1110 1000b = 1,0011111101 000 × 2¹³
+e = 13  →  Eu = 28 = 11100b       (els 3 bits sobrants són 0: exacte)
+0 | 11100 | 0011111101  =  0x70FD
+```
+
+**Resum**:
+
+| Apartat | $A$ | $B$ | $C$ |
+| :---: | :--- | :--- | :--- |
+| a) | `0x4F2A` | `0x36A0` | `0x4A12` |
+| b) | `0x30E0` | `0x32A0` | `0x563B` |
+| c) | `0xCEF9` | `0xEFE6` | `0x70FD` |
+
+Aquests valors són els operands de @exr-t5-assoc-suma (apartat b) i @exr-t5-assoc-distributiva.
+
+:::
+
 ## Operacions
+
+<!-- ============ Problema 9 (t5-ops-suma-simple) ============ -->
 
 ::: {#sol-t5-ops-suma-simple .callout-tip}
 ## Solució: suma de nombres en coma flotant
@@ -439,6 +677,117 @@ Comprovació: $15{,}671875 + 0{,}578125 = 16{,}25$ ✓
 
 :::
 
+<!-- ============ Problema 10 (t5-ops-suma-simple2) ============ -->
+
+::: {#sol-t5-ops-suma-simple2 .callout-tip}
+## Solució: suma de nombres en coma flotant de signes oposats
+
+**Enunciat**: @exr-t5-ops-suma-simple2.
+
+**Descodificació dels operands**
+
+```{.default filename="ft2 = 0xC076C000"}
+1 | 1000 0000 | 111 0110 1100 0000 0000 0000
+S=1, Eu=128 → e = 128−127 = 1
+Mantissa = 1,111 0110 1100 0000 0000 0000
+Valor = −1,11101101100b × 2¹ = −11,1101101100b = −3,85546875
+```
+
+```{.default filename="ft4 = 0x3ECA8000"}
+0 | 0111 1101 | 100 1010 1000 0000 0000 0000
+S=0, Eu=125 → e = 125−127 = −2
+Mantissa = 1,100 1010 1000 0000 0000 0000
+Valor = 1,10010101b × 2⁻² = 0,0110010101b = 0,3955078125
+```
+
+**Pas 1. Alinear exponents**
+
+L'exponent més petit és el d'ft4. La mantissa d'ft4 es desplaça $1 - (-2) = 3$ posicions a la dreta:
+
+```{.default filename="Alineació (Δe = 3)"}
+ft2:            1,11101101100     × 2¹
+ft4 original:   1,10010101        × 2⁻²
+ft4 alineat:    0,00110010101     × 2¹
+                (tots els bits caben en els 23 de fracció: G=0, R=0, S=0)
+```
+
+**Pas 2. Restar les magnituds**
+
+Els signes són oposats. Es resten les magnituds, i el resultat pren el signe de l'operand de més magnitud (ft2, negatiu):
+
+```{.default filename="Resta"}
+  1,11101101100
+− 0,00110010101
+= 1,10111010111        (sense desplaçament: ja normalitzat)
+```
+
+**Pas 3. Normalitzar**: el resultat ja és a $[1, 2)$ i $e = 1$.
+
+**Pas 4. Arrodonir**: $G = R = S = 0$, no cal arrodonir.
+
+**Pas 5. Codificar**
+
+$$S = 1 \qquad E_u = 1 + 127 = 128 = 1000\,0000_2 \qquad F = 101\,1101\,0111\,0000\,0000\,0000$$
+
+$$\texttt{ft6} = 1\ |\ 1000\,0000\ |\ 101\,1101\,0111\,0000\,0000\,0000 = \texttt{0xC05D7000}$$
+
+**a)** $\boxed{\texttt{ft6} = \texttt{0xC05D7000}}$
+
+**b)** $G = R = S = 0$, de manera que el resultat és exacte. **No hi ha error de representació.**
+
+**c)** $-1{,}10111010111_2 \times 2^1 = -11{,}0111010111_2$:
+
+$$\texttt{ft6} = -\frac{3543}{1024} = \mathbf{-3{,}4599609375}$$
+
+Comprovació: $-3{,}85546875 + 0{,}3955078125 = -3{,}4599609375$ ✓
+
+:::
+
+<!-- ============ Problema 11 (t5-ops-multiplicacio) ============ -->
+
+::: {#sol-t5-ops-multiplicacio .callout-tip}
+## Solució: multiplicació de nombres en coma flotant
+
+**Enunciat**: @exr-t5-ops-multiplicacio.
+
+Se segueix l'algorisme de @sec-multiplicacio-divisio-cf.
+
+**Descodificació dels operands**
+
+```{.default filename="ft2 = 0x42000000"}
+0 | 1000 0100 | 000 0000 0000 0000 0000 0000
+S=0, Eu=132 → e = 5
+Valor = 1,0 × 2⁵ = 32
+```
+
+```{.default filename="ft4 = 0x3D800000"}
+0 | 0111 1011 | 000 0000 0000 0000 0000 0000
+S=0, Eu=123 → e = −4
+Valor = 1,0 × 2⁻⁴ = 0,0625
+```
+
+**Pas 1. Sumar els exponents**: $e = 5 + (-4) = 1$.
+
+**Pas 2. Multiplicar les mantisses**: $1{,}0 \times 1{,}0 = 1{,}0$.
+
+**Pas 3. Signe**: positiu (els dos operands són positius).
+
+**Pas 4. Normalitzar**: $1{,}0$ ja és a $[1, 2)$, i $e = 1 \in [-126, +127]$, de manera que no hi ha cap excepció.
+
+**Pas 5. Arrodonir**: el producte és exacte i no cal arrodonir.
+
+**Pas 6. Codificar** ($E_u = 1 + 127 = 128 = 1000\,0000_2$):
+
+$$\texttt{ft6} = 0\ |\ 1000\,0000\ |\ 000\,0000\,0000\,0000\,0000\,0000 = \texttt{0x40000000}$$
+
+$$\boxed{\texttt{ft6} = \texttt{0x40000000} = 2{,}0}$$
+
+Comprovació: $32 \times 0{,}0625 = 2$ ✓. Quan les dues mantisses són $1{,}0$ (potències de 2 exactes), el producte només afecta l'exponent.
+
+:::
+
+<!-- ============ Problema 12 (t5-ops-half-suma) ============ -->
+
 ::: {#sol-t5-ops-half-suma .callout-tip}
 ## Solució: suma en format *half* amb bits de guarda
 
@@ -490,7 +839,7 @@ $G = 0$ → es **trunca**. Cal notar que $R = S = 1$ no basta per arrodonir cap 
 
 $$\boxed{A + B = -1278 = \texttt{0xE4FE} \;(= A)}$$
 
-**Precisió**: $B$ queda **absorbit** completament pel resultat. L'error absolut és $|B| = 0{,}390625$, per sota de ½ ULP (l'ULP a $e = 10$ val $2^{-10} \times 2^{10} = 1$): la fita d'error d'RNE es compleix.
+**Error de representació**: $B$ queda **absorbit** completament pel resultat. L'error absolut és $|B| = 0{,}390625$, per sota de ½ ULP (l'ULP a $e = 10$ val $2^{-10} \times 2^{10} = 1$): la fita d'error d'RNE es compleix.
 
 **b) `A = 0x4DC7`, `B = 0x391D`**
 
@@ -547,13 +896,15 @@ $$0\ |\ 10011\ |\ 0111110000 = \texttt{0x4DF0}$$
 
 $$\boxed{A + B = \texttt{0x4DF0} = 1\,0111{,}11_2 = 23{,}75}$$
 
-**Precisió**: la suma exacta és $23{,}109375 + 0{,}63916015625 = 23{,}74853515625$; l'error d'arrodoniment és
+**Error de representació**: la suma exacta és $23{,}109375 + 0{,}63916015625 = 23{,}74853515625$; l'error de representació és
 
 $$\varepsilon = 23{,}75 - 23{,}74853515625 = 0{,}00146484375$$
 
 inferior a ½ ULP ($= 2^{-11} \times 2^4 = 2^{-7} = 0{,}0078125$).
 
 :::
+
+<!-- ============ Problema 13 (t5-ops-half-multiplicacio) ============ -->
 
 ::: {#sol-t5-ops-half-multiplicacio .callout-tip}
 ## Solució: multiplicació en format *half*
@@ -606,7 +957,7 @@ $$0\ |\ 10100\ |\ 1000010101 = \texttt{0x5215}$$
 
 $$\boxed{A \times B = \texttt{0x5215} = 11\,0000{,}10101_2 = 48{,}65625}$$
 
-**Precisió**: el producte exacte és $5{,}66015625 \times 8{,}59375 = 48{,}6419677734375$; l'error d'arrodoniment és
+**Error de representació**: el producte exacte és $5{,}66015625 \times 8{,}59375 = 48{,}6419677734375$; l'error de representació és
 
 $$\varepsilon = 48{,}65625 - 48{,}6419677734375 = 0{,}0142822265625$$
 
@@ -659,13 +1010,105 @@ $$0\ |\ 11110\ |\ 0001011111 = \texttt{0x785F}$$
 
 $$\boxed{A \times B = \texttt{0x785F} = 100\,0101\,1111_2 \times 2^5 = 1119 \times 2^5 = 35\,808}$$
 
-**Precisió**: el producte exacte és $618 \times 57{,}9375 = 35\,805{,}375$; l'error d'arrodoniment és
+**Error de representació**: el producte exacte és $618 \times 57{,}9375 = 35\,805{,}375$; l'error de representació és
 
 $$\varepsilon = 35\,808 - 35\,805{,}375 = 2{,}625$$
 
 Sembla un error gran, però és inferior a ½ ULP ($= 2^{-11} \times 2^{15} = 2^4 = 16$): en coma flotant l'ULP —i, per tant, l'error absolut— **creix amb l'exponent**; el que està acotat és l'error **relatiu** (aquí $2{,}625 / 35\,805{,}375 \approx 7{,}3 \times 10^{-5}$).
 
 :::
+
+<!-- ============ Problema 14 (t5-ops-half-divisio) ============ -->
+<!-- REVISAR -->
+
+::: {#sol-t5-ops-half-divisio .callout-tip}
+## Solució: divisió en format *half*
+
+**Enunciat**: @exr-t5-ops-half-divisio.
+
+Se segueix l'algorisme de divisió (@sec-multiplicacio-divisio-cf): restar els exponents, dividir les mantisses, calcular el signe ($S_A \oplus S_B$), normalitzar comprovant desbordament i subdesbordament, arrodonir amb RNE i codificar.
+
+**a) `A = 0xEA60`, `B = 0xE000`**
+
+**Descodificació**
+
+```{.default filename="A = 0xEA60 = 1 11010 1001100000"}
+S=1, Eu=11010b=26 → e = 26−15 = 11
+Mantissa = 1,1001100000  (= 1632/1024)
+Valor = −1,10011b × 2¹¹ = −1100 1100 0000b = −3264
+```
+
+```{.default filename="B = 0xE000 = 1 11000 0000000000"}
+S=1, Eu=11000b=24 → e = 24−15 = 9
+Mantissa = 1,0000000000
+Valor = −1,0 × 2⁹ = −512
+```
+
+**Pas 1. Restar els exponents**: $e = 11 - 9 = 2$.
+
+**Pas 2. Dividir les mantisses**
+
+$$\frac{1{,}1001100000_2}{1{,}0_2} = 1{,}1001100000_2$$
+
+El divisor és una potència de 2 exacta (mantissa $1{,}0$), de manera que el quocient és exactament la mantissa del dividend. A diferència del cas general (@tip-divisio-ieee754), no hi ha cap quocient periòdic.
+
+**Pas 3. Signe**: $1 \oplus 1 = 0$ (positiu).
+
+**Pas 4. Normalitzar**: el quocient ja és a $[1, 2)$. L'exponent $e = 2$ és dins del rang del format *half*, $[-14,\ +15]$ ($E_u$ d'1 a 30), de manera que no hi ha cap excepció.
+
+**Pas 5. Arrodonir**: el quocient és exacte i no cal arrodonir.
+
+**Pas 6. Codificar**
+
+$$e = 2 \Rightarrow E_u = 17 = 10001_2$$
+
+$$0\ |\ 10001\ |\ 1001100000 = \texttt{0x4660}$$
+
+$$\boxed{A / B = \texttt{0x4660} = 110{,}011_2 = 6{,}375}$$
+
+Comprovació: $-3264 / -512 = 6{,}375$ ✓
+
+**b) `A = 0xCD98`, `B = 0x6400`**
+
+**Descodificació**
+
+```{.default filename="A = 0xCD98 = 1 10011 0110011000"}
+S=1, Eu=10011b=19 → e = 19−15 = 4
+Mantissa = 1,0110011000  (= 1432/1024)
+Valor = −1,0110011b × 2⁴ = −1 0110,011b = −22,375
+```
+
+```{.default filename="B = 0x6400 = 0 11001 0000000000"}
+S=0, Eu=11001b=25 → e = 25−15 = 10
+Mantissa = 1,0000000000
+Valor = 1,0 × 2¹⁰ = 1024
+```
+
+**Pas 1. Restar els exponents**: $e = 4 - 10 = -6$.
+
+**Pas 2. Dividir les mantisses**: el divisor torna a tenir mantissa $1{,}0$, i el quocient és $1{,}0110011000_2$.
+
+**Pas 3. Signe**: $1 \oplus 0 = 1$ (negatiu).
+
+**Pas 4. Normalitzar**: el quocient ja és a $[1, 2)$. L'exponent $e = -6$ no arriba al mínim del format *half* ($e_{min} = -14$), de manera que no hi ha subdesbordament.
+
+**Pas 5. Arrodonir**: el quocient és exacte i no cal arrodonir.
+
+**Pas 6. Codificar**
+
+$$e = -6 \Rightarrow E_u = 9 = 01001_2$$
+
+$$1\ |\ 01001\ |\ 0110011000 = \texttt{0xA598}$$
+
+$$\boxed{A / B = \texttt{0xA598} = -1{,}0110011_2 \times 2^{-6} = -0{,}0218505859375}$$
+
+Comprovació: $-22{,}375 / 1024 = -0{,}0218505859375$ ✓
+
+**Atenció**: dividir per una potència de 2 exacta només resta exponents: la mantissa no canvia i el resultat és exacte sempre que l'exponent quedi dins del rang. És l'equivalent en coma flotant d'un desplaçament aritmètic en enters.
+
+:::
+
+<!-- ============ Problema 15 (t5-ops-assemblador-cf) ============ -->
 
 ::: {#sol-t5-ops-assemblador-cf .callout-tip}
 ## Solució: traducció de sentències amb `float`
@@ -711,6 +1154,34 @@ const_pi:
 
 **Atenció**: la directiva `.float` accepta decimals: `.float 3.14` converteix el valor a IEEE 754 de precisió simple en temps d'assemblatge. Però les instruccions de la família RV32F mai admeten literals numèrics flotants: tots els operands han d'estar en registres de coma flotant.
 :::
+
+<!-- ============ Problema 16 (t5-ops-absdif) ============ -->
+
+::: {#sol-t5-ops-absdif .callout-tip}
+## Solució: subrutina `absdif`
+
+**Enunciat**: @exr-t5-ops-absdif.
+
+Segons l'ABI, els paràmetres `a` i `b` arriben per `fa0` i `fa1`, i el resultat es retorna per `fa0` (@nte-registres-coma-flotant). `absdif` és una subrutina fulla que només fa servir registres temporals, de manera que no cal bloc d'activació.
+
+RV32F no té cap instrucció «més gran que». La condició `a > b` s'avalua com `b < a` amb `flt.s` i els operands invertits (@nte-instruccions-comparacio-f). El resultat va a un registre enter, que després es fa servir en un salt condicional.
+
+```{.s filename="RV32IF"}
+absdif:
+        flt.s   t0, fa1, fa0    # t0 ← (b < a) ? 1 : 0   ≡ (a > b)
+        beq     t0, zero, sino  # si no (a <= b), salta
+        fsub.s  fa0, fa0, fa1   # return a - b
+        ret
+sino:
+        fsub.s  fa0, fa1, fa0   # return b - a
+        ret
+```
+
+**Atenció**: la branca `else` de C cobreix tots els casos en què `a > b` és fals, inclosos aquells en què algun operand és NaN (`flt.s` retorna 0). Si es negués el resultat d'una comparació `fle.s` en lloc d'invertir els operands, el comportament amb NaN seria diferent del del codi C.
+
+:::
+
+<!-- ============ Problema 17 (t5-ops-variancia) ============ -->
 
 ::: {#sol-t5-ops-variancia .callout-tip}
 ## Solució: funció `variancia` amb crides a subrutina
@@ -812,6 +1283,214 @@ fibucle:
 
 :::
 
+<!-- ============ Problema 18 (t5-ops-half-assemblador) ============ -->
+<!-- REVISAR -->
+
+::: {#sol-t5-ops-half-assemblador .callout-tip}
+## Solució: suma i producte *half* emulats en assemblador
+
+**Enunciat**: @exr-t5-ops-half-assemblador.
+
+RV32F no té format *half*: les operacions s'han d'**emular amb instruccions d'enters**, seguint pas a pas els mateixos algorismes que el maquinari. Els comentaris `Pas n` del codi segueixen la numeració de @sec-suma-resta-cf i @sec-multiplicacio-divisio-cf. Es fan els supòsits següents:
+
+- $A$ i $B$ ocupen els 16 bits de menys pes de `t1` i `t2`, i els 16 bits de més pes valen 0. El resultat es deixa a `t1`.
+- Tots dos operands són **normalitzats** ($1 \leq E_u \leq 30$): no es tracten zeros, subnormals, $\pm\infty$ ni NaN com a operands.
+- L'arrodoniment és RNE (@sec-bits-de-guarda), com a @exr-t5-ops-half-suma.
+- Si el resultat desborda, es retorna $\pm\infty$.
+- Si el resultat queda per sota del mínim positiu normalitzat ($2^{-14}$), es retorna $\pm 0$. Això és una **simplificació** respecte de l'estàndard: IEEE 754 generaria un subnormal (@sec-denormals) per evitar l'error relatiu del 100 % que comporta aproximar per zero (@cau-underflow).
+
+Es treballa sempre amb l'exponent **esbiaixat** $E_u$, sense restar-hi el biaix: només cal ajustar-lo quan se sumen dos exponents (apartat b). En maquinari, el bit ocult s'afegeix implícitament (@cau-bit-ocult). En programari, en canvi, s'ha d'afegir explícitament amb `ori` en descompondre cada operand.
+
+**a) Suma $A = A + B$**
+
+Les mantisses es representen amb 14 bits: el bit ocult, els 10 bits de fracció i 3 bits addicionals per a $G$, $R$ i $S$. Quan s'igualen els exponents, tots els bits de $B$ que surten per la dreta s'acumulen amb una OR al bit $S$.
+
+L'algorisme iguala els exponents al major desplaçant la mantissa de l'operand de menor magnitud. Per simplificar aquest pas i la resta posterior, primer es col·loca a `t1` l'operand de **més magnitud**. Gràcies a la codificació esbiaixada de l'exponent, les magnituds es comparen com si fossin naturals (@cau-exces-comparacio): n'hi ha prou de comparar els 15 bits de menys pes amb `bgeu`.
+
+```{.s filename="RV32I"}
+suma_half:
+        # Previ: ordenar per magnitud, |A| >= |B|
+        li      t0, 0x7FFF
+        and     t3, t1, t0          # |A| (exponent i fracció)
+        and     t4, t2, t0          # |B|
+        bgeu    t3, t4, ordenat
+        mv      t0, t1              # intercanvi A <-> B
+        mv      t1, t2
+        mv      t2, t0
+ordenat:
+        # Descomposició en camps
+        srli    a1, t1, 15          # a1 <- signe de A
+        srli    a2, t2, 15          # a2 <- signe de B
+        srli    a3, t1, 10
+        andi    a3, a3, 0x1F        # a3 <- Eu de A
+        srli    a4, t2, 10
+        andi    a4, a4, 0x1F        # a4 <- Eu de B
+        andi    t3, t1, 0x3FF
+        ori     t3, t3, 0x400       # t3 <- 1,F de A (bit ocult)
+        slli    t3, t3, 3           #       + 3 bits G R S a 0
+        andi    t4, t2, 0x3FF
+        ori     t4, t4, 0x400       # t4 <- 1,F de B
+        slli    t4, t4, 3
+        # Pas 1. Igualar els exponents: desplaçar B d posicions a la dreta
+        sub     t5, a3, a4          # t5 <- d = EuA - EuB (>= 0)
+        li      t0, 1
+        sll     t0, t0, t5
+        addi    t0, t0, -1          # t0 <- màscara dels d bits que surten
+        and     t6, t4, t0          # t6 <- bits que es perden
+        srl     t4, t4, t5
+        beq     t6, zero, alineat
+        ori     t4, t4, 1           # S <- OR dels bits perduts
+alineat:
+        # Pas 2. Sumar o restar les mantisses
+        bne     a1, a2, resta
+        add     t3, t3, t4          # mateix signe: suma
+        li      t0, 0x4000          # 1 << 14: ròssec?
+        bltu    t3, t0, arrodonir
+        andi    t6, t3, 1           # Pas 3. Normalitzar a la dreta
+        srli    t3, t3, 1
+        or      t3, t3, t6          #   (sense perdre l'sticky)
+        addi    a3, a3, 1
+        j       arrodonir
+resta:
+        sub     t3, t3, t4          # signes oposats: resta (|A| >= |B|)
+        beq     t3, zero, zero_exacte
+        li      t0, 0x2000          # 1 << 13: posició del bit ocult
+norm_esq:
+        bgeu    t3, t0, arrodonir   # Pas 3. Normalitzar a l'esquerra
+        slli    t3, t3, 1
+        addi    a3, a3, -1
+        j       norm_esq
+arrodonir:
+        # Pas 4. Arrodonir (RNE) amb G R S
+        andi    t6, t3, 7           # t6 <- G R S
+        srli    t3, t3, 3           # t3 <- mantissa d'11 bits
+        li      t0, 4               # 100b: G = 1, R = S = 0
+        blt     t6, t0, codificar   # G = 0: a l'anterior (truncar)
+        bgt     t6, t0, amunt       # G = 1 i (R o S): al següent
+        andi    t0, t3, 1           # empat: al parell
+        beq     t0, zero, codificar
+amunt:
+        addi    t3, t3, 1
+        li      t0, 0x800           # 1 << 11: la mantissa arriba a 2?
+        bltu    t3, t0, codificar
+        srli    t3, t3, 1
+        addi    a3, a3, 1
+codificar:
+        # Pas 5. Codificar (comprovant desbordament i subdesbordament)
+        li      t0, 31
+        bge     a3, t0, infinit     # Eu >= 31: desbordament
+        blez    a3, subdesbord      # Eu <= 0: subdesbordament
+        andi    t3, t3, 0x3FF       # treure el bit ocult
+        slli    a3, a3, 10
+        slli    a1, a1, 15
+        or      t1, a1, a3
+        or      t1, t1, t3          # A <- S | Eu | F
+        j       fi_suma
+infinit:
+        slli    a1, a1, 15
+        li      t0, 0x7C00
+        or      t1, a1, t0          # A <- ±inf
+        j       fi_suma
+subdesbord:
+        slli    t1, a1, 15          # A <- ±0 (sense subnormals)
+        j       fi_suma
+zero_exacte:
+        li      t1, 0               # A + (-A) = +0 amb RNE
+fi_suma:
+```
+
+Amb els operands de @exr-t5-ops-half-suma, la rutina dona `0xE4FE` i `0x4DF0`, els mateixos resultats que el càlcul a mà.
+
+Observacions:
+
+- Si els signes són iguals, la suma pot produir ròssec (bit 14). Llavors es desplaça 1 posició a la dreta, i el bit que surt s'afegeix a l'sticky en lloc de perdre's.
+- Si els signes són oposats, la resta pot cancel·lar bits de més pes. Llavors es desplaça a l'esquerra fins que el bit ocult torna a la posició 13. Si la resta és exactament 0, el resultat és $+0$.
+- L'arrodoniment llegeix els 3 bits de menys pes com un número: $GRS < 100_2$ trunca, $GRS > 100_2$ arrodoneix al següent, i $GRS = 100_2$ és l'empat. És la mateixa regla de la taula de @sec-bits-de-guarda.
+- El desbordament i el subdesbordament es comproven en codificar, **després** d'arrodonir. Si l'arrodoniment fa que la mantissa arribi a 2, l'exponent s'incrementa, i aquest increment també pot provocar desbordament.
+
+**b) Producte $A = A \times B$, amb indicadors de desbordament**
+
+En multiplicar, el resultat té el biaix dues vegades: $E_u = E_{u,A} + E_{u,B} - 15$. El producte de dues mantisses d'11 bits té 21 o 22 bits i es calcula amb `mul`, que forma part de l'extensió M de RISC-V (RARS la inclou). Com que es disposa del producte sencer, l'arrodoniment RNE compara directament el residu descartat amb ½ ULP. Això equival a avaluar $G$, $R$ i $S$.
+
+Els indicadors es deixen a `a0` amb la mateixa disposició que el camp `fflags` del registre `fcsr` (@nte-fcsr): bit 2 = OF (desbordament) i bit 1 = UF (subdesbordament). A diferència de `fflags`, aquests indicadors no són *sticky*: la rutina posa `a0` a 0 a l'inici de cada producte.
+
+```{.s filename="RV32IM"}
+prod_half:
+        li      a0, 0               # a0 <- indicadors: bit 2 = OF, bit 1 = UF
+        # Descomposició en camps
+        srli    a3, t1, 10
+        andi    a3, a3, 0x1F        # a3 <- Eu de A
+        srli    a4, t2, 10
+        andi    a4, a4, 0x1F        # a4 <- Eu de B
+        andi    t3, t1, 0x3FF
+        ori     t3, t3, 0x400       # t3 <- 1,F de A (bit ocult)
+        andi    t4, t2, 0x3FF
+        ori     t4, t4, 0x400       # t4 <- 1,F de B
+        # Pas 1. Sumar els exponents
+        add     a3, a3, a4
+        addi    a3, a3, -15         # Eu = EuA + EuB - 15 (un sol biaix)
+        # Pas 2. Multiplicar les mantisses (11 x 11 bits -> 21 o 22 bits)
+        mul     t3, t3, t4          # t3 <- producte, a [2^20, 2^22)
+        # Pas 3. Signe
+        xor     a1, t1, t2
+        srli    a1, a1, 15
+        andi    a1, a1, 1           # a1 <- SA xor SB
+        # Pas 4. Normalitzar: t5 <- nombre de bits a descartar
+        li      t5, 10
+        li      t0, 0x200000        # 1 << 21: producte >= 2?
+        bltu    t3, t0, normalitzat
+        li      t5, 11
+        addi    a3, a3, 1
+normalitzat:
+        # Pas 5. Arrodonir (RNE): residu descartat vs. 1/2 ULP
+        li      t0, 1
+        sll     t0, t0, t5
+        addi    t0, t0, -1          # t0 <- màscara dels bits descartats
+        and     t6, t3, t0          # t6 <- residu
+        srl     t3, t3, t5          # t3 <- mantissa d'11 bits
+        addi    t0, t0, 1
+        srli    t0, t0, 1           # t0 <- 1/2 ULP (G=1, R=S=0)
+        bltu    t6, t0, codif_p     # residu < 1/2 ULP: truncar
+        bltu    t0, t6, amunt_p     # residu > 1/2 ULP: al següent
+        andi    t0, t3, 1           # empat: al parell
+        beq     t0, zero, codif_p
+amunt_p:
+        addi    t3, t3, 1
+        li      t0, 0x800           # 1 << 11: la mantissa arriba a 2?
+        bltu    t3, t0, codif_p
+        srli    t3, t3, 1
+        addi    a3, a3, 1
+codif_p:
+        # Pas 6. Codificar (comprovant desbordament i subdesbordament)
+        li      t0, 31
+        bge     a3, t0, desbord     # Eu >= 31: desbordament
+        blez    a3, subdesbord_p    # Eu <= 0: subdesbordament
+        andi    t3, t3, 0x3FF       # treure el bit ocult
+        slli    a3, a3, 10
+        slli    a1, a1, 15
+        or      t1, a1, a3
+        or      t1, t1, t3          # A <- S | Eu | F
+        j       fi_prod
+desbord:
+        ori     a0, a0, 4           # OF
+        slli    a1, a1, 15
+        li      t0, 0x7C00
+        or      t1, a1, t0          # A <- ±inf
+        j       fi_prod
+subdesbord_p:
+        ori     a0, a0, 2           # UF
+        slli    t1, a1, 15          # A <- ±0 (sense subnormals)
+fi_prod:
+```
+
+Amb els operands de @exr-t5-ops-half-multiplicacio, la rutina dona `0x5215` i `0x785F` amb `a0 = 0`. Amb els de @exr-t5-assoc-distributiva b), $A \times B$ dona `0x7C00` ($+\infty$) amb `a0 = 4` (OF).
+
+**Atenció**: com a RISC-V (@nte-fcsr), el desbordament i el subdesbordament no interrompen l'execució. La rutina retorna un valor ($\pm\infty$ o $\pm 0$) i activa un indicador, i és el programa qui l'ha de consultar.
+
+:::
+
+<!-- ============ Problema 19 (t5-ops-rv32f-memoria) ============ -->
+
 ::: {#sol-t5-ops-rv32f-memoria .callout-tip}
 ## Solució: lectura, suma i comparació de `float` en memòria
 
@@ -859,6 +1538,8 @@ Per a `v[0] = 1.5` i `v[2] = 3.25`, $1{,}5 \not> 3{,}25$, per tant, `t0 = 0`.
 **Atenció**: `flt.s rd, rs1, rs2` avalua $rs1 < rs2$, no $rs1 > rs2$. Per implementar `a > b`, cal escriure `flt.s rd, b, a` (invertir l'ordre dels operands), **no** negar el resultat amb `xori`.
 :::
 
+<!-- ============ Problema 20 (t5-ops-rv32f-conversio) ============ -->
+
 ::: {#sol-t5-ops-rv32f-conversio .callout-tip}
 ## Solució: conversions entre `int` i `float`
 
@@ -903,6 +1584,8 @@ Es tracta d'un truncament, no d'un arrodoniment: el valor emmagatzemat ($3{,}900
 :::
 
 ## No-associativitat
+
+<!-- ============ Problema 21 (t5-assoc-suma) ============ -->
 
 ::: {#sol-t5-assoc-suma .callout-tip}
 ## Solució: no-associativitat de la suma en coma flotant
@@ -998,7 +1681,7 @@ B alineat:  0,0000011010 | 1 0 0   × 2⁴   (G R S)
 Suma:       1,1101000100 | 1 0 0   × 2⁴
 ```
 
-$G R S = 100$ és un empat: RNE arrodoneix al parell, i el bit de menys pes ja és 0. El resultat, $1{,}1101000100_2 times 2^4 = 29{,}0625$ (`0x4F44`), ha perdut el $2^{-7}$ de $B$ (la suma exacta és $29{,}0703125$).
+$G R S = 100$ és un empat: RNE arrodoneix al parell, i el bit de menys pes ja és 0. El resultat, $1{,}1101000100_2 \times 2^4 = 29{,}0625$ (`0x4F44`), ha perdut el $2^{-7}$ de $B$ (la suma exacta és $29{,}0703125$).
 
 *Pas 2: $(A + B) + C$*. Diferència d'exponents 1:
 
@@ -1043,6 +1726,8 @@ $$(A + B) + C = 41{,}1875 \neq 41{,}21875 = A + (B + C)$$
 Els dos resultats difereixen en una unitat de l'última posició ($2^{5-10} = 0{,}03125$). La suma exacta és $41{,}2109375$: $A + (B + C)$ n'és més a prop, perquè $B + C$ és exacta, mentre que $A + B$ perd els bits de menys pes de $B$ en un empat arrodonit cap avall.
 
 :::
+
+<!-- ============ Problema 22 (t5-assoc-distributiva) ============ -->
 
 ::: {#sol-t5-assoc-distributiva .callout-tip}
 ## Solució: no-distributivitat de la multiplicació sobre la suma
@@ -1124,6 +1809,8 @@ Els bits descartats són $G = 1$, $R = 0$ i $S = 0$: el residu val **exactament*
 $$F = 0000001001 + 1 = 0000001010$$
 
 $$A \times B = 0\ |\ 01010\ |\ 0000001010 = \texttt{0x280A} = 0{,}03155517578125$$
+
+(L'error comès és exactament ½ ULP $= 2^{-16}$.)
 
 <!-- (És l'únic problema resolt de T5 on el desempat «al parell» entra en joc: l'error comès és exactament ½ ULP $= 2^{-16}$.) -->
 
