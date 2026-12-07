@@ -18,12 +18,14 @@ Decisions pendents de criteri. Un cop preses, han d'aterrar a `13_contrib.qmd`. 
   | `contingut/t3-traduccio` | `!5`, T3 | `ab48732`, port hunk a hunk (2026-10-01) | No n'és ancestre, perquè el port és un commit nou: `git merge-base --is-ancestor` hi dirà «fora» |
   | `contingut/diapositives` | — | No s'hi fusiona encara | Les diapositives (D-128, D-129), no és de revisió: **es manté**. Etiqueta de la reunió del 9-12: `diapositives/prototip-2026-12-09-v2` (`714bad4`) |
   | `tema8` | `!8`, T8 | `80f8946`, commit de fusió de l'usuari (2026-10-06) | **Revisió parcial**, fins a §8.7 exclosa. Ja no és a `origin` (2026-12-05) |
+  | `tema9` | — | No s'hi ha fusionat | **Nova** (2026-12-07): 9 commits d'A9 (`0dc1ac2`–`a961648`), que també toquen P9, S9, `11_riscv.qmd`, `13_contrib.qmd`, el registre de decisions, `21_riscv/`, `registres.toml`, `svg.md`, `comprova.py`, `figlib.py`, `gen_T9.py`, `gen_regs.py` i el `Makefile`; la fusió de prova és neta |
 
   Les reescriptures d'A1–A2 (`!10`, `b10e4f5`, 2026-11-04) i d'A3 (`!11`, `7d3984e`, 2026-11-30) es van fusionar i les seves branques ja no són a `origin`. `build` només és al mirall de GitHub (sortida de CI) i no s'ha de tocar. Les branques es mesuren amb `git ls-remote`, dient de quin remot (regla 13 de la skill `escombrada`). 🗓️ Opcions: (a) conservar-les totes; (b) arxivar `temes456` i `contingut/t3-traduccio` amb l'etiqueta d'arxiu de `13_contrib.qmd §Convenció de noms de branques` i esborrar-les, i mantenir `tema8` fins que el revisor de T8 acabi (recomanació de Claude Code); (c) arxivar-les i esborrar-les totes tres. Executar-ho, quan es decideixi, és feina de Claude Code.
 
   ```bash
-  git fetch --prune origin && git ls-remote --heads origin               # contingut/diapositives, contingut/t3-traduccio, main, operacions, temes456, worktree-fix-ci-auto-riscv (2026-12-06)
-  git rev-list --count origin/main..origin/temes456                      # 4 (2026-12-06)
+  git fetch --prune origin && git ls-remote --heads origin               # contingut/diapositives, contingut/t3-traduccio, main, operacions, tema9, temes456, worktree-fix-ci-auto-riscv (2026-12-07)
+  git rev-list --count origin/main..origin/temes456                      # 4 (2026-12-07)
+  git rev-list --count origin/main..origin/tema9                         # 9 (2026-12-07)
   git merge-tree --write-tree --name-only origin/main origin/<branca>    # fusió de prova abans de tocar un fitxer que la branca també toca (D-64)
   ```
 
