@@ -779,6 +779,20 @@ Quan l'RSE rep el control per una interrupció (bit 31 de `mcause` val 1), ha d'
 3. Creuar amb `mie`: verificar quins d'aquests dispositius tenen el permís habilitat.
 4. Si n'hi ha més d'un, aplicar un criteri de **prioritat** per decidir quin s'atén primer.
 
+::: {#wrn-interrupcions-plic .callout-warning collapse=true}
+## El controlador d'interrupcions: el PLIC
+
+A RISC-V, els dispositius d'E/S no es connecten directament al processador, sinó a un **controlador d'interrupcions de plataforma** (*platform-level interrupt controller*, PLIC), que reuneix totes les peticions en un sol senyal: el que activa el bit `MEIP` de `mip`. Els registres del PLIC són mapats a memòria, i l'SO hi accedeix amb lectures i escriptures ordinàries:
+
+- **Identificador**: cada dispositiu que pot demanar una interrupció té un número, a partir de l'1. El 0 vol dir «cap interrupció».
+- **Permís**: un bit per dispositiu. És el que permet inhibir la interrupció d'un dispositiu concret.
+- **Prioritat**: un valor per dispositiu. La prioritat 0 vol dir que no interromp mai. Si dos dispositius tenen la mateixa prioritat, passa davant el d'identificador més petit.
+- **Llindar**: el PLIC només avisa el processador de les peticions amb una prioritat superior al llindar.
+- **Reclamació i finalització**: en atendre una interrupció externa, l'RSE llegeix un registre del PLIC, que li retorna l'identificador del dispositiu pendent de més prioritat i en desactiva la petició. Quan acaba de servir-lo, hi escriu el mateix identificador per indicar que ha acabat.
+
+Així, `mcause` diu que la interrupció és externa (codi 11), i el PLIC diu de quin dispositiu.
+:::
+
 ::: {#wrn-interrupcions-multiples .callout-warning collapse=true}
 ## Múltiples peticions simultànies
 
