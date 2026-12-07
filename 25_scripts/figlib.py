@@ -50,7 +50,7 @@ def xor_gate(x, cy, color=INK, fill="none"):
             + or_gate(x + 6, cy, color, fill))
 
 
-# ── Text, caixes i fletxes (gen_T7.py, gen_T8.py) ──────────
+# ── Text, caixes i fletxes (gen_T7.py, gen_T8.py, gen_T9.py) ──────────
 
 def t(x, y, s, size=11, color=INK, anchor="middle", bold=False, italic=False, mono=False):
     a = f'font-family="{MONO if mono else SANS}" font-size="{size}" fill="{color}" text-anchor="{anchor}"'
@@ -94,7 +94,7 @@ def svg(w, h, titol, desc, cos):
                                         f'<title>{titol}</title>', f'<desc>{desc}</desc>', *cos, '</svg>']) + '\n')
 
 
-# ── Vores compartides (svg.md §7; gen_regs.py, gen_MC.py, gen_T7.py, gen_T8.py) ──
+# ── Vores compartides (svg.md §7; gen_regs.py, gen_MC.py, gen_T7.py, gen_T8.py, gen_T9.py) ──
 
 _RECT = re.compile(r'<rect\b([^>]*?)\s*/>')
 _ATTR = re.compile(r'([\w-]+)="([^"]*)"')

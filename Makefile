@@ -39,6 +39,7 @@ registres:              ## regenera els registres versionats: diccionari de term
 	python3 25_scripts/gen_T4_sumador.py
 	python3 25_scripts/gen_T7.py
 	python3 25_scripts/gen_T8.py
+	python3 25_scripts/gen_T9.py
 	python3 25_scripts/comprova.py --taula
 	python3 25_scripts/autoproves.py --taula
 

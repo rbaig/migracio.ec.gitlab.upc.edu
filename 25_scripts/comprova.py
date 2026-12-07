@@ -93,6 +93,7 @@ CLASSES = [
     ('25_scripts/gen_T4_sumador.py', 'eina', set()),
     ('25_scripts/gen_T7.py', 'eina', set()),
     ('25_scripts/gen_T8.py', 'eina', set()),
+    ('25_scripts/gen_T9.py', 'eina', set()),
     ('13_contrib.qmd', 'contingut', {'documenta', 'html'}),
     ('10_continguts.qmd', 'contingut', {'html'}),
     ('*.qmd', 'contingut', set()),
@@ -288,6 +289,7 @@ def c_registres(ctx):
                        ((PY, '25_scripts/gen_T4_sumador.py', '--comprova'), 'les figures de gen_T4_sumador.py'),
                        ((PY, '25_scripts/gen_T7.py', '--comprova'), 'les figures de gen_T7.py'),
                        ((PY, '25_scripts/gen_T8.py', '--comprova'), 'les figures de gen_T8.py'),
+                       ((PY, '25_scripts/gen_T9.py', '--comprova'), 'les figures de gen_T9.py'),
                        ((PY, '25_scripts/autoproves.py', '--taula', '--comprova'), 'la taula de les autoproves de 13_contrib.qmd')]:
         rc, sortida = executa(*ordre)
         if rc:
