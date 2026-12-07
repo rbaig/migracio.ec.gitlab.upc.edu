@@ -238,8 +238,12 @@ def _generate_row(fields, row_y: int, total_bits: int, bit_msb_of_row: int,
     box_y = row_y + BIT_NUM_H
     box_h = ROW_H
     bits_from_left = 0
+    bit_lsb_of_row = bit_msb_of_row - sum(n for _, n, _ in fields) + 1
 
     for name, nbits, ckey in fields:
+        # Un camp sense nom és un tram en blanc (bits que el text no explica): no porta
+        # nom ni números de bit, tret dels dels extrems de la fila.
+        en_blanc = (name == '')
         c   = COLORS[ckey]
         x0  = MARGIN_L + bits_from_left * PX_PER_BIT
         w   = nbits * PX_PER_BIT
@@ -265,17 +269,22 @@ def _generate_row(fields, row_y: int, total_bits: int, bit_msb_of_row: int,
                 f'stroke="{c["stroke"]}" stroke-width="0.75"/>'
             )
 
-        lines.append(
-            f'<text x="{x0 + 1}" y="{row_y + BIT_NUM_H - 3}" '
-            f'font-family="{FONT_MONO}" font-size="10" fill="#6c757d" '
-            f'text-anchor="start">{bit_msb}</text>'
-        )
-        if bit_lsb != bit_msb:
+        if not en_blanc or bit_msb == bit_msb_of_row:
+            lines.append(
+                f'<text x="{x0 + 1}" y="{row_y + BIT_NUM_H - 3}" '
+                f'font-family="{FONT_MONO}" font-size="10" fill="#6c757d" '
+                f'text-anchor="start">{bit_msb}</text>'
+            )
+        if (bit_lsb != bit_msb and not en_blanc) or (en_blanc and bit_lsb == bit_lsb_of_row):
             lines.append(
                 f'<text x="{x0 + w - 1}" y="{row_y + BIT_NUM_H - 3}" '
                 f'font-family="{FONT_MONO}" font-size="10" fill="#6c757d" '
                 f'text-anchor="end">{bit_lsb}</text>'
             )
+
+        if en_blanc:
+            bits_from_left += nbits
+            continue
 
         fs_h = _fs_horizontal(name, w)
         fs_v = _fs_vertical(name, box_h)
