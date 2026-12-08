@@ -604,9 +604,11 @@ Decisions de l'usuari, a proposta de Claude Code. Hi havia cinc esquemes de colu
 
 ### D-90
 
-**Exemples plegables a l'HTML i remissió de l'enunciat a la solució: pilot de T1** · `13_contrib.qmd §Problemes i solucions`, `§Callouts`, `§Renderitzar el projecte` · 2026-10-09
+**Exemples plegables a l'HTML (pilot de T1) i la solució de cada problema sota el seu enunciat** · `13_contrib.qmd §Problemes i solucions`, `§Callouts`, `§Renderitzar el projecte` · 2026-10-09, 2026-12-08
 
-Decisió de l'usuari: un pilot a T1. El filtre `plegables.lua` plega a l'HTML, amb `<details>`, la solució dels exemples d'A1 amb el format **Pregunta** → **Solució** → **Resposta** (div `.resposta`), i afegeix a cada enunciat de P1 la remissió a la seva solució. La remissió la genera el filtre a partir de l'slug compartit ([D-22](#d-22)): escrita a mà, seria una segona còpia de la correspondència. `<details>` i no un callout imbricat, perquè el plegable és part de l'exemple. Estendre-ho és decisió de la reunió del 2 de novembre (`TODO.md`).
+Decisió de l'usuari (2026-10-09): un pilot a T1. El filtre `plegables.lua` plega a l'HTML, amb `<details>`, la solució dels exemples d'A1 amb el format **Pregunta** → **Solució** → **Resposta** (div `.resposta`). `<details>` i no un callout imbricat, perquè el plegable és part de l'exemple. Estendre-ho als altres temes és decisió de la reunió de coordinació (`TODO.md`).
+
+Solucions sota l'enunciat (l'«opció A» de l'usuari, del 2026-10-09; feta el 2026-12-08, «Integrar Sx a Px», per presentar-la a la reunió del grup del 9-12-2026). L'usuari: «"Problemes" i "Solucions" oberts a l'hora no em sembla un cas d'ús realista». Les fonts no canvien: P i S continuen en fitxers separats, i el filtre encasta a l'HTML cada solució, plegada, al final del seu enunciat; al PDF hi posa la remissió a la solució, perquè en paper no es pot plegar i imprimir només els enunciats és un ús real. La correspondència la dona l'slug compartit ([D-22](#d-22)): escrita a mà, seria una segona còpia. L'opció B, ajuntar les fonts en un fitxer per tema, es va descartar. La part «Solucions» es conserva a l'HTML (decisió de l'usuari, 2026-12-08): treure-la demana dos renders, un per format, i es decidirà amb els col·legues. Els identificadors de dins la còpia porten el sufix `-encastat`, perquè l'HTML no en tingui cap de duplicat.
 
 ### D-101
 
