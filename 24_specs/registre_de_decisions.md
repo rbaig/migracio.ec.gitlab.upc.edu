@@ -66,6 +66,14 @@ Decisió de l'usuari (2026-12-06): les diapositives d'un tema van en un sol `.qm
 
 Decisió de l'usuari (2026-12-06), en fer la presentació de l'assignatura (sessió 1 de `D1.qmd`): les diapositives no porten cap nom de professor, horari, aula ni data, sinó les URL genèriques on hi són: els [horaris](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/horaris) i els [exàmens](https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/examens) de la FIB, i el professorat a la [pàgina de l'assignatura](https://docencia.ac.upc.edu/FIB/grau/EC/). Les diapositives són comunes a tots els grups i a tots els cursos; les dades de cada grup canvien i ja són en aquestes pàgines.
 
+### D-131
+
+**Diapositives: una part del llibre, només a l'HTML, i etiquetes que diuen les classes que contenen** · `13_contrib.qmd §Diapositives`, `§Renderitzar el projecte`, `05_diapositives/README.md` · 2026-12-08
+
+Part del llibre. Petició de l'usuari (2026-12-06 i 2026-12-08: «un apartat més a `_quarto.yml` per mostrar-lo als col·legues» a la reunió del grup del 9-12-2026). Un llibre de Quarto no admet capítols revealjs: la part «Diapositives» té una pàgina per tema (`05_diapositives/llibre/Dx.qmd`), amb la presentació incrustada i els enllaços a l'HTML i al PDF de les diapositives, que el llibre copia com a recursos. El projecte de les diapositives exclou `llibre/` del seu render. Al PDF del llibre, la part no hi és: les diapositives són apaïsades i tenen el seu PDF, i un llibre no admet una llista de capítols per format; un filtre (`25_scripts/diapositives.lua`) en treu la part i els capítols, perquè `.content-visible` hi deixaria els títols (com a D-101).
+
+Etiquetes. Les dues primeres, `diapositives/prototip-2026-12-09` i `-v2`, deien per a quina reunió eren, però no què contenien. L'usuari (2026-12-08) hi va observar que el sistema podria reflectir millor el contingut. Proposta de Claude Code, amb «classe» en lloc de «s» o «sessió» per decisió de l'usuari («sessió ja es fa servir en molts llocs, classe és evident»): `diapositives/<AAAA-MM-DD>-classe<N>-<M>`, la data del tall i el rang de classes que conté, en la numeració seguida del pla de sessions. El nom ordena les etiquetes per data i diu el contingut; per a què és cada una, i la base dels materials, ho diu el missatge de l'etiqueta. Les dues anteriors es conserven amb el seu nom: ja són publicades.
+
 ## Decisions per tema
 
 ### D-4
