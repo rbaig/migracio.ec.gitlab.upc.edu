@@ -15,7 +15,9 @@ Quan la branca incorpori un `main` més nou (`git merge main`), aquesta taula s'
 
 ### A2 (sessions 3–6): sense les millores de `main`, de moment
 
-Decisió de l'usuari (2026-12-06): les diapositives de l'A2 parteixen de `27011d2` sense incorporar-hi cap millora de `main` fins que s'analitzin a fons els canvis dels revisors de T1–T3, en una sessió futura (la figura `A1_abstraccio_capes.svg` va resultar conceptualment errònia). Als apartats de la sessió 3 no hi ha cap error de `27011d2` que `main` esmeni. La figura dels formats és generada (`../auto_figs/compendi_registres__registre_light.svg`): cal haver renderitzat el llibre abans (`make`).
+Decisió de l'usuari (2026-12-06): les diapositives de l'A2 parteixen de `27011d2` sense incorporar-hi cap millora de `main` fins que s'analitzin a fons els canvis dels revisors de T1–T3, en una sessió futura (la figura `A1_abstraccio_capes.svg` va resultar conceptualment errònia). Als apartats de les sessions 3–6 no hi ha cap error de `27011d2` que `main` esmeni. Les dues afirmacions de RARS que la reescriptura canvia, comprovades a RARS 1.6: `.byte 0101` dona `0x41` (octal) i `.byte 'E'` dona `0x45`. El punt d'entrada dels programes és el de `27011d2`, sense etiqueta, fins que la reunió del 9-12-2026 decideixi la D-127 i la D-25.
+
+Les figures de l'A2 de `27011d2` que són generades (`../auto_figs/`: els formats d'instrucció, `compendi_registres__registre_light.svg` i `A2_instruccio_tipus_*`, i la memòria i l'ordre dels bytes, `A2_memoria_creix_avall__*`, `A2_big_endian__*` i `A2_little_endian__*`) demanen haver renderitzat el llibre abans (`make`). El llibre de `main` ja no les fa servir, però `24_specs/registres.toml` i `24_specs/memoria.toml` encara les defineixen: si mai se'n retiren, les diapositives les perden. `A2_acces_vector.svg` és a `22_figs_originals/conservats/`.
 
 ### Sessió 1 (T1): què s'ha agafat de `main`
 
@@ -101,5 +103,5 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 | Fitxer | Sessions fetes | Pendent |
 | :--- | :--- | :--- |
 | `prototip.qmd` | — | Revisió de l'usuari: el format de cada tipus de diapositiva |
-| `D2.qmd` | Sessió 3 | Sessions 4–6; inventari de l'A2 (sessió futura) |
+| `D2.qmd` | Sessions 3–6 | Les millores de l'A2 de `main` confirmades (I1–I18, «A2»); revisió de l'usuari |
 | `D1.qmd` | Sessions 1 i 2 | Revisió de l'usuari, amb l'anàlisi a fons dels canvis de T1–T3 (sessió futura) |
