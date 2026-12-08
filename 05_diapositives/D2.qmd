@@ -604,8 +604,8 @@ A la **teoria**, als **problemes** i als **exàmens**, si no s'indica el contrar
 # Sessió 4
 
 ::: {.notes}
-- Pla de sessions (110 min): els problemes 2.16 i 2.17 a l'inici (23 min); teoria, 32 diapositives a 3 min (96 min), tres més que el pla.
-- Prescindibles si no hi ha temps: l'expansió de `la` i el fragment de codi.
+- Pla de sessions (110 min): els problemes 2.16 i 2.17 a l'inici (23 min); teoria, 33 diapositives a 3 min (99 min), quatre més que el pla.
+- Prescindibles si no hi ha temps: l'expansió de `la`, el fragment de codi i el contingut de la memòria de les declaracions.
 :::
 
 ## Problema: d'assemblador a codi màquina {.problema}
@@ -858,6 +858,10 @@ La pseudoinstrucció `mv` (*move*) copia el valor d'un registre a un altre:
 
 [Les pseudoinstruccions no formen part de l'ISA: són al *RISC-V Assembly Programmer's Manual*, al qual remet l'especificació.]{.petit}
 
+::: {.notes}
+- Per què existeixen: copiar un registre no té cap instrucció pròpia, perquè es pot fer amb `addi rd, rs, 0`; però una suma per copiar fa el programa més difícil de llegir.
+:::
+
 ## `li`: càrrega d'un immediat
 
 `li` (*load immediate*) inicialitza un registre amb un literal de fins a 32 bits. L'expansió depèn del valor:
@@ -888,6 +892,8 @@ Si $lo_{12}[11] = 1$, l'`addi` en fa l'extensió de signe i $lo_{12}$ hi resta e
 
 1. `lui t1, 0x11224`: el valor ajustat ($\texttt{0x11223} + 1$).
 2. `addi t1, t1, -2048`: el valor immediat de 12 bits és $-2048$ (`0x800` en Ca2 de 12 bits); l'extensió de signe dona el resultat correcte.
+
+Comprovació: `lui` carrega `0x11224000`, i `addi` hi suma $-2048$: `0x11224000 - 0x800` = `0x11223800`.
 
 ::: {.notes}
 - On s'encallen: per què `0x11224` i no `0x11223`. Fer el compte a la pissarra.
@@ -1021,6 +1027,10 @@ suma:
 
 El `.text` **no porta cap etiqueta d'entrada**: l'execució comença a la seva **primera instrucció** (sessió 3).
 
+::: {.notes}
+- Les tres últimes instruccions acaben el programa. Les crides al sistema (`ecall`), al T9.
+:::
+
 ## Variables escalars i estructurades
 
 ::: {.callout-caution title="Essencial"}
@@ -1059,6 +1069,8 @@ Una variable declarada fora de qualsevol funció és **global**; dins d'un bloc 
 
 - **Variables globals**: **visibilitat global** i **durada permanent**. Existeixen durant tota l'execució del programa, en posicions de memòria fixes. En assemblador, es declaren al segment de dades **`.data`**.
 - **Variables locals**: **visibilitat local** i **durada temporal**. Es creen cada vegada que s'executa el bloc on es declaren, i deixen d'existir en sortir-ne. No tenen un espai fix: poden ser en registres o a memòria.
+
+Si la declaració omet el valor inicial, una variable global val **zero**, i una local té un valor **indeterminat**.
 
 ::: {.notes}
 - Una local `static` té visibilitat local i durada permanent (aprofundiment dels apunts).
@@ -1303,11 +1315,49 @@ A **EC**, es fa referència als tipus de variables tant amb la terminologia de C
 - Pregunta per a la classe: on comença `q`? A `0x10010002`: hi ha un byte de farciment després de `p`.
 :::
 
+## Exemple: el contingut de la memòria {.prescindible}
+
+Les declaracions de l'exemple anterior, a partir de `0x10010000` (*little-endian*):
+
+:::: {.columns}
+::: {.column width="50%"}
+```
+etiqueta  adreça        dada
+p:        0x10010000    0x00
+          0x10010001    --   (farciment)
+q:        0x10010002    0x0D
+          0x10010003    0x00
+r:        0x10010004    0xFF
+s:        0x10010005    0x0A
+          0x10010006    --   (farciment)
+          0x10010007    --   (farciment)
+```
+:::
+::: {.column width="50%"}
+```
+etiqueta  adreça        dada
+t:        0x10010008    0xFF
+          0x10010009    0x00
+          0x1001000A    0xAA
+          0x1001000B    0x10
+          0x1001000C    --   (farciment)
+            ...         --
+          0x1001000F    --   (farciment)
+u:        0x10010010    0x00
+          0x10010011    0x11
+            ...         ...
+          0x10010017    0x77
+```
+:::
+::::
+
+[Sense el `.align 3`, RARS posaria `u` a `0x1001000C`: només alinea el `.dword` a 4.]{.petit}
+
 # Sessió 5
 
 ::: {.notes}
-- Pla de sessions (110 min): el problema 2.4 a l'inici (10 min); teoria, 33 diapositives a 3 min (99 min).
-- Prescindibles si no hi ha temps: el comptador de programa, l'exemple del mode immediat i un tipus de punter per cada tipus.
+- Pla de sessions (110 min): el problema 2.4 a l'inici (10 min); teoria, 36 diapositives a 3 min (108 min), tres més que el pla.
+- Prescindibles si no hi ha temps: el comptador de programa, l'exemple del mode immediat, un tipus de punter per cada tipus i el punter local i el global.
 :::
 
 ## Problema: contingut de memòria per paraules {.problema}
@@ -1546,6 +1596,22 @@ En **RV32I**, com en tots els **RISC**, només les instruccions de **lectura** (
 
 L'immediat es reparteix en dos camps precisament per mantenir `rs1` i `rs2` a les mateixes posicions que a la resta de formats: el **maquinari** els descodifica més fàcilment.
 
+## Exemple: la codificació de `sw s7, 8(s8)`
+
+- `opcode` = `0x23` = `0100011`; `funct3` = `0x2` = `010`.
+- `rs1` = `s8` = `x24` = `11000` (la base); `rs2` = `s7` = `x23` = `10111` (la dada).
+- Desplaçament: $8$ = `000000001000` → `imm[11:5]` = `0000000`, `imm[4:0]` = `01000`.
+
+| `imm[11:5]` | `rs2` | `rs1` | `funct3` | `imm[4:0]` | `opcode` |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| `0000000` | `10111` | `11000` | `010` | `01000` | `0100011` |
+
+Hexadecimal: `0000 0001 0111 1100 0010 0100 0010 0011` = `0x017C2423`.
+
+::: {.notes}
+- És la instrucció de l'abocament de memòria de RARS de la sessió 3 (`0x017c2423`).
+:::
+
 ## Les variants de lectura i escriptura
 
 Les arquitectures RISC tenen diverses **variants** d'una mateixa instrucció, segons el tipus o la mida dels operands. Els mnemònics de lectura i escriptura diuen:
@@ -1609,7 +1675,7 @@ A **RV32I** no existeix ~~`lwu`~~: el registre ja és de 32 bits i no hi ha res 
 
 ## Enters de mitja paraula o byte: `lh`, `lb`, `sh`, `sb`
 
-- `lh` (*load half*) i `lb` (*load byte*) llegeixen **dos bytes** o **un byte** a partir de l'adreça efectiva. Com que el registre és de 32 bits, en fan l'**extensió de signe**.
+- `lh` (*load half*) i `lb` (*load byte*) llegeixen **dos bytes** o **un byte** a partir de l'adreça efectiva. Com que el registre és de 32 bits, en fan l'**extensió de signe**: repliquen el bit 15 (`lh`) o el bit 7 (`lb`).
 - `sh` (*store half*) i `sb` (*store byte*) copien a memòria els **dos bytes** o el **byte** de menys pes del registre font.
 
 ::: {.callout-caution title="Essencial"}
@@ -1743,6 +1809,10 @@ En **C**, a un punter se li assigna una adreça principalment de tres maneres:
 
 Es pot **inicialitzar en la declaració** amb `&x` o amb un altre punter; però una variable **global** només es pot inicialitzar amb una **expressió constant**: `int *p2 = p1;` només és vàlid en una variable local.
 
+::: {.notes}
+- Entre punters de tipus diferents, l'assignació és errònia: amb `int *p1;` i `char *p3;`, `p1 = p3;` fa que el compilador avisi.
+:::
+
 ## Assignació de punters en RV32I
 
 En **RV32I**, l'assignació d'un punter es fa:
@@ -1788,6 +1858,51 @@ p2:     .word   0       # null
 
 ::: {.notes}
 - On s'encallen: distingir l'adreça del punter (`@p1`, la de `la`) del valor del punter (`p1` = `&x`, el que llegeix `lw`).
+:::
+
+## Exemple: un punter local i un de global {.prescindible}
+
+:::: {.columns}
+::: {.column width="42%"}
+```c
+int v[100];
+char a = 'E', c = 'K';
+char *pglob = &a;
+
+void f() {
+    int *ploc;    // t0
+    ...
+    ploc = &v[8];
+    ...
+    pglob = &c;
+    ...
+}
+```
+:::
+::: {.column width="58%"}
+```s
+.data
+v:      .space  400
+a:      .byte   'E'
+c:      .byte   'K'
+pglob:  .word   a       # &a
+
+.text
+f:
+        ...
+        la      t0, v+32    # @v[0] + 8*4
+        ...
+        la      t1, c       # t1 = @c
+        la      t2, pglob   # t2 = @pglob
+        sw      t1, 0(t2)   # pglob = @c
+        ...
+```
+:::
+::::
+
+::: {.notes}
+- `ploc` és en un registre: n'hi ha prou de calcular l'adreça amb `la`. `pglob` és a memòria: cal l'adreça de `pglob` i un `sw`.
+- `la t0, v+32` és la notació EC; al laboratori, `la` + `addi`.
 :::
 
 ## Desreferència o indirecció
@@ -1856,6 +1971,35 @@ En **RV32I**, l'aritmètica de punters la gestiona el programador: si `p` és un
 - Les operacions permeses (aprofundiment): sumar o restar un enter, restar dos punters, `++`, `--` i comparar.
 :::
 
+## Exemple: l'escalat segons el tipus
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+char *p1;       // char = 1 byte
+int *p2;        // int = 4 bytes
+long long *p3;  // long long = 8 bytes
+...
+p1 = p1 + 3;
+p2 = p2 + 3;
+p3 = p3 + 3;
+```
+:::
+::: {.column width="50%"}
+`p1`, `p2` i `p3` són a `t1`, `t2` i `t3`:
+
+```s
+        addi    t1, t1, 3       # 3*1
+        addi    t2, t2, 12      # 3*4
+        addi    t3, t3, 24      # 3*8
+```
+:::
+::::
+
+::: {.clau}
+Sumar $N$ a un punter a elements de $T$ bytes suma $N \cdot T$ a l'adreça.
+:::
+
 ## Exemple: aritmètica de punters
 
 :::: {.columns}
@@ -1898,8 +2042,8 @@ p:      .word   0       # punter a enter
 # Sessió 6
 
 ::: {.notes}
-- Pla de sessions (110 min): el problema 2.7 a l'inici (10 min) i el 2.26 al final (15 min); teoria, 29 diapositives a 3 min (87 min).
-- Prescindibles si no hi ha temps: les matrius com a vectors de vectors, el decaïment d'una fila d'una matriu i les seqüències d'escapada.
+- Pla de sessions (110 min): el problema 2.7 a l'inici (10 min) i el 2.26 al final (15 min); teoria, 32 diapositives a 3 min (96 min), tres més que el pla.
+- Prescindibles si no hi ha temps: la inicialització parcial i el farciment, les matrius com a vectors de vectors, el decaïment d'una fila d'una matriu i les seqüències d'escapada.
 :::
 
 ## Problema: seguiment de `lw` i `sw` {.problema}
@@ -2047,11 +2191,49 @@ mat:    .word   11, 12, 13
 - RARS admet també espais com a separador, però GNU `as` no: a EC, comes.
 :::
 
+## Exemple: inicialització parcial i farciment {.prescindible}
+
+:::: {.columns}
+::: {.column width="55%"}
+```c
+short vec1[5] = {0, -1, 2, -3, 4};
+int vec2[100];
+int vec3[5] = {0, -1};
+int vec4[] = {1, 0, -2};    // 3 elements
+```
+
+```s
+.data
+vec1:   .half   0, -1, 2, -3, 4
+        .align  2
+vec2:   .space  400
+vec3:   .word   0, -1, 0, 0, 0
+vec4:   .word   1, 0, -2
+```
+:::
+::: {.column width="45%"}
+```
+etiqueta  adreça       dada
+vec1:     0x10010000   vec1[0]
+          0x10010002   vec1[1]
+            ...          ...
+          0x10010008   vec1[4]
+          0x1001000A   -- (farciment)
+vec2:     0x1001000C   vec2[0]
+          0x10010010   vec2[1]
+            ...          ...
+          0x10010198   vec2[99]
+```
+:::
+::::
+
+[Els elements no inicialitzats valen zero en un vector global (`vec3`). Si el primer element és alineat, tots ho són: les mides són potències de 2.]{.petit}
+
 ## Reserva de memòria: `.space` i `.align`
 
 Per a vectors llargs no inicialitzats, la directiva `.space n` reserva `n` **bytes**. Els valors inicials són **zero**, a **RARS** i, per a les globals, en **C**; en **C**, una local sense inicialitzar té un valor **indeterminat**.
 
-Per assegurar l'alineació del tipus del vector, `.space` va precedida de `.align k`, que alinea l'adreça següent a un múltiple de $2^k$.
+`.space` no força cap alineació, perquè no sap la mida dels elements: per assegurar l'alineació del tipus del vector, va precedida de `.align k`, que alinea l'adreça següent a un múltiple de $2^k$.
 
 ::: {.callout-note title="RISC-V"}
 | Directiva | Operands | Descripció |
@@ -2065,14 +2247,18 @@ Per assegurar l'alineació del tipus del vector, `.space` va precedida de `.alig
 ## Exemple: un vector alineat
 
 ```c
+char a;
 int v[100];
 ```
 
 ```s
 .data
-        .align  2       # Força adreça múltiple de 4 (2^2)
+a:      .byte   0
+        .align  2       # Força adreça múltiple de 4 (2^2): salta 3 bytes
 v:      .space  400     # Reserva 400 bytes (100 enters * 4 bytes)
 ```
+
+[`a` és a `0x10010000`, i `v`, a `0x10010004`.]{.petit}
 
 ## C: el tipus d'un vector
 
@@ -2163,6 +2349,28 @@ vec[12] = h + vec[8];
 El compilador de C no comprova si l'índex és fora del rang del vector: suma l'índex a l'adreça i accedeix a la memòria resultant.
 :::
 
+## Exemple: accés amb un índex variable
+
+```c
+vec[i] = 10;
+```
+
+`i` és a `t0`, i `vec` és un vector global d'enters de 32 bits ($T = 4$):
+
+```s
+        la      t2, vec         # t2 = @vec[0]
+        slli    t1, t0, 2       # t1 = 4*i
+        add     t2, t2, t1      # t2 = @vec[0] + 4*i
+        li      t1, 10
+        sw      t1, 0(t2)       # vec[i] = 10
+```
+
+[`slli rd, rs1, n` desplaça `rs1` `n` bits a l'esquerra: multiplica per $2^n$ (T3).]{.petit}
+
+::: {.notes}
+- Amb un índex constant, el desplaçament es calcula a mà i va a l'immediat; amb un índex variable, cal calcular l'adreça amb instruccions.
+:::
+
 ## C: el decaïment de vectors a punters
 
 En **C**, en la majoria d'expressions, el nom d'un vector **decau** automàticament a un **punter al seu primer element** (de tipus `<tipus_element> *`), excepte quan és operand de `&` o de `sizeof`.
@@ -2213,6 +2421,22 @@ En **C**, en les sentències, l'operador `[]` precedit del nom d'un vector fa, p
 
 ::: {.notes}
 - Curiositat (aprofundiment): com que la suma és commutativa, `3[vec]` és vàlid i equival a `vec[3]`.
+:::
+
+## Punters i vectors: tres conseqüències
+
+`vec` és un vector global d'enters, i `p`, un punter a enter a `t0`.
+
+| C | RV32I | |
+| :--- | :--- | :--- |
+| `p = vec;` | `la t0, vec` | Un vector s'assigna a un punter (no a l'inrevés) |
+| `p[8] = 0;` | `sw zero, 32(t0)` | L'operador `[]` s'aplica als punters ($8 \cdot 4 = 32$) |
+| `*vec = 0;` | `la t0, vec`<br>`sw zero, 0(t0)` | L'operador `*` s'aplica als vectors |
+
+: {tbl-colwidths="[22,30,48]"}
+
+::: {.clau}
+`*(p + i)` i `p[i]` són equivalents: un punter es pot veure com un vector que comença a l'element apuntat.
 :::
 
 ## Accés a vectors amb bucles
@@ -2403,12 +2627,35 @@ alt3:   .byte   0101    # 'A' (octal)
 - Unicode i UTF-8 (aprofundiment): els caràcters no ASCII, com `ç` o `à`, ocupen més d'un byte.
 :::
 
+## Propietats de la codificació ASCII
+
+- **Ordre alfabètic**: les minúscules (de l'alfabet anglès) tenen codis consecutius a partir del 97 (`0x61`); les majúscules, a partir del 65 (`0x41`), i els dígits `'0'`–`'9'`, a partir del 48 (`0x30`).
+- **Majúscula i minúscula**: es passa d'una a l'altra sumant o restant 32: `'a'` = `'A'` + 32; `'B'` = `'b'` − 32.
+- **Dígit i valor**: el caràcter `'1'` representa el valor 1, però el seu codi és 49 (`0x31`). Valor + 48 (o + `'0'`) = caràcter: 1 + `'0'` = `'1'`.
+
+::: {.clau}
+En C, un `char` és un enter de 8 bits: als caràcters s'hi apliquen els mateixos operadors que als enters (`'a' < 'b'`, `'a' + 2 == 'c'`).
+:::
+
+::: {.notes}
+- Una altra manera, per a la sessió 7 (operacions bit a bit): el bit 5 val 0 a les majúscules i 1 a les minúscules. `'c'` = `'C'` | `00100000`; `'D'` = `'d'` & `11011111`.
+:::
+
 ## Cadenes de caràcters
 
 Una **cadena de caràcters** (*string*) és una seqüència de caràcters.
 
 - En **C**, és un vector de caràcters, de tipus `char[<quantitat_caracters + 1>]`, que acaba **sempre** amb el caràcter nul, `'\0'`: el **sentinella**, que indica el final de la cadena. El nom de la cadena decau a un punter al primer caràcter.
 - En **RV32I**, és una seqüència de bytes a memòria, en ASCII, que també acaba amb un byte nul (`0x00`).
+
+La cadena `"Cap"` ocupa 4 bytes:
+
+```
+'C'  = 67
+'a'  = 97
+'p'  = 112
+'\0' = 0
+```
 
 ## Directives de cadenes de caràcters
 
@@ -2449,6 +2696,41 @@ str3:   .ascii  "Mapa"  # "Mapa", sense byte nul
 ::: {.notes}
 - Pregunta per a la classe: quants bytes ocupa `str1` a memòria? Cinc: quatre caràcters i el sentinella.
 :::
+
+## Exemple: recorregut d'una cadena de caràcters
+
+:::: {.columns}
+::: {.column width="36%"}
+```c
+char nom[80];
+
+void main() {
+    int n = 0;
+    ...
+    while (nom[n] != '\0')
+        n++;
+    ...
+}
+```
+
+Compta els caràcters de `nom`; `n` és a `t0`.
+:::
+::: {.column width="64%"}
+```s
+        mv      t0, zero            # n = 0
+        la      t1, nom             # t1 = @nom[0]
+while:
+        add     t3, t1, t0          # t3 = @nom[n]
+        lb      t2, 0(t3)           # t2 = nom[n]
+        beq     t2, zero, fiwhile   # nom[n] == '\0'?
+        addi    t0, t0, 1           # n++
+        j       while
+fiwhile:
+```
+:::
+::::
+
+[Els caràcters s'hi llegeixen amb `lb` (o `lbu`) i s'hi escriuen amb `sb`: un element = 1 byte, i l'índex no cal escalar-lo.]{.petit}
 
 ## Problema: bucles sobre un vector {.problema}
 
