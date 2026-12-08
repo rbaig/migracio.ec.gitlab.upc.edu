@@ -99,7 +99,7 @@ Des d'aquest directori:
 
 ```bash
 quarto preview D1.qmd    # obre el navegador i refresca en desar
-quarto render            # tots els .qmd: un .html autocontingut al costat de cada un
+quarto render            # tots els .qmd (no els de llibre/): un .html autocontingut al costat de cada un
 ```
 
 **Versió PDF**: `./pdf.sh` (o `./pdf.sh D1.html`), després del render, fa un `.pdf` al costat de cada `.html` amb Chrome o Chromium sense interfície i el mode d'impressió de revealjs (`?print-pdf`): una pàgina per diapositiva, les aparicions progressives ja fetes, el tema clar i sense notes. Cal connexió (MathJax). Els `.pdf` no es versionen. El botó de baixada (a dalt a la dreta, com a la web del llibre) enllaça el `.pdf` del mateix nom, al mateix directori.
@@ -108,7 +108,17 @@ Cada `.html` porta a dins les figures i l'estil, i es pot passar com un sol fitx
 
 **Tema clar i fosc.** Sense cap tria, les diapositives fan servir el tema que demana el navegador (`prefers-color-scheme`). L'interruptor (a dalt a la dreta, el mateix de la web del llibre) o la tecla **T** el canvien, i el navegador ho recorda. Els colors són a `estil.scss` («Tema clar i fosc»): la paleta fosca és la de les figures del llibre (`24_specs/svg.md §13`), i el codi fa servir `a11y-dark`, com el llibre en fosc. Les figures, en fosc, s'inverteixen conservant el to (un filtre CSS), en lloc de fer-ne una variant per `gen_dark.py`, perquè aquest projecte no té pre-render.
 
-Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el render del llibre no el llegeix. Quarto no veu cap fitxer d'entrada si la ruta passa per un directori ocult: des d'un *worktree* de `.claude/worktrees/`, cal renderitzar-ne una còpia de fora.
+Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el render del llibre no el llegeix. Quarto no veu cap fitxer d'entrada si la ruta passa per un directori ocult: des d'un *worktree* de `.claude/worktrees/`, `quarto render D1.qmd`, amb el nom del fitxer, sí que funciona (comprovat el 2026-12-08).
+
+**El llibre** ([D-131](../24_specs/registre_de_decisions.md#d-131)). La part «Diapositives» del llibre té una pàgina per tema, `llibre/Dx.qmd`, amb la presentació incrustada i els enllaços a `Dx.html` i `Dx.pdf`, que el llibre copia com a recursos (`resources:` del `_quarto.yml` del llibre). El render d'aquest directori exclou `llibre/`, i el del llibre en treu la part del PDF. L'ordre: el llibre (`make`, per a les figures generades), les diapositives (`quarto render` i `./pdf.sh`) i el llibre una altra vegada, perquè en copiï l'HTML i el PDF. Les pàgines de `llibre/` no es poden renderitzar soles (`quarto render 05_diapositives/llibre/D1.qmd`): Quarto les renderitza amb el projecte més proper, que és aquest, sense les variables ni les referències del llibre (comprovat el 2026-12-08); cal el render del llibre sencer. Un tema nou: el seu `Dx.qmd`, la seva pàgina a `llibre/` i la seva línia a la part «Diapositives» del `_quarto.yml` del llibre.
+
+**Etiquetes** ([D-131](../24_specs/registre_de_decisions.md#d-131)). Cada versió que es presenta o es distribueix porta una etiqueta anotada `diapositives/<AAAA-MM-DD>-classe<N>-<M>`: la data del tall i les classes que conté, en la numeració seguida del pla de sessions (la classe N és la «Sessió N» de les diapositives). El missatge diu per a què és i la base dels materials.
+
+| Etiqueta | Contingut | Per a |
+| :--- | :--- | :--- |
+| `diapositives/prototip-2026-12-09` | El prototip i la sessió 2 de D1 | La reunió del grup del 9-12-2026 (primera versió) |
+| `diapositives/prototip-2026-12-09-v2` | El prototip i la sessió 2 de D1, amb el tema clar i fosc i les notes de l'orador | La reunió del grup del 9-12-2026 |
+| `diapositives/2026-12-08-classe1-6` | D1 (classes 1 i 2) i D2 (classes 3–6), i la part «Diapositives» del llibre | La reunió del grup del 9-12-2026 |
 
 ## Convencions
 
@@ -135,5 +145,5 @@ Aquest directori és un projecte Quarto a part del llibre (`_quarto.yml`), i el 
 | Fitxer | Sessions fetes | Pendent |
 | :--- | :--- | :--- |
 | `prototip.qmd` | — | Revisió de l'usuari: el format de cada tipus de diapositiva |
-| `D2.qmd` | Sessions 3–6 | Les millores de l'A2 de `main` confirmades (I1–I18, «A2»); revisió de l'usuari |
+| `D2.qmd` | Sessions 3–6 | Revisió de l'usuari (les millores de l'A2 de `main` confirmades, I1–I18, ja hi són: «A2») |
 | `D1.qmd` | Sessions 1 i 2 | Revisió de l'usuari, amb l'anàlisi a fons dels canvis de T1–T3 (sessió futura) |
