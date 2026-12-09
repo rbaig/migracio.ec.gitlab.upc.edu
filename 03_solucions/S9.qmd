@@ -182,7 +182,7 @@ c) **Vertader.** En un accés no alineat, `mtval` conté l'adreça que ha causat
 
 d) **Fals.** En mode directe, totes les excepcions i interrupcions salten a `BASE`, `0x80000100`, i és l'RSE qui llegeix `mcause` (@imp-mtvec-ec). `BASE + 4 × causa` només s'aplica a les interrupcions, i només en mode vectoritzat.
 
-e) **Vertader.** En entrar a l'RSE, el maquinari copia `MIE` a `MPIE` i posa `MIE` a 0: les interrupcions queden inhibides. `mret` restaura `MIE` des de `MPIE` (@sec-ei-flux-hardware-accions, @sec-ei-rse-mret).
+e) **Vertader.** En entrar a l'RSE, el maquinari copia `MIE` a `MPIE`, posa `MIE` a 0 i passa a mode M: les interrupcions queden inhibides. `mret` restaura `MIE` des de `MPIE` i torna al mode U, on les interrupcions sempre estan habilitades globalment (@sec-ei-flux-hardware-accions, @sec-ei-rse-mret, @nte-mstatus).
 
 f) **Vertader.** Una crida al sistema des del mode U té el codi 8.
 
@@ -245,7 +245,7 @@ h) **Vertader.** És una interrupció, amb el bit 31 a 1, i l'externa en mode M 
 **b)** Per habilitar les interrupcions en RISC-V cal:
 
 1. Habilitar el permís específic del tipus d'interrupció al registre `mie` (per exemple, `MEIE` = bit 11 per a interrupcions externes).
-2. Habilitar el permís global `MIE` (bit 3 de `mstatus`).
+2. Habilitar el permís global `MIE` (bit 3 de `mstatus`). Cal si el codi que s'ha de poder interrompre s'executa en mode M; en mode U, les interrupcions sempre estan habilitades globalment (@nte-mstatus).
 
 ```{.s filename="RV32IZicsr"}
         # Habilitar interrupcions externes (MEIE = bit 11 de mie)
@@ -257,7 +257,7 @@ h) **Vertader.** És una interrupció, amb el bit 31 a 1, i l'externa en mode M 
         csrrs   x0, mstatus, t0
 ```
 
-**c)** El bit `MIE` (bit 3 de `mstatus`) és el **permís global**: si val 0, cap interrupció no s'atén, independentment de la resta de bits. El bit `MTIE` (bit 7 de `mie`) és la **màscara específica** de les interrupcions de temporitzador en mode M: si val 0, les interrupcions de temporitzador queden inhibides fins i tot quan `MIE = 1`. Cal que tots dos valguin 1 (i el bit corresponent de `mip` estigui actiu) perquè una interrupció de temporitzador sigui atesa.
+**c)** El bit `MIE` (bit 3 de `mstatus`) és el **permís global** del mode M: si val 0, cap interrupció no s'atén mentre el processador és en mode M, independentment de la resta de bits. El bit `MTIE` (bit 7 de `mie`) és la **màscara específica** de les interrupcions de temporitzador en mode M: si val 0, les interrupcions de temporitzador queden inhibides fins i tot quan `MIE = 1`. En mode M, cal que tots dos valguin 1 (i que el bit corresponent de `mip` estigui actiu) perquè una interrupció de temporitzador sigui atesa; en mode U, n'hi ha prou amb `MTIE` i la petició pendent, perquè el permís global hi és sempre.
 :::
 
 ::: {#sol-t9-exc-interrupcions-io .callout-tip}
@@ -379,7 +379,7 @@ rse_ret_teclat:
         mret
 ```
 
-**c)** El codi de causa (`mcause`, codi 11) i el bit `MEIP` de `mip` indiquen que hi ha una **interrupció externa** pendent, però no quin dispositiu específic l'ha causada. Per identificar que la interrupció prové del teclat cal llegir directament el **registre d'estat del dispositiu** (`0xF0001000`, bit 0): és l'únic lloc on el controlador del teclat indica que té una dada disponible. En sistemes amb múltiples dispositius d'E/S, l'RSE ha d'interrogar cadascun per determinar quin ha generat la petició.
+**c)** El codi de causa (`mcause`, codi 11) i el bit `MEIP` de `mip` indiquen que hi ha una **interrupció externa** pendent, però no quin dispositiu específic l'ha causada. Per identificar que la interrupció prové del teclat cal llegir directament el **registre d'estat del dispositiu** (`0xF0001000`, bit 0): és l'únic lloc on el controlador del teclat indica que té una dada disponible. En sistemes amb múltiples dispositius d'E/S, l'RSE ha d'interrogar cadascun per determinar quin ha generat la petició, o bé preguntar-ho al controlador d'interrupcions, que li retorna l'identificador del dispositiu (@wrn-interrupcions-plic).
 :::
 
 ## Fallada de pàgina
@@ -401,9 +401,10 @@ Cal recordar que, a RISC-V, la fallada de pàgina només es produeix quan la pà
 **b)** El flux que ha de seguir l'RSE (la rutina completa és a @sec-ei-tlb-modes-rutina):
 
 1. Llegir `mtval` per obtenir l'adreça virtual que ha causat la fallada.
-2. Extreure'n el VPN (els bits per sobre del desplaçament de pàgina) i localitzar la PTE corresponent a la taula de pàgines del procés actiu (a partir del registre de taula de pàgines; `satp` en mode S).
+2. Extreure'n el VPN (els bits per sobre del desplaçament de pàgina) i localitzar la PTE corresponent a la taula de pàgines del procés actiu (a partir del registre de taula de pàgines, `satp`).
 3. Si l'adreça no pertany a cap regió vàlida del procés, avortar el programa (*segmentation fault*).
-4. Si la pàgina és vàlida però no present ($V = 0$): copiar-la del disc a un marc lliure (reemplaçant-ne un si cal, i escrivint-lo prèviament al disc si té $D = 1$) i actualitzar la PTE ($V \leftarrow 1$, $PPN \leftarrow$ marc assignat, $D \leftarrow 0$).
-5. Executar `sfence.vma` perquè el TLB no conservi cap còpia obsoleta de la PTE i el recorregut de la taula de pàgines la torni a llegir.
-6. No incrementar `mepc`: la instrucció causant s'ha de **reexecutar**; en la reexecució, el recorregut de la taula de pàgines trobarà la PTE vàlida i l'accés es completarà.
+4. Si la pàgina és a la memòria física ($V = 1$), la fallada és per permís (per exemple, una escriptura amb $E = 0$): avortar el programa, perquè reexecutar la instrucció repetiria l'excepció.
+5. Si la pàgina no és a la memòria física ($V = 0$): copiar-la del disc a un marc lliure (reemplaçant-ne un si cal, i escrivint la pàgina víctima prèviament al disc si té $D = 1$) i actualitzar la PTE ($V \leftarrow 1$, $PPN \leftarrow$ marc assignat, $D \leftarrow 0$).
+6. Si s'ha reemplaçat una pàgina, posar $V \leftarrow 0$ a la PTE de la pàgina víctima i executar `sfence.vma` per invalidar-ne l'entrada del TLB: altrament, el TLB en conservaria una còpia obsoleta, que traduiria cap a un marc que ja és d'una altra pàgina.
+7. No incrementar `mepc`: la instrucció causant s'ha de **reexecutar**; en la reexecució, el recorregut de la taula de pàgines trobarà la PTE vàlida i l'accés es completarà.
 :::

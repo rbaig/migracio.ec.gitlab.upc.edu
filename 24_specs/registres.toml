@@ -19,6 +19,10 @@
 #     ...
 #   ]
 #
+# Un camp amb el nom buit ("") és un tram en blanc: bits que el text no explica.
+# Es dibuixa sense nom ni números de bit (tret dels extrems de la fila), amb el
+# color "R". És el que es fa amb mstatus, mip i mie (A9), com al tema antic.
+#
 # Claus de color (COLOR):
 #   "R"  Reservat / WPRI    gris    fill=#f8f9fa  stroke=#adb5bd
 #   "B"  Habilitació        blau    fill=#cfe2ff  stroke=#084298
@@ -166,6 +170,7 @@ fields  = [
 ]
 
 # ── T9: mstatus ───────────────────────────────────────────────────────────────
+# Només es rotulen els camps que A9 explica (MPP, MPIE i MIE). El registre sencer,
 # Priv Spec 1.12 RV32:
 # 31:SD  30–23:WPRI  22:TSR  21:TW  20:TVM  19:MXR  18:SUM  17:MPRV
 # 16–15:XS  14–13:FS  12–11:MPP  10–9:VS  8:SPP
@@ -173,32 +178,18 @@ fields  = [
 
 [registers.A9_mstatus]
 title = "Registre d'estat de màquina mstatus (RV32I Zicsr)"
-desc  = "SD(31), WPRI(30–23), TSR(22), TW(21), TVM(20), MXR(19), SUM(18), MPRV(17), XS(16–15), FS(14–13), MPP(12–11), VS(10–9), SPP(8), MPIE(7), UBE(6), SPIE(5), WPRI(4), MIE(3), WPRI(2), SIE(1), WPRI(0)."
+desc  = "MPP(12–11), MPIE(7) i MIE(3). La resta de bits, en blanc, són camps que A9 no explica."
 
 [[registers.A9_mstatus.rows]]
 bit_msb = 31
 fields  = [
-  ["SD",   1, "A"],
-  ["WPRI", 8, "R"],
-  ["TSR",  1, "A"],
-  ["TW",   1, "A"],
-  ["TVM",  1, "A"],
-  ["MXR",  1, "A"],
-  ["SUM",  1, "A"],
-  ["MPRV", 1, "A"],
-  ["XS",   2, "V"],
-  ["FS",   2, "V"],
-  ["MPP",  2, "G"],
-  ["VS",   2, "V"],
-  ["SPP",  1, "G"],
-  ["MPIE", 1, "B"],
-  ["UBE",  1, "R"],
-  ["SPIE", 1, "B"],
-  ["WPRI", 1, "R"],
-  ["MIE",  1, "B"],
-  ["WPRI", 1, "R"],
-  ["SIE",  1, "B"],
-  ["WPRI", 1, "R"],
+  ["",     19, "R"],
+  ["MPP",   2, "G"],
+  ["",      3, "R"],
+  ["MPIE",  1, "B"],
+  ["",      3, "R"],
+  ["MIE",   1, "B"],
+  ["",      3, "R"],
 ]
 
 # ── T9: mtvec ─────────────────────────────────────────────────────────────────
@@ -240,53 +231,42 @@ fields  = [
 ]
 
 # ── T9: mip ───────────────────────────────────────────────────────────────────
+# Només es rotulen els bits de mode M (a mie, igual). El registre sencer,
 # Priv Spec 1.12: bits 31–12 WPRI; 11:MEIP 10:WPRI 9:SEIP 8:WPRI
 #                 7:MTIP 6:WPRI 5:STIP 4:WPRI 3:MSIP 2:WPRI 1:SSIP 0:WPRI
 
 [registers.A9_mip]
 title = "Registre d'interrupcions pendents mip (RV32I Zicsr)"
-desc  = "MEIP(11), SEIP(9), MTIP(7), STIP(5), MSIP(3), SSIP(1); resta WPRI."
+desc  = "MEIP(11), MTIP(7) i MSIP(3), els bits de mode M. La resta de bits, en blanc, són reservats o d'altres modes."
 
 [[registers.A9_mip.rows]]
 bit_msb = 31
 fields  = [
-  ["WPRI", 20, "R"],
+  ["",     20, "R"],
   ["MEIP",  1, "B"],
-  ["WPRI",  1, "R"],
-  ["SEIP",  1, "B"],
-  ["WPRI",  1, "R"],
+  ["",      3, "R"],
   ["MTIP",  1, "B"],
-  ["WPRI",  1, "R"],
-  ["STIP",  1, "B"],
-  ["WPRI",  1, "R"],
+  ["",      3, "R"],
   ["MSIP",  1, "B"],
-  ["WPRI",  1, "R"],
-  ["SSIP",  1, "B"],
-  ["WPRI",  1, "R"],
+  ["",      3, "R"],
 ]
 
 # ── T9: mie ───────────────────────────────────────────────────────────────────
 
 [registers.A9_mie]
 title = "Registre d'habilitació d'interrupcions mie (RV32I Zicsr)"
-desc  = "MEIE(11), SEIE(9), MTIE(7), STIE(5), MSIE(3), SSIE(1); resta WPRI."
+desc  = "MEIE(11), MTIE(7) i MSIE(3), els bits de mode M. La resta de bits, en blanc, són reservats o d'altres modes."
 
 [[registers.A9_mie.rows]]
 bit_msb = 31
 fields  = [
-  ["WPRI", 20, "R"],
+  ["",     20, "R"],
   ["MEIE",  1, "B"],
-  ["WPRI",  1, "R"],
-  ["SEIE",  1, "B"],
-  ["WPRI",  1, "R"],
+  ["",      3, "R"],
   ["MTIE",  1, "B"],
-  ["WPRI",  1, "R"],
-  ["STIE",  1, "B"],
-  ["WPRI",  1, "R"],
+  ["",      3, "R"],
   ["MSIE",  1, "B"],
-  ["WPRI",  1, "R"],
-  ["SSIE",  1, "B"],
-  ["WPRI",  1, "R"],
+  ["",      3, "R"],
 ]
 
 # ── T9: satp (SV32) ───────────────────────────────────────────────────────────

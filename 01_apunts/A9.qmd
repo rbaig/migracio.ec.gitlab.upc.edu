@@ -68,7 +68,7 @@ RISC-V defineix tres **modes de privilegi**, que determinen quines **instruccion
 :::
 
 ::: {#imp-mode-ec .callout-important}
-A **EC** s'estudia el mecanisme d'excepcions en **mode M**, que és el més directe i el que implementen tots els processadors RISC-V. El mode S s'introdueix a @sec-ei-csr-modes i s'aplica al tractament de fallades de pàgina a @sec-ei-tlb-modes.
+A **EC** s'estudia el mecanisme d'excepcions en **mode M**, que és el més directe i el que implementen tots els processadors RISC-V. El mode S, que és el del sistema operatiu en un sistema real amb memòria virtual, només es presenta a @sec-ei-csr-modes.
 :::
 
 El mode en què opera el processador en cada moment es controla mitjançant uns registres especials anomenats **registres de control i estat** (*control and status registers*, CSR). A aquests registres només s'hi pot accedir amb instruccions específiques.
@@ -178,7 +178,7 @@ El registre **`mstatus`** conté els bits d'estat global del processador. Per al
 ![](/auto_figs/A9_mstatus__registre_light.svg)
 :::
 
-- **`MIE`** (bit 3, *Machine Interrupt Enable*): permís global d'interrupcions. Si `MIE=1`, les interrupcions estan habilitades. Si `MIE=0`, totes les interrupcions queden inhibides. Les excepcions no es poden inhibir.
+- **`MIE`** (bit 3, *Machine Interrupt Enable*): permís global d'interrupcions del mode M. Mentre el processador és en mode M, les interrupcions estan habilitades si `MIE=1` i totes queden inhibides si `MIE=0`. En mode U, en canvi, sempre estan habilitades globalment, valgui el que valgui `MIE`: un programa d'usuari no les pot inhibir. Les excepcions no es poden inhibir en cap mode.
 - **`MPIE`** (bit 7, *Machine Previous Interrupt Enable*): guarda el valor de `MIE` en el moment en què s'ha produït l'excepció o interrupció. Permet restaurar-lo en retornar.
 - **`MPP`** (bits 12:11, *Machine Previous Privilege*): guarda el mode de privilegi anterior (M, S o U) per poder-lo restaurar en retornar amb `mret`.
 :::
@@ -228,7 +228,7 @@ El registre **`mtval`** (*Machine Trap Value*) conté informació addicional sob
 
 ### `mip` / `mie` — Peticions i màscares d'interrupció {#sec-ei-csr-mip-mie}
 
-Els registres **`mip`** (*Machine Interrupt Pending*) i **`mie`** (*Machine Interrupt Enable*) gestionen les interrupcions bit a bit. Cada bit correspon a un tipus d'interrupció:
+Els registres **`mip`** (*Machine Interrupt Pending*) i **`mie`** (*Machine Interrupt Enable*) gestionen les interrupcions **per tipus**. Cada bit correspon a un tipus d'interrupció del mode M, no a un dispositiu concret:
 
 ::: {#nte-mip-mie .callout-note}
 ## RV32I ISA — `mip` i `mie`
@@ -261,14 +261,26 @@ Els registres **`mip`** (*Machine Interrupt Pending*) i **`mie`** (*Machine Inte
 {{< include ../21_riscv/RV32I_csr_mip_mie_taula.qmd >}}
 : {.striped}
 
-- **`mip`**: cada bit s'activa quan el dispositiu corresponent ha enviat una petició d'interrupció i la manté activa. Els bits de mode M (`MEIP`, `MTIP`, `MSIP`) són de **només lectura** per al programari (els actualitza el maquinari).
+- **`mip`**: cada bit s'activa quan hi ha una petició d'interrupció del seu tipus, i es manté actiu mentre la petició ho estigui. Són de **només lectura** per al programari (els actualitza el maquinari).
 - **`mie`**: cada bit és una màscara independent que habilita o deshabilita les interrupcions d'un tipus concret. És de **lectura/escriptura**.
 :::
 
-Perquè una interrupció sigui atesa cal que es compleixin simultàniament tres condicions: `MIE=1` (permís global), el bit corresponent de `mie` val 1 (permís específic) i el bit corresponent de `mip` val 1 (petició pendent).
+El nom de cada bit té tres parts: el mode que atén la interrupció (M), el tipus (E, T o S) i el registre (`IP`, petició pendent, a `mip`; `IE`, permís, a `mie`). Així, `MTIE` és *Machine Timer Interrupt Enable*. Els tres tipus són:
+
+- **Externa** (E): la demana un dispositiu d'E/S, com un teclat o un disc. És la que es fa servir a la resta del tema.
+- **De temporitzador** (T): la genera un comptador del sistema quan arriba a un valor programat. L'SO la fa servir per recuperar el control periòdicament i repartir el processador entre els programes.
+- **De programari** (S): la demana el programari mateix. Serveix sobretot perquè un nucli n'avisi un altre.
+
+Cada bit val per a totes les interrupcions del seu tipus. `MEIP = 1` vol dir que almenys un dispositiu demana una interrupció externa, sense dir quin, i `MEIE = 0` les inhibeix totes alhora. Amb `mie` no es pot inhibir la interrupció d'un dispositiu concret: això es fa al controlador d'interrupcions (@wrn-interrupcions-plic) o al dispositiu mateix.
+
+La posició de cada bit coincideix amb el codi de causa: una interrupció externa en mode M, la del bit 11, escriu el codi 11 a `mcause` (@nte-mcause-mes-rellevants).
+
+Els bits en blanc són reservats o d'altres modes; entre ells hi ha els equivalents del mode S (@sec-ei-csr-modes), que no es tracten a EC.
+
+Perquè una interrupció sigui atesa cal que es compleixin simultàniament tres condicions: el permís global està habilitat (`MIE=1` si el processador és en mode M; en mode U ho està sempre, @nte-mstatus), el bit corresponent de `mie` val 1 (permís específic) i el bit corresponent de `mip` val 1 (petició pendent).
 
 ::: {#cau-mip-mie-combinat .callout-caution}
-`mip` i `mie` treballen conjuntament: `mip` indica *quines* peticions han arribat, i `mie` indica *quines* d'elles estan habilitades. El permís global `MIE` de `mstatus` les inhibeix totes alhora, independentment de `mie`.
+`mip` i `mie` treballen conjuntament: `mip` indica *quines* peticions han arribat, i `mie` indica *quines* d'elles estan habilitades. Mentre el processador és en mode M, el permís global `MIE` de `mstatus` les pot inhibir totes alhora (`MIE=0`), independentment de `mie`.
 :::
 
 ### Els registres equivalents en mode S {#sec-ei-csr-modes}
@@ -285,6 +297,8 @@ Per al mode S, RISC-V defineix un conjunt de registres CSR paral·lel al de mode
 
 Quan el processador opera en mode S (per exemple, executant el nucli de Linux), les excepcions i interrupcions delegades pel mode M es gestionen amb els registres `s*`. La delegació s'especifica als registres `medeleg` (excepcions) i `mideleg` (interrupcions), que el microprogramari configura durant l'arrencada. L'equivalent de `mret` en mode S és la instrucció **`sret`**, amb la mateixa semàntica sobre els camps `S*` de `sstatus` i sobre `sepc`.
 
+En un sistema amb memòria virtual, com Linux, l'SO s'executa en mode S, i les fallades de pàgina (@sec-ei-tlb) són de les excepcions que el mode M li delega. A EC, però, també s'expliquen amb els registres de mode M.
+
 ## Flux de maquinari en detectar una excepció o interrupció {#sec-ei-flux-hardware}
 
 ### Accions automàtiques del processador {#sec-ei-flux-hardware-accions}
@@ -295,7 +309,7 @@ Quan el processador detecta una excepció o una petició d'interrupció, executa
 
 2. **Escriure la causa a `mcause`**: s'escriu el codi de la causa (bit 31 + codi) al registre `mcause`, per tal que l'RSE pugui identificar l'origen de l'excepció o interrupció.
 
-3. **Desar i desactivar el permís d'interrupcions**: el valor de `MIE` es copia a `MPIE` (per poder-lo restaurar més tard), i `MIE` es posa a 0. A partir d'aquest moment, totes les interrupcions queden inhibides mentre s'executa l'RSE.
+3. **Desar i desactivar el permís d'interrupcions**: el valor de `MIE` es copia a `MPIE` (per poder-lo restaurar més tard), i `MIE` es posa a 0. A partir d'aquest moment, totes les interrupcions queden inhibides mentre s'executa l'RSE, que ho fa en mode M (pas 4).
 
 4. **Desar el mode de privilegi**: el mode actual s'escriu a `MPP` de `mstatus`, i el processador passa a mode M.
 
@@ -303,6 +317,25 @@ Quan el processador detecta una excepció o una petició d'interrupció, executa
 
 ::: {#cau-flux-hardware .callout-caution}
 Les accions 1–5 les executa el **maquinari** de forma atòmica, sense intervenció del programari. L'RSE no comença a executar-se fins que totes s'han completat.
+:::
+
+La @fig-cami-dades-excepcions mostra un possible disseny del maquinari que envolta el PC, amb els elements afegits per al tractament d'excepcions en blau. S'hi pot observar el camí que permet desar el contingut del PC a `mepc` (pas 1). El valor que es desa és el que té el PC en aquell moment: en una excepció, l'adreça de la instrucció causant, perquè el PC no s'ha incrementat; en una interrupció, la de la instrucció següent (@sec-ei-flux-hardware-diferencies). També hi ha dues entrades addicionals al multiplexor d'entrada del PC, que sense excepcions només tria entre l'adreça de la instrucció següent (PC + 4) i la d'un salt. La primera és `mtvec`, l'adreça de l'RSE, que s'estableix per fer el tractament de l'excepció o la interrupció (pas 5). La segona prové de `mepc`, i és on se salta al final de l'RSE, en executar la instrucció `mret` (@sec-ei-rse-mret). Finalment, la unitat de control escriu la causa a `mcause` i actualitza `mstatus` (passos 2 a 4).
+
+La figura correspon al mode directe de `mtvec` (@imp-mtvec-ec): l'adreça de l'RSE és la mateixa per a totes les causes, i és `mcause` qui les distingeix. L'altra manera de comunicar la causa a la rutina que en farà el tractament és saltar a una adreça diferent per a cada causa, com fa el mode vectoritzat amb les interrupcions (@sec-ei-csr-mtvec).
+
+::: {#fig-cami-dades-excepcions}
+::: {.content-visible when-format="html"}
+::: {.light-content}
+![](/auto_figs/A9_cami_dades_excepcions__original_light.svg)
+:::
+::: {.dark-content}
+![](/auto_figs/A9_cami_dades_excepcions__original_dark.svg)
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![](/auto_figs/A9_cami_dades_excepcions__original_light.svg)
+:::
+El PC i els registres que hi afegeix el mecanisme d'excepcions, en blau. Els números són els passos que el maquinari fa en detectar una excepció o una interrupció.
 :::
 
 ### Diferències entre excepció i interrupció {#sec-ei-flux-hardware-diferencies}
@@ -497,7 +530,7 @@ L'SO és un programa resident al computador que gestiona els recursos compartits
 
 Els privilegis del mode M permeten dues coses que el mode U no pot fer:
 
-- **Accedir a adreces de memòria reservades a l'SO**: en mode U, un accés a aquestes adreces genera una excepció d'accés no permès.
+- **Accedir a adreces de memòria reservades a l'SO**: en mode U, un accés a aquestes adreces genera una excepció. En un sistema amb memòria virtual és una fallada de pàgina, perquè les pàgines de l'SO no són accessibles en mode U (@sec-mv-proteccio-processos); en un de sense, on la memòria de l'SO es protegeix amb un mecanisme de protecció de memòria física (*physical memory protection*), és un error d'accés (@nte-mcause-mes-rellevants).
 - **Executar instruccions privilegiades** (com `mret`) **o accedir a CSR de mode M o S**: en mode U, intentar-ho genera una excepció d'instrucció il·legal.
 
 ### `ecall` com a porta d'entrada controlada a l'SO {#sec-ei-ecall-porta}
@@ -710,11 +743,11 @@ El flux complet d'una interrupció, des de la petició fins al retorn, segueix l
 
 1. **Petició**: el dispositiu activa el seu senyal de petició d'interrupció. El bit corresponent de `mip` (per exemple, `MEIP` per a una interrupció externa) s'activa i es manté actiu mentre el dispositiu mantingui el senyal.
 
-2. **Detecció**: en acabar cada instrucció, la unitat de control comprova si hi ha algun bit actiu a `mip` amb el seu permís corresponent a `mie` habilitat i amb `MIE=1`. Si es compleixen les tres condicions, es genera una interrupció.
+2. **Detecció**: en acabar cada instrucció, la unitat de control comprova si hi ha algun bit actiu a `mip` amb el seu permís corresponent a `mie` habilitat i amb el permís global habilitat (`MIE=1`, o el processador en mode U). Si es compleixen les tres condicions, es genera una interrupció.
 
 3. **Acceptació**: el maquinari executa les accions de @sec-ei-flux-hardware-accions: guarda el PC a `mepc`, escriu `mcause` amb bit 31=1 i el codi de causa, desactiva `MIE` i salta a `mtvec`.
 
-4. **Servei**: l'RSE identifica el dispositiu (llegint `mcause` i `mip`) i crida la rutina específica d'aquell dispositiu, que en fa el servei (per exemple, llegir-ne les dades).
+4. **Servei**: l'RSE identifica el tipus d'interrupció i el dispositiu (@sec-ei-interrupcions-identificacio) i crida la rutina específica d'aquell dispositiu, que en fa el servei (per exemple, llegir-ne les dades).
 
 5. **Retorn**: l'RSE executa `mret`, que restaura `MIE` i retorna al programa interromput, que reprèn l'execució a la instrucció que hauria executat a continuació (ja guardada a `mepc`).
 
@@ -737,14 +770,14 @@ Cicle de vida d'una interrupció: el dispositiu fa la petició mentre s'executa 
 
 El sistema de permisos d'interrupcions té dos nivells independents:
 
-- **Permís global `MIE`** (bit 3 de `mstatus`): habilita o deshabilita totes les interrupcions alhora. El maquinari el posa a 0 automàticament en acceptar qualsevol excepció o interrupció, i `mret` el restaura al valor de `MPIE`.
+- **Permís global `MIE`** (bit 3 de `mstatus`): mentre el processador és en mode M, habilita o deshabilita totes les interrupcions alhora. El maquinari el posa a 0 automàticament en acceptar qualsevol excepció o interrupció, i `mret` el restaura al valor de `MPIE`. En mode U no té efecte: les interrupcions hi estan sempre habilitades globalment, de manera que l'SO pot inhibir-les mentre executa l'RSE, però un programa d'usuari no.
 
-- **Màscares individuals `mie`**: cada bit habilita o deshabilita independentment un tipus d'interrupció. L'SO els configura durant la inicialització per indicar quins dispositius poden interrompre el processador.
+- **Màscares individuals `mie`**: cada bit habilita o deshabilita independentment un tipus d'interrupció. L'SO els configura durant la inicialització per indicar quins tipus d'interrupció poden interrompre el processador; el permís de cada dispositiu concret és al controlador d'interrupcions (@wrn-interrupcions-plic).
 
 ::: {#cau-permisos-interrupcions .callout-caution}
 Perquè una interrupció sigui atesa cal que es compleixin **simultàniament** les tres condicions de @sec-ei-csr-mip-mie:
 
-1. `MIE = 1` (permís global habilitat).
+1. El permís global està habilitat: `MIE = 1` si el processador és en mode M; en mode U ho està sempre.
 2. El bit corresponent de `mie` val 1 (permís específic habilitat).
 3. El bit corresponent de `mip` val 1 (petició pendent activa).
 
@@ -753,17 +786,30 @@ Si qualsevol d'aquestes tres condicions no es compleix, la interrupció queda pe
 
 ### Identificació del dispositiu a l'RSE {#sec-ei-interrupcions-identificacio}
 
-Quan l'RSE rep el control per una interrupció (bit 31 de `mcause` val 1), ha d'identificar quin dispositiu ha fet la petició i si té permís per ser atès:
+Quan l'RSE rep el control per una interrupció (bit 31 de `mcause` val 1), ha d'identificar quin dispositiu ha fet la petició:
 
 1. Llegir `mcause`: el codi de causa indica el tipus d'interrupció (per exemple, codi 11 = interrupció externa en mode M).
-2. Llegir `mip`: examinar quins bits de petició estan actius.
-3. Creuar amb `mie`: verificar quins d'aquests dispositius tenen el permís habilitat.
-4. Si n'hi ha més d'un, aplicar un criteri de **prioritat** per decidir quin s'atén primer.
+2. Si és una interrupció externa, identificar el dispositiu: `mip` només diu que n'hi ha alguna de pendent (`MEIP`), no de quin dispositiu és. En un sistema senzill, l'RSE consulta el registre d'estat de cada dispositiu; en general, ho pregunta al controlador d'interrupcions (@wrn-interrupcions-plic).
+3. Si n'hi ha més d'un amb una petició pendent, aplicar un criteri de **prioritat** per decidir quin s'atén primer.
+
+::: {#wrn-interrupcions-plic .callout-warning collapse=true}
+## El controlador d'interrupcions: el PLIC
+
+A RISC-V, els dispositius d'E/S no es connecten directament al processador, sinó a un **controlador d'interrupcions de plataforma** (*platform-level interrupt controller*, PLIC), que reuneix totes les peticions en un sol senyal: el que activa el bit `MEIP` de `mip`. Els registres del PLIC són mapats a memòria, i l'SO hi accedeix amb lectures i escriptures ordinàries:
+
+- **Identificador**: cada dispositiu que pot demanar una interrupció té un número, a partir de l'1. El 0 vol dir «cap interrupció».
+- **Permís**: un bit per dispositiu. És el que permet inhibir la interrupció d'un dispositiu concret.
+- **Prioritat**: un valor per dispositiu. La prioritat 0 vol dir que no interromp mai. Si dos dispositius tenen la mateixa prioritat, passa davant el d'identificador més petit.
+- **Llindar**: el PLIC només avisa el processador de les peticions amb una prioritat superior al llindar.
+- **Reclamació i finalització**: en atendre una interrupció externa, l'RSE llegeix un registre del PLIC, que li retorna l'identificador del dispositiu pendent de més prioritat i en desactiva la petició. Quan acaba de servir-lo, hi escriu el mateix identificador per indicar que ha acabat.
+
+Així, `mcause` diu que la interrupció és externa (codi 11), i el PLIC diu de quin dispositiu.
+:::
 
 ::: {#wrn-interrupcions-multiples .callout-warning collapse=true}
 ## Múltiples peticions simultànies
 
-Pot succeir que mentre les interrupcions estaven inhibides (`MIE=0`) arribin peticions de diversos dispositius. En reprendre's el permís, tots els bits corresponents de `mip` estaran actius simultàniament. L'RSE ha d'establir un ordre de prioritat per atendre'ls. Entre els tipus d'interrupció, RISC-V fixa un ordre per maquinari (en mode M, externa, de programari i de temporitzador: `MEIP`, `MSIP`, `MTIP`), i `mcause` identifica la de més prioritat. Entre els dispositius que comparteixen la interrupció externa, en canvi, l'ordre és responsabilitat de l'SO, que implementa la política que consideri adequada (per exemple, prioritat fixa, *round-robin*, etc.).
+Pot succeir que mentre les interrupcions estaven inhibides (`MIE=0`) arribin peticions de diversos dispositius. En reprendre's el permís, tots els bits corresponents de `mip` estaran actius simultàniament. L'RSE ha d'establir un ordre de prioritat per atendre'ls. Entre els tipus d'interrupció, RISC-V fixa un ordre per maquinari (en mode M, externa, de programari i de temporitzador: `MEIP`, `MSIP`, `MTIP`), i `mcause` identifica la de més prioritat. Entre els dispositius que comparteixen la interrupció externa, en canvi, l'ordre és responsabilitat de l'SO, que implementa la política que consideri adequada (per exemple, prioritat fixa, *round-robin*, etc.), sovint amb les prioritats del controlador d'interrupcions (@wrn-interrupcions-plic).
 
 A més, pot succeir que un dispositiu hagi desactivat el senyal de petició abans que l'RSE l'atengui (per exemple, per expiració d'un temporitzador intern). En aquest cas, el bit de `mip` ja no estarà actiu quan l'RSE el comprovi, i la petició es perdrà.
 :::
@@ -776,32 +822,23 @@ La **fallada de pàgina** és l'exemple més complet del mecanisme d'excepcions 
 
 Com s'ha vist a @sec-mv-tlb, el *translation lookaside buffer* (TLB) és una memòria cau de la taula de pàgines que guarda les traduccions d'adreces virtuals a físiques més recents. Quan la traducció d'una adreça no és al TLB, es produeix una **fallada de TLB** (*TLB miss*).
 
-A RISC-V, la fallada de TLB **no és una excepció**: la resol de manera transparent el recorregut de la taula de pàgines (*page-table walker*), un circuit de l'MMU que hi llegeix la PTE, la copia al TLB i deixa continuar l'accés sense interrompre el programa (@sec-mv-tlb-fallada). L'excepció apareix quan el walker troba que la pàgina **no és a la memòria física** (bit V = 0 a la PTE): aleshores es genera una **fallada de pàgina** (*page fault*), que el sistema operatiu tracta per programari. Amb la PTE ja al TLB, una escriptura en una pàgina amb E = 0 també genera una excepció, la de protecció (@sec-mv-proteccio-escriptura).
+A RISC-V, la fallada de TLB **no és una excepció**: la resol de manera transparent el recorregut de la taula de pàgines (*page-table walker*), un circuit de l'MMU que hi llegeix la PTE, la copia al TLB i deixa continuar l'accés sense interrompre el programa (@sec-mv-tlb-fallada). L'excepció apareix quan el walker troba que la pàgina **no és a la memòria física** (bit V = 0 a la PTE): aleshores es genera una **fallada de pàgina** (*page fault*), que el sistema operatiu tracta per programari. Amb la PTE ja al TLB, una escriptura en una pàgina amb E = 0 també genera una excepció, la de protecció, que a RISC-V és igualment una fallada de pàgina d'escriptura, amb el mateix codi de causa (@sec-mv-proteccio-escriptura).
 
 ::: {#cau-tlb-miss-excepcio .callout-caution}
-A RISC-V, la **fallada de TLB** la resol el maquinari (el recorregut de la taula de pàgines) de forma transparent. Només la **fallada de pàgina** (V = 0) és una excepció: la instrucció causant s'avorta, `sepc` (o `mepc`) hi apunta, i l'RSE l'ha de **reexecutar** en acabar (sense incrementar `sepc`). En la reexecució, el recorregut de la taula de pàgines troba la PTE vàlida i l'accés continua normalment.
+A RISC-V, la **fallada de TLB** la resol el maquinari (el recorregut de la taula de pàgines) de forma transparent. Només la **fallada de pàgina** (V = 0) és una excepció: la instrucció causant s'avorta, `mepc` hi apunta, i l'RSE l'ha de **reexecutar** en acabar (sense incrementar `mepc`). En la reexecució, el recorregut de la taula de pàgines troba la PTE vàlida i l'accés continua normalment.
 :::
 
 El bit V de la PTE que desencadena la fallada és el que s'ha estudiat a @sec-mv-pte. Cal recordar que l'especificació RISC-V l'anomena `V` —no `P`—, tal com s'explica a @wrn-mv-notacio-v.
 
 ### Codi de causa i adreça de la fallada {#sec-ei-tlb-mecanisme}
 
-Una fallada de pàgina escriu a `scause` (o `mcause` en mode M) el codi 12, 13 o 15 segons si l'accés era una cerca d'instrucció, una lectura o una escriptura de dada (vegeu @nte-mcause-mes-rellevants). El registre `stval` (o `mtval`) conté l'**adreça virtual** que ha causat la fallada, que l'RSE necessita per localitzar la pàgina i la PTE corresponents a la taula de pàgines del procés.
+Una fallada de pàgina escriu a `mcause` el codi 12, 13 o 15 segons si l'accés era una cerca d'instrucció, una lectura o una escriptura de dada (vegeu @nte-mcause-mes-rellevants). El registre `mtval` conté l'**adreça virtual** que ha causat la fallada (@sec-ei-csr-mtval), que l'RSE necessita per localitzar la pàgina i la PTE corresponents a la taula de pàgines del procés.
 
-### Implementació en mode S {#sec-ei-tlb-modes}
+### Tractament de la fallada de pàgina {#sec-ei-tlb-modes}
 
-#### Registres CSR de memòria virtual {#sec-ei-tlb-modes-registres}
+#### El registre `satp` i la instrucció `sfence.vma` {#sec-ei-tlb-modes-registres}
 
-En un sistema amb Linux, la memòria virtual i les fallades de pàgina es gestionen en **mode S**. Els registres CSR específics de la traducció d'adreces són els que es mostren a @nte-csr-tlb; `sepc` i `scause` ja s'han presentat com a equivalents en mode S de `mepc` i `mcause` (@nte-csr-modes-s).
-
-::: {#nte-csr-tlb .callout-note}
-## RV32I ISA — Registres CSR de memòria virtual
-
-| Registre | Nom complet | Funció |
-| :--- | :--- | :--- |
-{{< include ../21_riscv/RV32I_csr_tlb_taula.qmd >}}
-: {.striped}
-:::
+L'RSE tracta la fallada de pàgina amb els mateixos registres que qualsevol altra excepció: `mcause`, `mepc` i `mtval`. La memòria virtual hi afegeix un registre i una instrucció: el registre **`satp`** (*Supervisor Address Translation and Protection*), que és el registre de taula de pàgines de @sec-mv-registre-tp, i la instrucció `sfence.vma`. Tots dos porten la `s` de *supervisor* perquè RISC-V defineix la memòria virtual per al mode S (@sec-ei-csr-modes), però el mode M també hi té accés.
 
 El registre `satp` té el format següent en RV32:
 
@@ -824,7 +861,7 @@ El registre `satp` té el format següent en RV32:
 - **`PPN`** (bits 21:0): número de pàgina física (*Physical Page Number*) de la taula de pàgines de primer nivell.
 :::
 
-Quan l'RSE en mode S modifica la taula de pàgines en memòria, executa la instrucció **`sfence.vma`** per invalidar les entrades del TLB afectades i garantir que el recorregut de la taula de pàgines torni a llegir la PTE actualitzada.
+Quan l'RSE modifica una PTE de la taula de pàgines que pot tenir una còpia al TLB —per exemple, la d'una pàgina que reemplaça—, executa la instrucció **`sfence.vma`** per invalidar l'entrada del TLB afectada i garantir que el recorregut de la taula de pàgines torni a llegir la PTE actualitzada.
 
 ::: {#nte-sfence .callout-note}
 ## Supervisor ISA — `sfence.vma`
@@ -839,30 +876,44 @@ Quan l'RSE en mode S modifica la taula de pàgines en memòria, executa la instr
 
 #### La rutina de fallada de pàgina {#sec-ei-tlb-modes-rutina}
 
-L'RSE del nucli, en rebre una fallada de pàgina (codi 12, 13 o 15 a `scause`), llegeix `stval`, localitza la PTE corresponent a la taula de pàgines del procés actiu i actua segons el bit V:
+L'RSE, en rebre una fallada de pàgina (codi 12, 13 o 15 a `mcause`), llegeix `mtval`, localitza la PTE corresponent a la taula de pàgines del procés actiu i actua segons si l'adreça és vàlida i segons el bit V:
 
 ```{.s filename="RV32IZicsr"}
 page_fault_handler:
-        csrr    t0, stval               # t0 = adreça virtual que ha causat la fallada
+        csrr    a0, mtval               # a0 = adreça virtual que ha causat la fallada
 
-        # Localitzar la PTE de t0 a la taula de pàgines del procés actiu (via satp).
+        # Localitzar la PTE d'a0 a la taula de pàgines del procés actiu (via satp).
         # L'SO coneix l'estructura de la seva taula; aquí se n'omet el recorregut.
-        call    locate_pte              # t1 = adreça de la PTE de t0
-        lw      t3, 0(t1)               # t3 = contingut de la PTE
+        call    locate_pte              # a0 = adreça de la PTE (0 si l'adreça no és del procés)
+        beqz    a0, avorta              # adreça invàlida
 
-        andi    t4, t3, 1               # t4 = bit V
-        bnez    t4, reexecuta           # V=1: la pàgina ja és a memòria física
+        lw      t0, 0(a0)               # t0 = contingut de la PTE
+        andi    t0, t0, 1               # t0 = bit V
+        bnez    t0, avorta              # V=1: la pàgina és a memòria; l'accés no té permís
 
-        # V=0: portar la pàgina del disc a un marc lliure (o reemplaçar-ne un;
-        #      si el marc víctima té D=1, escriure'l primer al disc).
-        call    load_page_from_disk     # actualitza la PTE: V←1, PPN←marc, D←0
+        # V=0: portar la pàgina del disc a un marc lliure. Si no n'hi ha cap, se'n
+        # reemplaça un: la pàgina víctima s'escriu al disc si té D=1, i la seva PTE
+        # passa a V=0. La PTE d'a0 queda amb V=1, D=0 i el PPN del marc.
+        call    load_page_from_disk     # a0 = adreça virtual de la pàgina víctima (0 si no n'hi ha)
+        beqz    a0, reexecuta           # hi havia un marc lliure: cap entrada per invalidar
+        sfence.vma a0, zero             # invalida l'entrada del TLB de la pàgina víctima
 
 reexecuta:
-        sfence.vma t0, zero             # sincronitza el TLB amb la PTE actualitzada
-        sret                            # reexecuta la instrucció causant (sepc sense modificar)
+        mret                            # reexecuta la instrucció causant (mepc sense modificar)
+
+avorta:
+        j       abort_process           # l'SO avorta el procés i dona pas a un altre
 ```
 
-Quan la pàgina es carrega del disc, la còpia a memòria és idèntica a la del disc, de manera que la PTE s'inicialitza amb **D = 0**. Si l'adreça de `stval` no pertany a cap regió vàlida del procés, la rutina avorta el programa (*segmentation fault*) en lloc de carregar cap pàgina.
+La rutina distingeix tres casos, els mateixos de la zona del sistema operatiu de la @fig-mv-flux-traduccio:
+
+- **Adreça invàlida**: l'adreça de `mtval` no pertany a cap regió vàlida del procés. L'SO avorta el procés (*segmentation fault*).
+- **V = 1**: la pàgina és a la memòria física, de manera que la fallada no és per absència sinó per permís, com una escriptura en una pàgina amb E = 0 (@sec-mv-proteccio-escriptura). L'SO també avorta el procés: si reexecutés la instrucció, tornaria a provocar la mateixa excepció indefinidament.
+- **V = 0**: la pàgina és al disc. L'SO la porta a un marc i n'inicialitza la PTE amb V = 1, el PPN del marc i **D = 0**, perquè la còpia a memòria és idèntica a la del disc. Si ha calgut reemplaçar una pàgina, n'invalida l'entrada del TLB amb `sfence.vma` (@sec-mv-tlb-invalidacio): altrament, el TLB continuaria traduint la pàgina víctima cap a un marc que ja no és seu.
+
+L'entrada de la pàgina que ha fallat, en canvi, no cal invalidar-la: al model d'EC, el TLB només conté PTE vàlides (@sec-mv-tlb-fallada) i, per tant, no en té cap còpia. L'especificació de RISC-V permet que una implementació hi desi també PTE amb V = 0, i per això un sistema operatiu real invalida també l'entrada de l'adreça de la fallada.
+
+En un sistema real, com Linux, l'SO s'executa en mode S i el mode M li delega les fallades de pàgina. La rutina és la mateixa, amb `scause`, `sepc`, `stval` i `sret` en lloc de `mcause`, `mepc`, `mtval` i `mret` (@sec-ei-csr-modes).
 
 #### El bit D en la fallada de pàgina {#sec-ei-tlb-bit-d}
 
@@ -876,5 +927,5 @@ En el context de la fallada de pàgina, el bit D té dos efectes:
 ::: {#wrn-tlb-bit-ad .callout-warning collapse=true}
 ## Actualització dels bits A i D
 
-L'especificació RISC-V permet que el maquinari actualitzi els bits A (*accessed*) i D de la PTE de forma autònoma (extensió Svadu). Les implementacions que no ho admeten generen una excepció de fallada de pàgina en el primer accés a una pàgina nova —o en la primera escriptura a una pàgina amb D = 0—, i l'RSE en mode S actualitza els bits A i D manualment abans de reexecutar la instrucció causant.
+L'especificació RISC-V permet que el maquinari actualitzi els bits A (*accessed*) i D de la PTE de forma autònoma (extensió Svadu). Les implementacions que no ho admeten generen una excepció de fallada de pàgina en el primer accés a una pàgina nova —o en la primera escriptura a una pàgina amb D = 0—, i l'RSE actualitza els bits A i D manualment abans de reexecutar la instrucció causant.
 :::
