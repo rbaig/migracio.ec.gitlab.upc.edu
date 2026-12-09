@@ -108,7 +108,7 @@ Aplicant la mateixa idea de forma recursiva —una jerarquia de nivells, cada un
 La jerarquia de memòria: cada nivell conserva les dades del nivell inferior que tinguin més probabilitat de ser accedides.
 :::
 
-Cada nivell emmagatzema un subconjunt del contingut del nivell immediatament inferior (és una jerarquia inclusiva, la que s'estudia a EC). Quan el processador necessita una dada, la cerca primer al nivell més ràpid (la memòria cau); si no hi és, baixa al nivell següent, i així successivament. La **memòria cau** (MC) és el nom que rep el nivell que s'interposa entre el processador i la memòria principal; és la peça central d'aquest tema.
+Cada nivell emmagatzema un subconjunt del contingut del nivell immediatament inferior (és una jerarquia inclusiva, la que s'estudia a EC). Quan el processador necessita una dada, la cerca primer al nivell més ràpid (la memòria cau); si no hi és, se cerca al següent nivell de la jerarquia, i així successivament. La **memòria cau** (MC) és el nom que rep el nivell que s'interposa entre el processador i la memòria principal; és la peça central d'aquest tema.
 
 A banda del rendiment, la memòria cau té també un impacte positiu en el **consum energètic**: com que la majoria dels accessos es resolen a l'MC sense necessitat d'accedir a la memòria principal, el nombre total d'operacions que activen els circuits de la DRAM disminueix, i amb ell el factor d'activitat $\alpha$ de la fórmula de potència dinàmica $P_d = \alpha \cdot C \cdot V_{CC}^{2} \cdot f_{clock}$ (@eq-potencia-dinamica).
 
@@ -230,7 +230,7 @@ Encert en un accés a l'adreça `0x100100F8`: la dada es transfereix directament
 
 **Cas de fallada** (@fig-mc-fallada): el bloc no és present a l'MC.
 
-1. L'MC comprova les etiquetes i no troba el $\text{num\_bloc}$ de $A$. S'ha produït una fallada: la CPU es bloqueja fins que l'MC resolgui l'accés.
+1. L'MC comprova les etiquetes de les línies vàlides i no troba el $\text{num\_bloc}$ de $A$. S'ha produït una fallada: la CPU es bloqueja fins que l'MC resolgui l'accés.
 2. L'MC sol·licita a la memòria principal el bloc sencer que conté $A$, enviant-li l'adreça inicial del bloc (`0x100100F0`, que s'obté posant a zero els $b$ bits de desplaçament de $A$).
 3. L'MC decideix en quina línia emmagatzema el bloc rebut, hi escriu les dades, n'actualitza l'etiqueta i posa el bit de validesa a 1.
 4. L'MC finalitza l'accés com si fos un encert: usa el desplaçament per extreure la dada i la transfereix a la CPU.
@@ -454,7 +454,7 @@ La implementació d'LRU és senzilla per a 2 vies (un sol bit per conjunt n'és 
 requereix conèixer els accessos futurs. La seva utilitat pràctica és establir una **cota inferior** de la taxa de fallades: en entorns de simulació, permet avaluar quant de marge de millora queda per a nous algorismes. Val la pena observar que LRU és, de fet, un intent intuïtiu d'aproximar OPT: «el bloc que fa més temps que no s'usa» és una bona predicció del bloc que s'usarà més tard.
 
 ::: {#tip-lru-exemple .callout-tip}
-**Pregunta**: Suposem adreces de 8 bits, blocs de $B = 4$ bytes ($b = 2$) i una memòria cau associativa per conjunts, amb 4 conjunts ($n_c = 2$) de 2 vies, inicialment buida. Donada la seqüència d'accessos de lectura a les adreces 4, 38, 6, 52 (totes al conjunt 1), determina l'estat de la memòria cau i indica el tipus de cada accés (encert o fallada) aplicant LRU.
+**Pregunta**: Suposem adreces de 8 bits, blocs de $B = 4$ bytes ($b = 2$) i una memòria cau associativa per conjunts, amb 4 conjunts ($n_c = 2$) de 2 vies, inicialment buida. Donada la seqüència d'accessos de lectura a les adreces decimals 4, 38, 6, 52 (totes al conjunt 1), determina l'estat de la memòria cau i indica el tipus de cada accés (encert o fallada) aplicant LRU.
 
 **Solució**:
 
@@ -540,7 +540,7 @@ L'escriptura retardada sense assignació és poc habitual: les escriptures a un 
 
 ### Exemples {#sec-escriptura-exemples}
 
-Els exemples següents usen una memòria cau de correspondència directa molt senzilla per il·lustrar el comportament de cada política. El context és comú als tres:
+Els exemples següents usen una memòria cau de correspondència directa molt senzilla per il·lustrar el comportament de cada política. El context és comú als tres exemples:
 
 - Processador amb adreces de 8 bits (rang 0–255).
 - Blocs de $B = 4$ bytes ($b = 2$): 2 bits de desplaçament, 6 bits de número de bloc.
@@ -645,7 +645,7 @@ Escriptura immediata sense assignació: en cas d'encert s'escriu a l'MC i a l'MP
 ::: {#tip-escriptura-retardada .callout-tip}
 ## Escriptura retardada amb assignació
 
-En aquest cas la memòria cau incorpora el bit $D$. Partint del mateix estat inicial (amb $D = 0$ a totes les línies), s'executen una escriptura, una lectura i una altra escriptura:
+En aquest cas la memòria cau incorpora el bit $D$ a cada línia de la MC que indica si el bloc ha estat modificat o no. Partint del mateix estat inicial (amb $D = 0$ a totes les línies), s'executen una escriptura, una lectura i una altra escriptura:
 
 - `sb @10` (bloc 2, índex 0) → **Encert**: s'escriu **únicament a l'MC** i es posa $D = 1$ a la línia 0.
 - `lb @0` (bloc 0, índex 0) → **Fallada** amb $D = 1$ a la línia 0: cal primer copiar el bloc 2 (modificat) a la memòria principal, i després copiar el bloc 0 a la línia 0 ($D \leftarrow 0$).
@@ -694,7 +694,7 @@ Les decisions de disseny estudiades fins ara —política d'emplaçament, d'escr
 
 ### Model de temps simplificat {#sec-model-temps}
 
-El **temps d'accés** ($t_{acc}$) és el temps que transcorre entre la sol·licitud d'accés de la CPU i el moment en què la dada és efectivament disponible, de manera que la CPU pot prosseguir l'execució.
+El **temps d'accés** ($t_{acc}$) (vegeu la @sec-mc-terminologia) és el temps que transcorre entre la sol·licitud d'accés de la CPU i el moment en què la dada és efectivament disponible, de manera que la CPU pot prosseguir l'execució.
 
 En cas d'**encert**, el temps d'accés és $t_{acc} = t_h$. Aquest temps inclou la comprovació de l'etiqueta i la transferència de la dada entre l'MC i la CPU, i és un paràmetre constructiu fix de la memòria cau.
 
@@ -728,12 +728,12 @@ La penalització depèn de si el bloc que cal reemplaçar ha estat modificat:
 
 $$t_p = t_{bloc} + t_h$$
 
-- **Bloc modificat** ($D = 1$): cal primer copiar el bloc antic a la memòria principal ($t_{bloc}$), després copiar el nou bloc de la memòria principal a l'MC ($t_{bloc}$), i finalment transferir la dada a/de la CPU ($t_h$):
+- **Bloc modificat** ($D = 1$): cal primer copiar el bloc antic de l'MC a la memòria principal ($t_{bloc}$), després copiar el nou bloc de la memòria principal a l'MC ($t_{bloc}$), i finalment transferir la dada a/de la CPU ($t_h$):
 
 $$t_p = 2 \cdot t_{bloc} + t_h$$
 
 ::: {#cau-model-temps .callout-caution}
-## Resum del model de temps
+## Resum dels temps de penalització ($t_p$) del model de temps
 
 | | Immediata amb assignació | Immediata sense assignació | Retardada amb assignació |
 | :--- | :---: | :---: | :---: |
@@ -778,8 +778,7 @@ Cal notar que $t_h$ **no** es multiplica per $(1 + p_m)$: el terme $t_h$ apareix
 En moltes arquitectures, la CPU disposa de dues memòries cau independents: una memòria cau d'instruccions ($\text{MC}_i$, de sols lectura) i una memòria cau de dades ($\text{MC}_d$, usada per les instruccions de lectura i escriptura: `lw`, `sw`, `lb`, `sb`…). Siguin:
 
 - $n_{ins}$: nombre d'accessos a $\text{MC}_i$ (igual al nombre d'instruccions executades).
-- $n_{dat}$: nombre d'accessos a $\text{MC}_d$ (igual al nombre d'instruccions de lectura
-  i escriptura).
+- $n_{dat}$: nombre d'accessos a $\text{MC}_d$ (igual al nombre d'instruccions de lectura i escriptura executades).
 - $n_{refs} = n_{ins} + n_{dat}$: nombre total de referències a memòria.
 - $m_i$, $m_d$: taxes de fallades de $\text{MC}_i$ i $\text{MC}_d$.
 - $t_{pi}$, $t_{pd}$: temps de penalització de $\text{MC}_i$ i $\text{MC}_d$.
@@ -810,7 +809,7 @@ on $t_p$ i $m$ s'expressen en cicles i en fracció respectivament. Partint de @e
 $$t_{exe} = (\text{CPI}_{ideal} + t_p \cdot m \cdot n_r) \cdot n_{ins}
 \cdot t_{clock}$$ {#eq-texe}
 
-on $t_{clock}$ és el període de rellotge (@eq-texe2). La @fig-texe-diagrama il·lustra com les fallades de memòria cau s'insereixen com a temps extra en el flux d'execució de les instruccions.
+on $t_{clock}$ és el període de rellotge. La @fig-texe-diagrama il·lustra com les fallades de memòria cau s'insereixen com a temps extra en el flux d'execució de les instruccions.
 
 ::: {#fig-texe-diagrama}
 ::: {.content-visible when-format="html"}
@@ -989,7 +988,7 @@ La solució és aplicar el mateix principi que va donar lloc a la memòria cau: 
 
 ### Estructura i funcionament {#sec-multinivell-estructura}
 
-En un sistema amb dos nivells de memòria cau, **L1** i **L2**, el flux d'un accés és el següent (@fig-multinivell-diagrama):
+En un sistema amb dos nivells de memòria cau, **L1** i **L2** (*Level 1* i *Level 2*), el flux d'un accés és el següent (@fig-multinivell-diagrama):
 
 1. La CPU accedeix primer a **L1**. Si hi ha encert, l'accés es resol amb temps $t_{h_{L1}}$.
 2. Si hi ha fallada a L1, s'accedeix a **L2**. Si hi ha encert a L2, la penalització és $t_{h_{L2}}$, molt menor que el temps d'accés a la memòria principal.
