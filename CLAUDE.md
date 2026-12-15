@@ -5,6 +5,7 @@
 Apunts de l'assignatura **Estructura de Computadors** (EC), Grau d'Enginyeria
 Informàtica (GEI), FIB-UPC. Llibre Quarto (`_quarto.yml`), amb sortida HTML i PDF.
 Llengua: **català** (tot el contingut generat ha de ser en català).
+Prefix dels títols de les sessions de Claude (regles generals, §1): `ec-migracio`, per exemple `ec-migracio-20261215-descripcio-curta`.
 
 ## Fitxers de referència obligatòria
 
