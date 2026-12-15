@@ -350,7 +350,8 @@ $$v = \overline{(A_{31} \oplus B_{31})} \land (A_{31} \oplus S_{31})$$
         srli    t3, t3, 31      # desplaça el bit 31 a la posició 0
                                 # t3 = 1 si desbordament, 0 altrament
 ```
-
+<!-- Fernando: Comento aquesta part pq, personalment, la trobo redundant amb els apunts i comentaris del codi. El cost no sé si és algo que es tracti a l'assignatura -->
+<!--
 **Anàlisi pas a pas**:
 
 - `xor t3, t1, t2`: el bit 31 és `0` si `t1` i `t2` tenen el **mateix signe**, `1` si en tenen de diferent.
@@ -360,7 +361,7 @@ $$v = \overline{(A_{31} \oplus B_{31})} \land (A_{31} \oplus S_{31})$$
 - `srli t3, t3, 31`: posa el bit de condició a la posició 0.
 
 El programa no conté cap instrucció de salt: totes les operacions són aritmètiques o lògiques de cost $\mathcal{O}(1)$.
-
+-->
 :::
 
 ::: {#sol-t4-sr-64bits .callout-tip}
@@ -368,18 +369,28 @@ El programa no conté cap instrucció de salt: totes les operacions són aritmè
 
 **Enunciat**: @exr-t4-sr-64bits.
 
-Suposem que cada variable de 64 bits (`long long`, enter en Ca2) ocupa un parell de registres consecutius, amb la part baixa al registre inferior i la part alta al superior: `x` a `(t1, t0)` (`t1` = part alta, `t0` = part baixa) i `y` a `(t3, t2)` (`t3` = part alta, `t2` = part baixa).
+Suposem que cada variable de 64 bits (`long long`, enter en Ca2) ocupa un parell de registres consecutius, amb la part baixa al registre inferior i la part alta al superior: `x` a `(t3, t2)` (`t3` = part alta, `t2` = part baixa) i `y` a `(t5, t4)` (`t5` = part alta, `t4` = part baixa).
 
 **a) `x = x + y;`**
 
 Se sumen les parts baixes; si la suma produeix ròssec (detectat sense salts amb `sltu`, com a @sol-t4-sr-overflow-deteccio-natural), aquest ròssec s'afegeix a la suma de les parts altes:
 
 ```{.s filename="RV32I"}
-        # x = (t1, t0) [alta, baixa]; y = (t3, t2) [alta, baixa]
-        add     t0, t0, t2      # x_lo = x_lo + y_lo
-        sltu    t4, t0, t2      # t4 = 1 si hi ha ròssec (x_lo_nou <u y_lo)
-        add     t1, t1, t3      # x_hi = x_hi + y_hi
-        add     t1, t1, t4      # x_hi = x_hi + ròssec
+        # Carregem l'adreça de x a t0 ; i la de y a t1
+        la      t0, x
+        la      t1, y
+        # x = (t3, t2) [alta, baixa]; y = (t5, t4) [alta, baixa]
+        lw      t2, 0(t0)       # t2 = x_lo
+        lw      t3, 4(t0)       # t3 = x_hi
+        lw      t4, 0(t1)       # t4 = y_lo
+        lw      t5, 4(t1)       # t5 = y_hi
+        add     t2, t2, t4      # x_lo = x_lo + y_lo
+        sltu    t6, t2, t4      # t6 = 1 si hi ha ròssec (x_lo_nou <u y_lo)
+        add     t3, t3, t5      # x_hi = x_hi + y_hi
+        add     t3, t3, t6      # x_hi = x_hi + ròssec
+        # Guardem x
+        sw      t2, 0(t0)
+        sw      t3, 4(t0)
 ```
 
 **b) `x = x - y;`**
@@ -387,25 +398,37 @@ Se sumen les parts baixes; si la suma produeix ròssec (detectat sense salts amb
 Es produeix préstec (*borrow*) de la part alta si i només si `x_lo < y_lo` com a naturals (`sltu` abans de sobreescriure `t0`). Aquest préstec es resta de la diferència de les parts altes:
 
 ```{.s filename="RV32I"}
-        # x = (t1, t0) [alta, baixa]; y = (t3, t2) [alta, baixa]
-        sltu    t4, t0, t2      # t4 = 1 si hi ha préstec (x_lo <u y_lo)
-        sub     t0, t0, t2      # x_lo = x_lo - y_lo
-        sub     t1, t1, t3      # x_hi = x_hi - y_hi
-        sub     t1, t1, t4      # x_hi = x_hi - préstec
+        # Carregem l'adreça de x a t0 ; i la de y a t1
+        la      t0, x
+        la      t1, y
+        # x = (t3, t2) [alta, baixa]; y = (t5, t4) [alta, baixa]
+        sltu    t6, t2, t4      # t6 = 1 si hi ha préstec (x_lo <u y_lo)
+        sub     t2, t2, t4      # x_lo = x_lo - y_lo
+        sub     t3, t3, t5      # x_hi = x_hi - y_hi
+        sub     t2, t2, t6      # x_hi = x_hi - préstec
+        # Guardem x
+        sw      t2, 0(t0)
+        sw      t3, 4(t0)
 ```
 
 **c) `if (x > y) x = 1;`**
 
-Com que `long long` és un tipus amb signe, les parts altes es comparen **amb signe** (`blt`), mentre que en cas d'empat (`x_hi == y_hi`) les parts baixes s'han de comparar **sense signe** (`bgeu`), ja que els 32 bits baixos d'un nombre en Ca2 tenen sempre pes positiu ($x = x_{\text{hi}} \cdot 2^{32} + x_{\text{lo}}$ amb $x_{\text{lo}} \in [0, 2^{32}-1]$):
+Com que `long long` és un tipus amb signe, les parts altes es comparen **amb signe** (`blt`), mentre que en cas d'empat (`x_hi == y_hi`) les parts baixes s'han de comparar **sense signe** (`bgeu`), ja que els 32 bits baixos d'un nombre en Ca2 tenen sempre pes positiu:
 
 ```{.s filename="RV32I"}
-        # x = (t1, t0) [alta, baixa]; y = (t3, t2) [alta, baixa]
-        blt     t1, t3, fi      # si x_hi < y_hi (amb signe): x < y -> surt
-        bne     t1, t3, assigna # si x_hi != y_hi, aleshores x_hi > y_hi -> assigna
-        bgeu    t2, t0, fi      # x_hi == y_hi: si y_lo >=u x_lo (x_lo <=u y_lo) -> surt
+        # Carregem l'adreça de x a t0 ; i la de y a t1
+        la      t0, x
+        la      t1, y
+        # x = (t3, t2) [alta, baixa]; y = (t5, t4) [alta, baixa]
+        blt     t3, t5, fi      # si x_hi < y_hi (amb signe): x < y -> surt
+        bne     t3, t5, assigna # si x_hi != y_hi, aleshores x_hi > y_hi -> assigna
+        bgeu    t4, t2, fi      # x_hi == y_hi: si y_lo >=u x_lo (x_lo <=u y_lo) -> surt
 assigna:
-        li      t0, 1           # x_lo = 1
-        li      t1, 0           # x_hi = 0
+        li      t2, 1           # x_lo = 1
+        li      t3, 0           # x_hi = 0
+        # Guardem x
+        sw      t2, 0(t0)
+        sw      t3, 4(t0)
 fi:
 ```
 :::
@@ -498,7 +521,42 @@ Com que RV32I treballa amb registres de 32 bits, tant l'acumulador **P** (64 bit
 - `t2` = `MR` (inicialment $y$).
 - `t3` = `P_lo` (part baixa del resultat, inicialment 0), `t4` = `P_hi` (part alta, inicialment 0).
 - `t5` = registre auxiliar (bit `MR[0]`, ròssec de suma i bit transferit al desplaçament de 64 bits).
-- `t6` = comptador d'iteracions (32).
+- `t6` = comptador d'iteracions (n = 32).
+
+```{.s filename="RV32I"}
+        # Entrades: t0 = x (MD_lo), t2 = y (MR)
+        # Sortides: t3 = P_lo, t4 = P_hi
+        li      t1, 0               # MD_hi = 0
+        li      t3, 0               # P_lo = 0
+        li      t4, 0               # P_hi = 0
+        li      t6, 32              # 32 iteracions (una per bit)
+bucle:
+        beqz    t6, fibucle         # comprovació de la condició a l'inici
+        andi    t5, t2, 1           # t5 = MR[0]
+        beqz    t5, desplaca        # si MR[0] == 0, no sumem MD
+
+        # P = P + MD (suma de 64 bits)
+        add     t3, t3, t0          # P_lo = P_lo + MD_lo
+        sltu    t5, t3, t0          # t5 = ròssec de la part baixa
+        add     t4, t4, t1          # P_hi = P_hi + MD_hi
+        add     t4, t4, t5          # P_hi = P_hi + ròssec
+
+desplaca:
+        # MD = MD << 1 (desplaçament de 64 bits a l'esquerra)
+        srli    t5, t0, 31          # bit 31 de MD_lo passa a bit 0 de MD_hi
+        slli    t1, t1, 1           # MD_hi = MD_hi << 1
+        or      t1, t1, t5          # MD_hi[0] = MD_lo[31]
+        slli    t0, t0, 1           # MD_lo = MD_lo << 1
+
+        # MR = MR >> 1 (desplaçament lògic a la dreta)
+        srli    t2, t2, 1
+
+        addi    t6, t6, -1          # decrementa el comptador d'iteracions
+        j       bucle               # retorn incondicional a l'inici del bucle
+fibucle:
+```
+
+Optimització: Salt condicional al final (@sec-opt-condicio-final).
 
 ```{.s filename="RV32I"}
         # Entrades: t0 = x (MD_lo), t2 = y (MR)
@@ -531,7 +589,8 @@ desplaca:
         bnez    t6, bucle
 ```
 
-El bucle s'executa exactament 32 vegades (com el circuit de @thm-multiplicacio-sequencial), amb el salt condicional al final (@sec-opt-condicio-final). Si es volgués optimitzar el cas mitjà, es podria aturar el bucle quan `t2 == 0` (`MR == 0`), ja que els bits restants no tornarien a sumar.
+Si es volgués optimitzar el cas mitjà, es podria aturar el bucle quan `t2 == 0` (`MR == 0`), ja que els bits restants no tornarien a sumar.
+
 :::
 
 ::: {#sol-t4-mul-overflow .callout-tip}
@@ -677,6 +736,38 @@ La fila és `i*10+4`, la columna és la constant `6`. La fila ja conté una mult
 ```
 :::
 
+::: {#sol-t4-matrius-funcio .callout-tip}
+## Solució: traducció de `func` sobre una matriu
+
+**Enunciat**: @exr-t4-matrius-funcio.
+
+`func` és una funció **uninivell**. Els paràmetres arriben per `a0` (`@mat`), `a1` (`i`) i `a2` (`j`), i `N` és una constant (@tip-matriu-pas-referencia). Si `i <= j`, la funció retorna sense fer res; altrament, llegeix `mat[j][i]` i l'escriu a `mat[i][j]`:
+
+```{.s filename="RV32IM"}
+func:
+        # a0 = @mat, a1 = i, a2 = j
+        ble     a1, a2, fi          # si i <= j, surt (equivalent a bge a2, a1, fi)
+        li      t0, N               # invariant: nombre de columnes
+
+        # lectura de mat[j][i]: @mat + (j*N + i)*4
+        mul     t1, a2, t0          # j*N
+        add     t1, t1, a1          # j*N + i
+        slli    t1, t1, 2           # (j*N + i)*4
+        add     t1, a0, t1          # @mat[j][i]
+        lw      t2, 0(t1)           # t2 = mat[j][i]
+
+        # escriptura a mat[i][j]: @mat + (i*N + j)*4
+        mul     t1, a1, t0          # i*N
+        add     t1, t1, a2          # i*N + j
+        slli    t1, t1, 2           # (i*N + j)*4
+        add     t1, a0, t1          # @mat[i][j]
+        sw      t2, 0(t1)           # mat[i][j] = mat[j][i]
+fi:
+        ret
+```
+
+:::
+
 ::: {#sol-t4-matrius-diagonal .callout-tip}
 ## Solució: elements veïns de la diagonal amb un sol `mul`
 
@@ -705,6 +796,69 @@ Les dues adreces comparteixen el terme variable $i \cdot (N+1) \cdot 4$: amb **u
 ```
 
 Deu instruccions i una sola multiplicació. La traducció directa (calcular cada adreça per separat amb l'@eq-acces-aleatori-matriu) necessitaria dues multiplicacions i més instruccions.
+:::
+
+::: {#sol-t4-matrius-punter-offset .callout-tip}
+## Solució: desplaçament d'un punter en una sola instrucció
+
+**Enunciat**: @exr-t4-matrius-punter-offset.
+
+Sí, és possible. Com que `mat` és de tipus `char` ($T = 1$ byte) i té $\texttt{NC} = 10$ columnes, la diferència d'adreces entre `mat[i-3][j+5]` i `mat[i][j]` és una constant independent d'`i` i de `j`:
+
+<!-- $$@\texttt{mat[i-3][j+5]} - @\texttt{mat[i][j]} = \big((-3) \cdot 10 + 5\big) \cdot 1 = -25 \text{ bytes}$$ -->
+
+$@\texttt{mat[i][j]} = @\texttt{mat} + i \cdot 10 + j$
+$@\texttt{mat[i-3][j+5]} = @\texttt{mat} + (i-3) \cdot 10 + j + 5 = @\texttt{mat} + i \cdot 10 - 30 + j + 5 = @\texttt{mat} + i \cdot 10 + j - 25$
+
+Com que $-25$ cap al camp immediat de 12 bits amb signe d'`addi` ($[-2048, 2047]$), n'hi ha prou amb una sola instrucció:
+
+```{.s filename="RV32I"}
+        addi    t0, t0, -25
+```
+
+:::
+
+::: {#sol-t4-matrius-longlong .callout-tip}
+## Solució: element apuntat després d'un desplaçament en bytes
+
+**Enunciat**: @exr-t4-matrius-longlong.
+
+La matriu `long long mat[10][50]` té $\texttt{NC} = 50$ columnes i elements de mida $T = 8$ bytes.
+
+1. **Desplaçament en elements**: $1384 \div 8 = 173$ elements (divisió exacta: el punter continua alineat a un element `long long`).
+2. **Posició lineal inicial** de `mat[4][45]`: $4 \cdot 50 + 45 = 245$.
+3. **Posició lineal final**: $245 + 173 = 418$.
+4. **Índexs finals** (divisió entera per $\texttt{NC} = 50$):
+   - Fila: $\lfloor 418 / 50 \rfloor = 8$.
+   - Columna: $418 \bmod 50 = 18$.
+
+Després d'executar la instrucció, `t0` apunta a **`mat[8][18]`**.
+
+Comprovació: $((8 \cdot 50 + 18) - (4 \cdot 50 + 45)) \cdot 8 = (418 - 245) \cdot 8 = 173 \cdot 8 = 1384$ ✓
+
+:::
+
+::: {#sol-t4-matrius-inversa .callout-tip}
+## Solució: traducció inversa d'un recorregut sobre matriu local
+
+**Enunciat**: @exr-t4-matrius-inversa.
+
+Anàlisi dels registres i de les instruccions del fragment:
+
+- `a0` conté el paràmetre `n`.
+- `t0` conté la variable local `j`, inicialitzada a `0`, incrementada d'1 en 1 (`addi t0, t0, 1`) i comparada amb `10` (`bge t0, t1, final`, és a dir, el bucle s'executa mentre `j < 10`).
+- `sp` apunta a la base de la matriu local `b[8][10]` a la pila.
+- El càlcul `((10 * a0) + t0) << 2 + sp` obté l'adreça $@\texttt{b} + (n \cdot 10 + j) \cdot 4 = @\texttt{b[n][j]}$.
+- `sw zero, 0(t1)` hi escriu el valor `0`.
+
+La sentència incògnita en C és:
+
+```{.c filename="C"}
+for (j = 0; j < 10; j++)
+    b[n][j] = 0;
+```
+
+El bucle posa a zero tots els elements de la fila `n` de la matriu `b` (traduït amb accés aleatori sense optimitzar).
 :::
 
 ::: {#sol-t4-matrius-func-veci .callout-tip}
