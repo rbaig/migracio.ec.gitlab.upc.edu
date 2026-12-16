@@ -1044,6 +1044,85 @@ fibucle:
 **Contrast entre els recorreguts per fila i per columna (apartats a i b)**: el recorregut per fila (apartat a) té *stride* 4, el recorregut per columna (apartat b) té *stride* `N*4`. Per a valors grans de `N`, el recorregut per columna genera moltes fallades de memòria cau, ja que cada accés aterra en una línia de memòria cau diferent. El recorregut per fila aprofita molt millor la localitat espacial (aquests conceptes s'estudien a @sec-tema-mc).
 :::
 
+::: {#sol-t4-seq-char-int-long .callout-tip}
+## Solució: recorreguts seqüencials amb `char`, `int` i `long long`
+
+**Enunciat**: @exr-t4-seq-char-int-long.
+
+`N = 100` és una constant. S'aplica accés seqüencial i avaluació de la condició al final; la variable `i` (`t0`) s'elimina quan només serveix d'índex i es conserva quan el seu valor s'usa dins el cos del bucle.
+
+**a) `for (i = 1; i < N; i += 2) vecchar[i] = N - i;`**
+
+Els elements són `char` ($T = 1$, instrucció `sb`). El primer element és `@vecchar[1] = @vecchar + 1` i l'*stride* és `2` bytes. Com que el valor d'`i` es necessita per calcular `N - i`, `i` es conserva a `t0` i també controla el bucle:
+
+```{.s filename="RV32I"}
+        # t0 = i
+        li      t0, 1               # i = 1
+        li      t1, N               # invariant: N = 100
+        la      t2, vecchar + 1     # p = @vecchar[1]
+        bge     t0, t1, fibucle     # comprovació inicial
+bucle:
+        sub     t3, t1, t0          # N - i
+        sb      t3, 0(t2)           # vecchar[i] = N - i
+        addi    t2, t2, 2           # p += stride (2 bytes)
+        addi    t0, t0, 2           # i += 2
+        blt     t0, t1, bucle       # salta si i < N
+fibucle:
+```
+
+**b) `for (i = 0; i < N; i++) matint[i][0] = 0;`**
+
+Recorregut de la columna 0 d'`int matint[100][100]`: el primer element és `@matint[0][0]`, l'*stride* és `N*4` $= 400$ bytes (cap a `addi`) i la sentinella és `@matint + N*N*4`. Com que `i` no s'usa al cos, s'elimina (optimització #3):
+
+```{.s filename="RV32I"}
+        la      t1, matint          # p = @matint[0][0]
+        li      t2, N*N*4           # 100*100*4 = 40000
+        add     t2, t1, t2          # sentinella = @matint[N][0]
+        bgeu    t1, t2, fibucle     # comprovació inicial
+bucle:
+        sw      zero, 0(t1)         # matint[i][0] = 0
+        addi    t1, t1, N*4         # p += stride (400 bytes)
+        bltu    t1, t2, bucle       # salta si p < sentinella
+fibucle:
+```
+
+**c) `i = 4; while (matint[3][i] != 0) { matint[3][i]--; i += 3; }`**
+
+Recorregut per la fila 3 amb pas 3: el primer element és `@matint[3][4] = @matint + (3*N + 4)*4` i l'*stride* és `3*4` $= 12$ bytes. La condició depèn directament del valor llegit `*p`, de manera que `i` s'elimina (si el seu valor final calgués després del bucle, n'hi hauria prou d'inicialitzar `t0 = 4` i fer `addi t0, t0, 3` a cada iteració):
+
+```{.s filename="RV32I"}
+        la      t1, matint + (3*N + 4)*4   # p = @matint[3][4]
+        lw      t2, 0(t1)                  # matint[3][4]
+        beqz    t2, fibucle                # comprovació inicial (0 iteracions)
+bucle:
+        addi    t2, t2, -1                 # matint[3][i]--
+        sw      t2, 0(t1)
+        addi    t1, t1, 3*4                # p += stride (12 bytes)
+        lw      t2, 0(t1)                  # element següent
+        bnez    t2, bucle                  # continua mentre matint[3][i] != 0
+fibucle:
+```
+
+**d) `for (i = N-1; i >= 0; i--) matlong[i][4] = i;`**
+
+Els elements són `long long` ($T = 8$ bytes: dues paraules de 32 bits en RV32I). El recorregut puja per la columna 4: el primer element és `@matlong[N-1][4] = @matlong + ((N-1)*N + 4)*8` i l'*stride* és negatiu, `-N*8` $= -800$ bytes (cap a `addi`). Com que $i \geq 0$ en totes les iteracions, la part alta de l'extensió a 64 bits és sempre `0` (`zero`):
+
+```{.s filename="RV32I"}
+        # t0 = i
+        li      t0, N - 1                       # i = 99
+        la      t1, matlong + ((N-1)*N + 4)*8   # p = @matlong[N-1][4]
+        blt     t0, zero, fibucle               # comprovació inicial
+bucle:
+        sw      t0, 0(t1)                       # part baixa de matlong[i][4] = i
+        sw      zero, 4(t1)                     # part alta = 0 (ja que i >= 0)
+        addi    t1, t1, -N*8                    # p += stride (-800 bytes)
+        addi    t0, t0, -1                      # i--
+        bge     t0, zero, bucle                 # salta si i >= 0
+fibucle:
+```
+
+:::
+
 ::: {#sol-t4-seq-mixed .callout-tip}
 ## Solució: accessos mixtos a matriu i vector
 
@@ -1079,6 +1158,33 @@ El bucle accedeix sempre a `vector[2]` (posició fixa) i recorre la columna 2 de
 .eqv    max_dist,      5*3*4   # 60
 .eqv    stride,        3*4     # 12
 ```
+:::
+
+::: {#sol-t4-seq-diagonal-do .callout-tip}
+## Solució: bucle `do-while` sobre la diagonal amb un sol punter
+
+**Enunciat**: @exr-t4-seq-diagonal-do.
+
+`N = 10` i els elements són `int` ($T = 4$ bytes). Amb un únic punter `p` (`t0`) que apunta a `mat[i][i]`, els dos elements veïns es troben a desplaçaments constants respecte de `p`:
+
+- `@mat[i][i]` $= p + 0$
+- `@mat[i][i+1]` $= p + 4$
+- `@mat[i+1][i]` $= p + N \cdot 4 = p + 40$
+
+Com que `i` avança de 2 en 2 (`i += 2`), d'un `mat[i][i]` al següent `mat[i+2][i+2]` l'*stride* és `2*(N+1)*4` $= 88$ bytes. En ser `N = 10` parell, el bucle fa 5 iteracions (`i = 0, 2, 4, 6, 8`) i acaba quan `p` arriba a la sentinella `@mat + 5*88 = @mat + N*(N+1)*4` (`@mat + 440`). Com que ja és un bucle `do-while`, no cal comprovació inicial:
+
+```{.s filename="RV32I"}
+        la      t0, mat                 # p = @mat[0][0]
+        addi    t1, t0, N*(N+1)*4       # sentinella = @mat + 440 (5*88)
+bucle:
+        lw      t2, 4(t0)               # mat[i][i+1]
+        lw      t3, N*4(t0)             # mat[i+1][i]  (offset = 40)
+        sub     t2, t2, t3              # mat[i][i+1] - mat[i+1][i]
+        sw      t2, 0(t0)               # mat[i][i] = ...
+        addi    t0, t0, 2*(N+1)*4       # p += stride (88 bytes)
+        bltu    t0, t1, bucle           # salta si p < sentinella
+```
+
 :::
 
 ::: {#sol-t4-seq-short .callout-tip}
@@ -1122,6 +1228,96 @@ fibucle:
 ```
 
 **Nota**: la inicialització `p = p1` (`mv t1, a0`) no apareix al fragment de l'enunciat, que comença a `li t0, 0`; s'ha inclòs aquí per completesa.
+:::
+
+::: {#sol-t4-seq-diagonal-ptr .callout-tip}
+## Solució: recorregut de la diagonal principal amb punter
+
+**Enunciat**: @exr-t4-seq-diagonal-ptr.
+
+**a) Elements escrits i valors assignats**
+
+El punter `p` comença a `&matriu[0][0]` i a cada iteració avança `M + 1` elements (una fila sencera de `M` elements més una columna), és a dir, recorre la **diagonal principal** (@sec-matrius-recorreguts). Com que $N \leq M$, tots els elements pertanyen a la matriu. S'assigna:
+
+- `matriu[0][0] = 0`
+- `matriu[1][1] = 1`
+- $\ldots$
+- `matriu[i][i] = i`, per a tot $i \in \{0, 1, \ldots, N - 1\}$
+- $\ldots$
+- `matriu[N-1][N-1] = N - 1`
+
+**b) Traducció a RISC-V**
+
+`i` ocupa `t0` i `p` ocupa `t1`. Com que `i` s'escriu a memòria (`*p = i`), no es pot eliminar; l'*stride* en bytes és `(M+1)*4`:
+
+```{.s filename="RV32I"}
+func:
+        # t0 = i, t1 = p
+        la      t1, matriu          # p = &matriu[0][0]
+        li      t0, 0               # i = 0
+        li      t2, N               # invariant: N
+        li      t3, (M+1)*4         # stride = (M + 1)*4 bytes
+        bge     t0, t2, fibucle     # comprovació inicial
+bucle:
+        sw      t0, 0(t1)           # *p = i
+        add     t1, t1, t3          # p = p + M + 1 (en bytes: +(M+1)*4)
+        addi    t0, t0, 1           # i++
+        blt     t0, t2, bucle       # salta si i < N
+fibucle:
+        ret
+```
+
+:::
+
+::: {#sol-t4-seq-dispersa .callout-tip}
+## Solució: accés seqüencial i aleatori en una matriu dispersa
+
+**Enunciat**: @exr-t4-seq-dispersa.
+
+**a) Classificació dels accessos a memòria**
+
+- **`IA[i]` i `IA[i+1]`**: són **invariants** respecte del bucle (només depenen del paràmetre `i`). Es calculen una sola vegada abans d'entrar al bucle mitjançant accés aleatori a `@IA[i]` (`IA[i+1]` és a l'offset fix `+4` de la mateixa adreça).
+- **`JA[k]` i `A[k]`**: **admeten accés seqüencial**. Com que `k` s'incrementa d'1 en 1 a cada iteració, la distància entre elements consecutius és constant (*stride* = $4$ bytes).
+- **`mat[i][JA[k]]`**: **només admet accés aleatori**, ja que l'índex de columna `JA[k]` prové d'una indirecció i no varia amb un pas constant. Tanmateix, com que la fila `i` és invariant, l'adreça base de la fila `@mat[i][0] = @mat + i*M*4` s'extreu fora del bucle.
+
+**b) Traducció de `fila_dispersa`**
+
+Funció **uninivell** amb paràmetres `a0` = `A`, `a1` = `IA`, `a2` = `JA` i `a3` = `i`. S'inicialitza `k = IA[i]` a `t0`, es comprova el cas de zero iteracions (`IA[i] >= IA[i+1]`), i es recorren `A` i `JA` amb dos punters (`t3` i `t4`, *stride* 4) controlats per la sentinella `@A[IA[i+1]]` a `t1` (eliminant `k` dins el cos del bucle, optimització #3):
+
+```{.s filename="RV32IM"}
+fila_dispersa:
+        # a0 = @A, a1 = @IA, a2 = @JA, a3 = i
+        slli    t1, a3, 2           # i*4
+        add     t1, a1, t1          # @IA[i]
+        lw      t0, 0(t1)           # k = IA[i]
+        lw      t1, 4(t1)           # IA[i+1]
+        bge     t0, t1, fibucle     # comprovació inicial (0 iteracions)
+
+        # punters inicials i sentinella per als accessos seqüencials
+        slli    t2, t0, 2           # IA[i]*4
+        add     t3, a0, t2          # pA  = @A[IA[i]]
+        add     t4, a2, t2          # pJA = @JA[IA[i]]
+        slli    t1, t1, 2           # IA[i+1]*4
+        add     t1, a0, t1          # sentinella = @A[IA[i+1]]
+
+        # adreça base invariant de la fila i: @mat[i][0] = @mat + i*M*4
+        la      t2, mat
+        li      t5, M*4
+        mul     t5, a3, t5          # i*M*4
+        add     t2, t2, t5          # t2 = @mat[i][0]
+bucle:
+        lw      t5, 0(t4)           # JA[k]
+        slli    t5, t5, 2           # JA[k]*4
+        add     t5, t2, t5          # @mat[i][JA[k]]
+        lw      t6, 0(t3)           # A[k]
+        sw      t6, 0(t5)           # mat[i][JA[k]] = A[k]
+        addi    t3, t3, 4           # pA++  (stride = 4)
+        addi    t4, t4, 4           # pJA++ (stride = 4)
+        bltu    t3, t1, bucle       # salta si pA < sentinella
+fibucle:
+        ret
+```
+
 :::
 
 ::: {#sol-t4-opt-condicio-final .callout-tip}
